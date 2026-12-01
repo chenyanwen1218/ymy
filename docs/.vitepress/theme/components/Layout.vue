@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * 整体布局：导航 → 页头（横幅）→ 主栏 + 右侧栏 → 页脚，外加悬浮按钮、搜索、音乐和特效。
- * 页面类型由 front matter 的 layout 决定：home / archives / tags / categories / links，
- * posts/ 目录下的是文章，其余是普通页面（例如关于页）。
+ * 页面类型由 front matter 的 layout 决定：home / archives / tags / categories / links / handbook，
+ * posts/ 目录下的是自己的文章，handbook/ 目录下的是「AI 手册」的转载文章，其余是普通页面（例如关于页）。
  */
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { Content, useData, useRoute } from 'vitepress'
@@ -29,6 +29,11 @@ import CategoriesView from './pages/CategoriesView.vue'
 import LinksView from './pages/LinksView.vue'
 import NotFoundView from './pages/NotFoundView.vue'
 
+import HandbookIndex from './handbook/HandbookIndex.vue'
+import HandbookHeader from './handbook/HandbookHeader.vue'
+import HandbookArticle from './handbook/HandbookArticle.vue'
+import HandbookChapterCard from './handbook/HandbookChapterCard.vue'
+
 import AuthorCard from './aside/AuthorCard.vue'
 import AnnouncementCard from './aside/AnnouncementCard.vue'
 import RecentPostsCard from './aside/RecentPostsCard.vue'
@@ -45,7 +50,7 @@ const ClickText = defineAsyncComponent(() => import('./effects/ClickText.vue'))
 const { page, frontmatter, theme } = useData<ThemeConfig>()
 const route = useRoute()
 
-const SPECIAL = ['archives', 'tags', 'categories', 'links'] as const
+const SPECIAL = ['archives', 'tags', 'categories', 'links', 'handbook'] as const
 
 const kind = computed<PageKind>(() => {
   if (page.value.isNotFound) return 'notfound'
@@ -53,8 +58,11 @@ const kind = computed<PageKind>(() => {
   if (layout === 'home') return 'home'
   if ((SPECIAL as readonly string[]).includes(layout)) return layout as PageKind
   if (page.value.relativePath.startsWith('posts/')) return 'post'
+  if (page.value.relativePath.startsWith('handbook/')) return 'handbook-article'
   return 'page'
 })
+/** 有目录、阅读模式的页面：自己的文章和手册文章 */
+const isArticle = computed(() => kind.value === 'post' || kind.value === 'handbook-article')
 
 const title = computed(() => String(page.value.title || frontmatter.value.title || theme.value.title))
 const showAside = computed(
@@ -85,6 +93,7 @@ watch(
 
     <HomeBanner v-if="kind === 'home'" />
     <PostHeader v-else-if="kind === 'post'" />
+    <HandbookHeader v-else-if="kind === 'handbook-article'" />
     <PageHeader v-else-if="kind !== 'notfound'" :title="title" :image="frontmatter.cover" />
 
     <div class="blog-layout" :class="{ 'no-aside': !showAside }">
@@ -95,6 +104,8 @@ watch(
         <TagsView v-else-if="kind === 'tags'" />
         <CategoriesView v-else-if="kind === 'categories'" />
         <LinksView v-else-if="kind === 'links'" />
+        <HandbookIndex v-else-if="kind === 'handbook'" />
+        <HandbookArticle v-else-if="kind === 'handbook-article'" />
         <NotFoundView v-else-if="kind === 'notfound'" />
         <article v-else class="blog-card blog-article">
           <Content class="vp-doc" />
@@ -104,6 +115,12 @@ watch(
       <aside v-if="showAside" class="blog-aside" aria-label="侧栏">
         <template v-if="kind === 'post'">
           <AuthorCard />
+          <div class="blog-aside__sticky">
+            <TocCard />
+          </div>
+        </template>
+        <template v-else-if="kind === 'handbook-article'">
+          <HandbookChapterCard />
           <div class="blog-aside__sticky">
             <TocCard />
           </div>
@@ -121,7 +138,7 @@ watch(
     </div>
 
     <SiteFooter />
-    <RightSide :is-post="kind === 'post'" />
+    <RightSide :is-post="isArticle" />
     <SearchHost />
 
     <ClientOnly>

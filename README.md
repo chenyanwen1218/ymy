@@ -11,6 +11,7 @@
 - 音乐播放器（可以放网易云歌单）
 - 访问量统计（不蒜子）
 - 友链页
+- 「AI 手册」栏目：转载的 AI 学习资料，单独成栏，不混进首页和归档（见下面「AI 手册栏目」）
 - 背景连线动画、点击页面冒出文字的特效
 - 浅色 / 深色模式
 - RSS 订阅（`feed.xml`）
@@ -228,6 +229,23 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
 | `npm run preview` | 在本地预览 `build` 生成的网站（先运行 `npm run build`），默认地址 http://localhost:4173 |
 | `npm run new 标题` | 新建一篇文章 |
 
+## AI 手册栏目
+
+导航栏的「AI 手册」里是转载自 [nageoffer/ai-handbook](https://github.com/nageoffer/ai-handbook) 的 55 篇文章（RAG、Agent、面试题），按原仓库的目录分组排列。
+
+- **只在这个栏目里出现**：不会出现在首页、归档、标签、分类和 RSS 里，但站内搜索能搜到。
+- **按许可协议转载**：原文用 Apache 2.0 许可协议发布。每篇文章开头写明了出处、原文链接和转载时做的改动，`docs/handbook/LICENSE` 是许可协议全文，`docs/handbook/README.md` 记录了导入日期和原仓库的版本。这些都不要删。
+- **图片**：文章里的图片放在原作者的图床上，没有下载到本仓库。以后原作者删了图片或者禁止外站引用，这些图片会显示不出来。
+- **同步原作者的更新**：
+
+  ```bash
+  git clone --depth 1 https://github.com/nageoffer/ai-handbook.git ../ai-handbook
+  node scripts/import-handbook.mjs ../ai-handbook
+  ```
+
+  重新导入会覆盖 `docs/handbook/` 里同名的文件，你在这些文件里的修改会丢失。想在这些文章上写自己的理解，建议另写一篇笔记放在 `docs/posts/` 里。
+- **不想要这个栏目**：删掉 `docs/handbook/` 文件夹和 `docs/handbook.md`，再删掉 `blog.config.ts` 里 `nav` 中「AI 手册」那一行。
+
 ## 目录结构
 
 ```text
@@ -236,10 +254,13 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
 ├─ .github/workflows/
 │  └─ deploy.yml              自动部署到 GitHub Pages
 ├─ scripts/
-│  └─ new-post.mjs            npm run new 用的新建文章脚本
+│  ├─ new-post.mjs            npm run new 用的新建文章脚本
+│  └─ import-handbook.mjs     导入或更新「AI 手册」栏目的文章
 └─ docs/                      网站内容
    ├─ posts/                  文章，一个 .md 文件一篇
    │  └─ assets/              文章里用到的图片
+   ├─ handbook/               「AI 手册」栏目的转载文章、许可协议和说明
+   ├─ handbook.md             「AI 手册」栏目页
    ├─ public/                 原样复制到网站根目录的文件（图片、网站图标）
    │  └─ img/                 横幅、头像、默认封面
    ├─ index.md                首页
@@ -258,6 +279,7 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
          │  ├─ home/          首页（横幅、文章列表、分页）
          │  ├─ post/          文章页（文章头部、目录、评论等）
          │  ├─ pages/         归档、标签、分类、友链、404 页面
+         │  ├─ handbook/      「AI 手册」栏目页和手册文章页
          │  ├─ aside/         右侧栏的各个卡片
          │  └─ effects/       音乐播放器、背景动画、点击特效
          ├─ composables/      组件共用的逻辑

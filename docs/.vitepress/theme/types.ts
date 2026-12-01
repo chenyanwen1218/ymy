@@ -145,6 +145,35 @@ export interface PostData {
   draft: boolean
 }
 
+/** 转载文章的出处（front matter 的 source），由 scripts/import-handbook.mjs 写入 */
+export interface ArticleSource {
+  /** 原仓库名，例如 nageoffer/ai-handbook */
+  name: string
+  /** 原文地址 */
+  url: string
+  /** 许可协议，例如 Apache-2.0 */
+  license: string
+  /** 转载时做的改动 */
+  changes?: string[]
+}
+
+/** handbook.data.ts 产出的「AI 手册」单篇文章数据 */
+export interface HandbookItem {
+  title: string
+  /** 不含 base 的地址，例如 /handbook/rag/llm-basics/understanding-llm */
+  url: string
+  /** 大的分组，例如「RAG 系列」 */
+  part: string
+  /** 分组里的章节，例如「第一部分：大模型基础」，可能为空 */
+  chapter: string
+  /** 在整个手册里的顺序，从 1 开始 */
+  order: number
+  words: number
+  /** 阅读时长（分钟） */
+  readingTime: number
+  source: ArticleSource
+}
+
 export type PageKind =
   | 'home'
   | 'post'
@@ -152,5 +181,7 @@ export type PageKind =
   | 'tags'
   | 'categories'
   | 'links'
+  | 'handbook'
+  | 'handbook-article'
   | 'page'
   | 'notfound'

@@ -33,6 +33,7 @@ export default defineBlogConfig({
     { text: '归档', link: '/archives', icon: 'archive' },
     { text: '标签', link: '/tags', icon: 'tags' },
     { text: '分类', link: '/categories', icon: 'folder' },
+    { text: 'AI 手册', link: '/handbook', icon: 'book' },
     { text: '友链', link: '/links', icon: 'link' },
     { text: '关于', link: '/about', icon: 'user' }
   ],
