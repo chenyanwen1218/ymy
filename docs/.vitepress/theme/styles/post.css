@@ -1,0 +1,73 @@
+/* 文章页的全局样式：文章页组件共用的区块卡片、点图放大的层级、Markdown 正文里公式和代码块、提示块的微调 */
+
+/* ---------- 正文下面的区块卡片（相关推荐、评论）---------- */
+.blog-post-section {
+  padding: 24px 28px;
+}
+.blog-post-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--blog-text);
+}
+.blog-post-section__title .blog-icon {
+  color: var(--blog-accent);
+}
+@media (max-width: 640px) {
+  .blog-post-section {
+    padding: 20px 18px;
+  }
+}
+
+/* ---------- 点图放大：medium-zoom 把遮罩和放大后的图片挂在 body 下，要盖过导航栏 ---------- */
+.medium-zoom-overlay,
+.medium-zoom-image--opened {
+  z-index: var(--blog-z-overlay);
+}
+.medium-zoom-image--opened {
+  border-radius: var(--blog-radius-sm);
+}
+
+/* ---------- 数学公式：构建时由 MathJax 渲染成 SVG，用 currentColor，暗色模式下跟着文字变色 ---------- */
+/* 独立公式太宽时在自己的框里横向滚动，不撑破卡片（公式自带 tabindex="0"，键盘也能滚） */
+.vp-doc mjx-container[display='true'] {
+  max-width: 100%;
+  padding: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blog-border-strong) transparent;
+}
+.vp-doc mjx-container[display='true']:focus-visible {
+  outline-offset: 0;
+  border-radius: 4px;
+}
+
+/* ---------- 代码块、提示块：配色和站点统一，只改 .vp-doc 里面 ---------- */
+.vp-doc {
+  /* 代码块里高亮的行 */
+  --vp-code-line-highlight-color: var(--blog-accent-soft);
+
+  /* info、note、details 提示块默认是偏蓝的灰，换成站点略带青色的灰 */
+  --vp-custom-block-info-bg: color-mix(in srgb, var(--blog-text-3) 10%, transparent);
+  --vp-custom-block-info-code-bg: color-mix(in srgb, var(--blog-text-3) 14%, transparent);
+  --vp-custom-block-note-bg: color-mix(in srgb, var(--blog-text-3) 10%, transparent);
+  --vp-custom-block-note-code-bg: color-mix(in srgb, var(--blog-text-3) 14%, transparent);
+  --vp-custom-block-details-bg: color-mix(in srgb, var(--blog-text-3) 10%, transparent);
+  --vp-custom-block-details-code-bg: color-mix(in srgb, var(--blog-text-3) 14%, transparent);
+
+  /* important 提示块默认是紫色；站点只用一个主题色，改成主题色 */
+  --vp-c-important-1: var(--blog-accent);
+  --vp-c-important-2: var(--blog-accent-hover);
+  --vp-custom-block-important-bg: var(--blog-accent-soft);
+  --vp-custom-block-important-code-bg: var(--blog-accent-soft);
+}
+
+/* 列表里的代码块：默认主题在窄屏上让它贴到右边、右侧不圆角；content.css 已经把它收回卡片里，这里把圆角补齐 */
+.vp-doc li div[class*='language-'] {
+  border-radius: var(--blog-radius-sm);
+}

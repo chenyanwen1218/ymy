@@ -1,0 +1,122 @@
+/* Markdown 正文样式：在 VitePress 自带的 .vp-doc 样式基础上调整成适合中文阅读的样子 */
+
+.vp-doc {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--blog-text);
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.85;
+}
+.vp-doc p {
+  margin: 14px 0;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.vp-doc h5,
+.vp-doc h6 {
+  font-weight: 700;
+  color: var(--blog-text);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.vp-doc h1 {
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 0 0 20px;
+}
+.vp-doc h2 {
+  margin: 40px 0 16px;
+  padding: 0 0 10px;
+  border-top: 0;
+  border-bottom: 1px solid var(--blog-border);
+  font-size: 22px;
+  line-height: 1.45;
+}
+.vp-doc h3 {
+  margin: 30px 0 12px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.vp-doc h4 {
+  margin: 24px 0 10px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.vp-doc > div > :first-child,
+.vp-doc > :first-child {
+  margin-top: 0;
+}
+
+.vp-doc a {
+  color: var(--blog-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--blog-accent) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.vp-doc a:hover {
+  color: var(--blog-accent-hover);
+  text-decoration-color: currentColor;
+}
+.vp-doc .header-anchor {
+  text-decoration: none;
+}
+
+.vp-doc blockquote {
+  margin: 16px 0;
+  padding: 10px 16px;
+  border-left: 4px solid var(--blog-accent);
+  border-radius: 0 var(--blog-radius-sm) var(--blog-radius-sm) 0;
+  background: var(--blog-accent-softer);
+  color: var(--blog-text-2);
+}
+.vp-doc blockquote > p {
+  margin: 4px 0;
+  font-size: 15px;
+}
+
+.vp-doc img {
+  display: block;
+  margin: 18px auto;
+  border-radius: var(--blog-radius-sm);
+}
+
+.vp-doc :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--blog-accent-softer);
+  color: var(--blog-accent);
+  font-size: 0.875em;
+}
+
+/* 代码块：VitePress 在窄屏上让代码块左右各超出 24px 贴边，放在卡片里会溢出，这里统一收回卡片内 */
+.vp-doc div[class*='language-'],
+.vp-doc .vp-code-group .tabs,
+.vp-doc .vp-code-group div[class*='language-'] {
+  margin-left: 0;
+  margin-right: 0;
+}
+.vp-doc div[class*='language-'] {
+  border-radius: var(--blog-radius-sm);
+  border: 1px solid var(--blog-border);
+}
+.vp-doc .vp-code-group .tabs {
+  border-radius: var(--blog-radius-sm) var(--blog-radius-sm) 0 0;
+}
+.vp-doc .vp-code-group div[class*='language-'] {
+  border-radius: 0 0 var(--blog-radius-sm) var(--blog-radius-sm);
+}
+
+.vp-doc table {
+  font-size: 14px;
+}
+
+.vp-doc .custom-block {
+  border-radius: var(--blog-radius-sm);
+}

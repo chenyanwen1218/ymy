@@ -1,0 +1,156 @@
+/* 博客用到的类型。这个文件同时被 Node 端（配置、数据加载）和浏览器端使用，不要在这里引入 Vue。 */
+
+export interface NavItem {
+  text: string
+  link: string
+  /** 图标名，见 components/Icon.vue */
+  icon?: string
+}
+
+export interface SocialLink {
+  /** 图标名：github、gitee、bilibili、zhihu、juejin、csdn、weibo、x、qq、wechat、leetcode、netease、youtube、telegram、mail、rss、link */
+  icon: string
+  link: string
+  title?: string
+}
+
+export interface FriendLink {
+  name: string
+  link: string
+  avatar: string
+  descr?: string
+}
+
+export interface Song {
+  name: string
+  artist: string
+  url: string
+  cover?: string
+  /** 歌词文件地址（.lrc） */
+  lrc?: string
+}
+
+export interface GiscusConfig {
+  repo: string
+  repoId: string
+  category: string
+  categoryId: string
+  mapping?: 'pathname' | 'url' | 'title' | 'og:title'
+  lang?: string
+  reactionsEnabled?: boolean
+  inputPosition?: 'top' | 'bottom'
+}
+
+export interface MusicConfig {
+  enable: boolean
+  /** 自己列的歌曲；不为空时优先使用 */
+  songs?: Song[]
+  /** 通过 Meting 接口读取网易云等平台的歌单 */
+  meting?: {
+    server: 'netease' | 'tencent' | 'kugou' | 'baidu' | 'kuwo'
+    type: 'playlist' | 'album' | 'song' | 'artist' | 'search'
+    id: string
+    /** 接口地址模板，:server :type :id :r 会被替换 */
+    api?: string
+  }
+  autoplay?: boolean
+  /** 0 ~ 1 */
+  volume?: number
+}
+
+export interface EffectsConfig {
+  /** 背景连线动画 */
+  canvasNest: boolean
+  /** 点击页面时冒出文字 */
+  clickText: boolean
+  clickTexts: string[]
+}
+
+export interface BlogConfig {
+  title: string
+  description: string
+  author: string
+  avatar: string
+  bio: string
+  /** 建站日期，YYYY-MM-DD */
+  since: string
+  /** 主题色 */
+  themeColor: string
+  /** 站点网址，部署到 GitHub Pages 时会自动识别 */
+  url: string
+  banner: string
+  subtitles: string[]
+  nav: NavItem[]
+  social: SocialLink[]
+  followLink?: string
+  announcement: string
+  postsPerPage: number
+  defaultCovers: string[]
+  friends: FriendLink[]
+  comments: GiscusConfig
+  music: MusicConfig
+  busuanzi: boolean
+  effects: EffectsConfig
+  copyright: { license: string; link: string }
+}
+
+/** 浏览器端通过 useData().theme 拿到的配置：BlogConfig 加上 config.mts 里算出来的字段 */
+export interface ThemeConfig extends BlogConfig {
+  /** 完整站点地址（含 base，以 / 结尾），本地没配置时为空字符串 */
+  siteUrl: string
+  search?: unknown
+}
+
+export function defineBlogConfig(config: BlogConfig): BlogConfig {
+  return config
+}
+
+/**
+ * 标签名、分类名 → 网址里用的名字（Node 端生成页面和浏览器端拼链接共用，保证一致）。
+ * 中文原样保留，只把网址里有特殊含义的字符换成 -，例如 Node.js → Node-js。
+ */
+export function termSlug(name: string): string {
+  return (
+    name
+      .trim()
+      .replace(/[\s/\\?#%.:*"<>|]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'untitled'
+  )
+}
+
+/** posts.data.ts 产出的单篇文章数据 */
+export interface PostData {
+  title: string
+  /** 不含 base 的地址，例如 /posts/hello-world；渲染链接时用 withBase() */
+  url: string
+  /** 发布时间，按写在文章里的时间原样显示：YYYY-MM-DD HH:mm */
+  date: string
+  /** 用于排序 */
+  timestamp: number
+  /** 更新时间（front matter 的 updated），YYYY-MM-DD HH:mm */
+  updated?: string
+  tags: string[]
+  categories: string[]
+  /** 封面：文章自己设置的，或者从默认封面里按地址固定挑一张；不含 base */
+  cover: string
+  hasCover: boolean
+  /** 纯文本摘要 */
+  excerpt: string
+  /** 置顶权重，0 表示不置顶 */
+  sticky: number
+  words: number
+  /** 阅读时长（分钟） */
+  readingTime: number
+  comments: boolean
+  draft: boolean
+}
+
+export type PageKind =
+  | 'home'
+  | 'post'
+  | 'archives'
+  | 'tags'
+  | 'categories'
+  | 'links'
+  | 'page'
+  | 'notfound'

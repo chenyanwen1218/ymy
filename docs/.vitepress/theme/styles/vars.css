@@ -1,0 +1,102 @@
+/* finesse · register=brand · A=tinted-neutral+one-teal · B=system-cjk-sans-700/400 · C=banner+card-list+right-aside
+ * D=canvas-2d-nest+typed-subtitle · E=notebook-on-wallpaper · SOUL=6 SPECTACLE=5 DENSITY=6 */
+
+/*
+ * 颜色和尺寸都在这里定义，组件里只用这些变量，不要写死颜色。
+ * --blog-accent-base 来自 blog.config.ts 的 themeColor（config.mts 注入到 <head>），这里只写兜底值。
+ */
+:root {
+  /* 主题色 */
+  --blog-accent: var(--blog-accent-base, #0e7c72);
+  --blog-accent-hover: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 84%, #000);
+  --blog-accent-soft: color-mix(in srgb, var(--blog-accent) 12%, transparent);
+  --blog-accent-softer: color-mix(in srgb, var(--blog-accent) 7%, transparent);
+  /* 放在主题色上的文字 */
+  --blog-on-accent: #f4fbfa;
+
+  /* 中性色（略带一点青色） */
+  --blog-bg: #ecf1f1;
+  --blog-card: #fafcfc;
+  --blog-card-alt: #f2f6f6;
+  --blog-text: #1b2628;
+  --blog-text-2: #475659;
+  --blog-text-3: #5f6f72;
+  --blog-border: rgba(18, 52, 56, 0.1);
+  --blog-border-strong: rgba(18, 52, 56, 0.18);
+
+  /* 压在图片上的文字和遮罩 */
+  --blog-on-image: #f3f8f8;
+  --blog-on-image-2: rgba(243, 248, 248, 0.82);
+  --blog-scrim: linear-gradient(180deg, rgba(4, 16, 18, 0.5) 0%, rgba(4, 16, 18, 0.22) 45%, rgba(4, 16, 18, 0.6) 100%);
+  --blog-image-fallback: #1d4f4c;
+
+  /* 阴影（带一点底色，不用纯黑） */
+  --blog-shadow: 0 2px 10px rgba(16, 52, 52, 0.06), 0 8px 24px rgba(16, 52, 52, 0.05);
+  --blog-shadow-hover: 0 6px 16px rgba(16, 52, 52, 0.1), 0 16px 40px rgba(16, 52, 52, 0.1);
+
+  /* 尺寸 */
+  --blog-radius: 12px;
+  --blog-radius-sm: 8px;
+  --blog-nav-h: 60px;
+  --blog-max-w: 1200px;
+  --blog-aside-w: 300px;
+  --blog-gap: 20px;
+
+  /* 层级：搜索弹窗（VitePress 自带）是 100，所以这里都在 100 以下 */
+  --blog-z-canvas: -1; /* 背景动画，在所有内容下面 */
+  --blog-z-sticky: 20; /* 侧栏吸顶 */
+  --blog-z-float: 60; /* 悬浮按钮、音乐播放器、手机端浮动目录、点击特效 */
+  --blog-z-nav: 80; /* 顶部导航 */
+  --blog-z-drawer: 90; /* 手机菜单 */
+  --blog-z-overlay: 95; /* 点图放大的遮罩和图片 */
+  --blog-z-skip: 99; /* 跳到正文 */
+
+  /* 字体：系统自带中文字体，不加载网络字体 */
+  --blog-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --blog-font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  --blog-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 交给 VitePress 自带的正文、代码块、搜索框使用 */
+  --vp-c-brand-1: var(--blog-accent);
+  --vp-c-brand-2: var(--blog-accent-hover);
+  --vp-c-brand-3: var(--blog-accent);
+  --vp-c-brand-soft: var(--blog-accent-soft);
+  --vp-c-bg: var(--blog-card);
+  --vp-c-bg-alt: var(--blog-card-alt);
+  --vp-c-bg-elv: var(--blog-card);
+  --vp-c-bg-soft: var(--blog-card-alt);
+  --vp-c-text-1: var(--blog-text);
+  --vp-c-text-2: var(--blog-text-2);
+  --vp-c-text-3: var(--blog-text-3);
+  --vp-c-divider: var(--blog-border);
+  --vp-c-border: var(--blog-border-strong);
+  --vp-c-gutter: var(--blog-border);
+  --vp-font-family-base: var(--blog-font);
+  --vp-font-family-mono: var(--blog-font-mono);
+  --vp-local-search-highlight-bg: var(--blog-accent);
+  --vp-local-search-highlight-text: var(--blog-on-accent);
+}
+
+.dark {
+  --blog-accent: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 62%, #e8f4f2);
+  --blog-accent-hover: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 48%, #e8f4f2);
+  --blog-on-accent: #0b1213;
+
+  --blog-bg: #0c1213;
+  --blog-card: #141c1e;
+  --blog-card-alt: #1a2427;
+  --blog-text: #dce6e7;
+  --blog-text-2: #a8b6b8;
+  --blog-text-3: #8d9c9f;
+  --blog-border: rgba(214, 240, 240, 0.09);
+  --blog-border-strong: rgba(214, 240, 240, 0.16);
+
+  --blog-scrim: linear-gradient(180deg, rgba(2, 8, 9, 0.62) 0%, rgba(2, 8, 9, 0.38) 45%, rgba(2, 8, 9, 0.72) 100%);
+  --blog-image-fallback: #12302e;
+
+  --blog-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --blog-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.36), 0 16px 40px rgba(0, 0, 0, 0.32);
+}

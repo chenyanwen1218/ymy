@@ -1,0 +1,126 @@
+import { defineBlogConfig } from './docs/.vitepress/theme/types'
+
+/**
+ * 博客设置，改这一个文件就够了。
+ *
+ * 图片路径以 / 开头时指向 docs/public 文件夹，
+ * 比如 '/img/banner.svg' 就是 docs/public/img/banner.svg。
+ * 换图：把你的图片放进 docs/public/img/，再把下面对应的路径改成你的文件名。
+ */
+export default defineBlogConfig({
+  /* ---------- 站点 ---------- */
+  title: '我的学习博客',
+  description: '记录学习路上的笔记和思考',
+  author: '博主',
+  avatar: '/img/avatar.svg',
+  /** 头像下面的一句话介绍 */
+  bio: '一个正在认真学习的人',
+  /** 建站日期，用来显示“本站已运行 N 天” */
+  since: '2026-11-30',
+  /** 主题色：按钮、链接、高亮都用它。选深一点的颜色，白字放在上面才看得清 */
+  themeColor: '#0e7c72',
+  /** 站点网址。用 GitHub Actions 部署时会自动识别，一般留空；绑定了自定义域名可以填，例如 'https://blog.example.com/' */
+  url: '',
+
+  /* ---------- 首页横幅 ---------- */
+  banner: '/img/banner.svg',
+  /** 横幅副标题，会一句一句打字显示 */
+  subtitles: ['好好学习，天天向上', '写下来的知识才是自己的', '今天也要进步一点点'],
+
+  /* ---------- 导航菜单 ---------- */
+  nav: [
+    { text: '首页', link: '/', icon: 'home' },
+    { text: '归档', link: '/archives', icon: 'archive' },
+    { text: '标签', link: '/tags', icon: 'tags' },
+    { text: '分类', link: '/categories', icon: 'folder' },
+    { text: '友链', link: '/links', icon: 'link' },
+    { text: '关于', link: '/about', icon: 'user' }
+  ],
+
+  /* ---------- 社交链接（横幅和头像卡片里的小图标） ---------- */
+  social: [
+    { icon: 'github', link: 'https://github.com/', title: 'GitHub' },
+    { icon: 'mail', link: 'mailto:you@example.com', title: '邮箱' },
+    { icon: 'rss', link: '/feed.xml', title: 'RSS 订阅' }
+  ],
+  /** 头像卡片上 “Follow Me” 按钮的链接，留空则不显示按钮 */
+  followLink: 'https://github.com/',
+
+  /* ---------- 侧栏公告 ---------- */
+  announcement: '欢迎来到我的博客！这里记录我的学习笔记，有问题欢迎在文章下面留言。',
+
+  /* ---------- 文章 ---------- */
+  /** 首页每页显示几篇 */
+  postsPerPage: 10,
+  /** 没有设置封面的文章，从这里固定挑一张 */
+  defaultCovers: [
+    '/img/covers/cover-1.svg',
+    '/img/covers/cover-2.svg',
+    '/img/covers/cover-3.svg',
+    '/img/covers/cover-4.svg',
+    '/img/covers/cover-5.svg',
+    '/img/covers/cover-6.svg'
+  ],
+  copyright: {
+    license: 'CC BY-NC-SA 4.0',
+    link: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans'
+  },
+
+  /* ---------- 友链 ---------- */
+  friends: [
+    {
+      name: 'VitePress',
+      link: 'https://vitepress.dev/zh/',
+      avatar: 'https://vitepress.dev/vitepress-logo-mini.svg',
+      descr: '这个博客用的静态站点生成器'
+    },
+    {
+      name: 'Vue.js',
+      link: 'https://cn.vuejs.org/',
+      avatar: 'https://cn.vuejs.org/logo.svg',
+      descr: '渐进式 JavaScript 框架'
+    }
+  ],
+
+  /* ---------- 评论（giscus） ----------
+   * 1. 仓库设为公开，在仓库 Settings 里打开 Discussions
+   * 2. 安装 giscus 应用：https://github.com/apps/giscus
+   * 3. 打开 https://giscus.app/zh-CN 填入仓库名，把页面生成的 repo、repoId、category、categoryId 抄到下面
+   * repoId 留空时不显示评论区。
+   */
+  comments: {
+    repo: '',
+    repoId: '',
+    category: 'Announcements',
+    categoryId: '',
+    mapping: 'pathname',
+    lang: 'zh-CN',
+    reactionsEnabled: true,
+    inputPosition: 'top'
+  },
+
+  /* ---------- 音乐播放器（左下角） ---------- */
+  music: {
+    enable: true,
+    /** 方式一：网易云歌单。把 id 换成你自己歌单网址里的数字（music.163.com/#/playlist?id=这串数字） */
+    meting: {
+      server: 'netease',
+      type: 'playlist',
+      id: '3778678'
+    },
+    /** 方式二：自己列歌曲，填了就优先用这个。音频可以放在 docs/public/music/ 里，写成 '/music/xxx.mp3' */
+    songs: [],
+    autoplay: false,
+    volume: 0.6
+  },
+
+  /* ---------- 访问量统计（不蒜子） ---------- */
+  busuanzi: true,
+
+  /* ---------- 特效 ---------- */
+  effects: {
+    canvasNest: true,
+    clickText: true,
+    clickTexts: ['好好学习', '天天向上', '知识 +1', '经验 +1', '坚持', '加油']
+  }
+})

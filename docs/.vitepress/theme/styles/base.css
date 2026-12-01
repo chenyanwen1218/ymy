@@ -1,0 +1,330 @@
+/* 全站基础样式和共用的类。组件自己的样式写在组件里。 */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  scroll-padding-top: calc(var(--blog-nav-h) + 16px);
+}
+
+body {
+  background-color: var(--blog-bg);
+  color: var(--blog-text);
+  font-family: var(--blog-font);
+  line-height: 1.6;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--blog-accent) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blog-accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.blog-skip {
+  position: fixed;
+  left: 12px;
+  top: -60px;
+  z-index: var(--blog-z-skip);
+  padding: 8px 16px;
+  border-radius: var(--blog-radius-sm);
+  background: var(--blog-accent);
+  color: var(--blog-on-accent);
+  transition: top 0.2s;
+}
+.blog-skip:focus {
+  top: 12px;
+}
+
+.blog-icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.125em;
+}
+
+/* ---------- 页面骨架：主栏 + 右侧栏 ---------- */
+.blog-app {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 注意：.blog-layout 和页脚都不设 z-index，避免产生层叠上下文，
+ * 否则正文里放大的图片、手机端浮动目录会被导航栏盖住。背景动画用 z-index: -1 垫在最底下。 */
+.blog-layout {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: var(--blog-max-w);
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--blog-aside-w);
+  gap: var(--blog-gap);
+  align-items: start;
+}
+.blog-layout.no-aside {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 1000px;
+}
+.blog-main {
+  min-width: 0;
+}
+.is-notfound .blog-layout {
+  padding-top: calc(var(--blog-nav-h) + 40px);
+}
+
+.blog-aside {
+  min-width: 0;
+  /* 撑满整行高度，里面的 .blog-aside__sticky 才有空间吸顶 */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--blog-gap);
+}
+.blog-aside__sticky {
+  position: sticky;
+  top: calc(var(--blog-nav-h) + 20px);
+  z-index: var(--blog-z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--blog-gap);
+}
+
+@media (max-width: 900px) {
+  .blog-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 12px 48px;
+  }
+  .blog-aside__sticky {
+    position: static;
+  }
+}
+
+/* ---------- 卡片 ---------- */
+.blog-card {
+  background: var(--blog-card);
+  border: 1px solid var(--blog-border);
+  border-radius: var(--blog-radius);
+  box-shadow: var(--blog-shadow);
+  transition: box-shadow 0.3s var(--blog-ease);
+}
+.blog-card.is-hoverable:hover {
+  box-shadow: var(--blog-shadow-hover);
+}
+
+/* 侧栏小卡片 */
+.blog-widget {
+  padding: 18px 20px;
+}
+.blog-widget__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--blog-text);
+}
+.blog-widget__title .blog-icon {
+  color: var(--blog-accent);
+}
+.blog-widget__more {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--blog-text-3);
+}
+.blog-widget__more:hover {
+  color: var(--blog-accent);
+}
+
+/* 次要信息（日期、字数等） */
+.blog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--blog-text-3);
+}
+.blog-meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.blog-meta a:hover {
+  color: var(--blog-accent);
+}
+
+/* 标签小圆角块 */
+.blog-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--blog-accent-softer);
+  color: var(--blog-text-2);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.blog-chip:hover,
+.blog-chip.is-active {
+  background: var(--blog-accent);
+  color: var(--blog-on-accent);
+}
+
+/* 按钮 */
+.blog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--blog-accent);
+  color: var(--blog-on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.blog-btn:hover {
+  background: var(--blog-accent-hover);
+}
+.blog-btn.is-ghost {
+  background: transparent;
+  color: var(--blog-text-2);
+  border: 1px solid var(--blog-border-strong);
+}
+.blog-btn.is-ghost:hover {
+  color: var(--blog-accent);
+  border-color: var(--blog-accent);
+}
+
+/* ---------- 带图片的横幅（页面头部、页脚共用） ---------- */
+.blog-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background-color: var(--blog-image-fallback);
+  color: var(--blog-on-image);
+}
+.blog-banner__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.blog-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blog-scrim);
+}
+.blog-banner__inner {
+  width: 100%;
+  max-width: var(--blog-max-w);
+  padding: 0 20px;
+  text-align: center;
+  min-width: 0;
+}
+
+/* 页面标题（归档、标签、关于等） */
+.blog-page-header {
+  height: 360px;
+  padding-top: var(--blog-nav-h);
+}
+.blog-page-header__title {
+  margin: 0;
+  font-size: clamp(28px, 4.4vw, 42px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+@media (max-width: 640px) {
+  .blog-page-header {
+    height: 260px;
+  }
+}
+
+/* 正文卡片 */
+.blog-article {
+  padding: 36px 40px;
+}
+@media (max-width: 640px) {
+  .blog-article {
+    padding: 24px 18px;
+  }
+}
+
+/* ---------- 明暗切换的圆形展开动画 ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root),
+.dark::view-transition-new(root) {
+  z-index: 1;
+}
+::view-transition-new(root),
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+
+/* 同时放了太阳和月亮两个图标的按钮：按当前模式只显示一个（避免服务端和浏览器渲染不一致） */
+.blog-theme-icon .is-sun {
+  display: none;
+}
+.dark .blog-theme-icon .is-sun {
+  display: inline-block;
+}
+.dark .blog-theme-icon .is-moon {
+  display: none;
+}
+
+/* ---------- 阅读模式 ---------- */
+.read-mode .blog-footer,
+.read-mode .blog-page-header,
+.read-mode .blog-post-header {
+  display: none;
+}
+.read-mode .blog-layout {
+  padding-top: calc(var(--blog-nav-h) + 32px);
+}

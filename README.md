@@ -1,0 +1,265 @@
+# 我的学习博客
+
+基于 [VitePress](https://vitepress.dev/zh/)（Vue 3）搭建的个人学习博客，主题是自己写的，部署在 GitHub Pages 上。文章用 Markdown 写，推送到 GitHub 后网站会自动更新。
+
+## 功能
+
+- 首页文章列表（带封面），归档、标签、分类页面
+- 站内搜索，中文可以搜（导航栏的搜索按钮，或者按 `Ctrl + K`，Mac 上是 `⌘ + K`，不在输入框里时也可以按 `/`）
+- 数学公式（`$...$` 写行内公式，`$$...$$` 写独立公式）
+- giscus 评论（评论保存在 GitHub 仓库的 Discussions 里）
+- 音乐播放器（可以放网易云歌单）
+- 访问量统计（不蒜子）
+- 友链页
+- 背景连线动画、点击页面冒出文字的特效
+- 浅色 / 深色模式
+- RSS 订阅（`feed.xml`）
+- 推送到 GitHub 后用 GitHub Actions 自动部署到 GitHub Pages
+
+几乎所有设置都在根目录的 `blog.config.ts` 里。
+
+## 快速开始
+
+1. 安装 [Node.js](https://nodejs.org/zh-cn)，版本 20 或以上（这个项目是用 Node.js 24 开发的）。装好后在终端运行 `node -v` 能看到版本号就行。
+2. 在项目目录打开终端，安装依赖：
+
+   ```bash
+   npm install
+   ```
+
+3. 启动本地预览：
+
+   ```bash
+   npm run dev
+   ```
+
+   然后在浏览器打开终端里显示的地址（默认是 http://localhost:5173 ）。改了文章或设置，页面会自动刷新。按 `Ctrl + C` 停止。
+
+## 写文章
+
+### 新建文章
+
+运行下面的命令，标题可以带空格：
+
+```bash
+npm run new 我的第一篇笔记
+```
+
+它会在 `docs/posts/` 里新建一个 `.md` 文件，并在终端显示文件路径。文件名就是文章的网址：标题里有英文单词时用英文（例如 `npm run new Vue3 响应式原理` 生成 `vue3.md`），否则用日期时间（例如 `post-20261130-1530.md`）。同名文件已经存在时会在后面加 `-2`、`-3`，不会覆盖已有文章。文件名可以自己改成喜欢的英文名。
+
+也可以直接在 `docs/posts/` 里手动新建 `.md` 文件，比如 `my-note.md`，网址就是 `/posts/my-note`。
+
+### 文章开头的信息（front matter）
+
+文件开头用两行 `---` 包住文章的信息：
+
+```yaml
+---
+title: 文章标题
+date: 2026-11-30 10:00:00
+tags: [Vue, 前端]
+categories: [学习笔记]
+---
+```
+
+可以写的字段：
+
+| 字段 | 作用 |
+| --- | --- |
+| `title` | 文章标题 |
+| `date` | 发布时间，决定文章的排序，格式 `2026-11-30 10:00:00`，按北京时间写 |
+| `updated` | 更新时间，可以不写 |
+| `tags` | 标签，可以写多个，例如 `[Vue, 前端]` |
+| `categories` | 分类，例如 `[学习笔记]` |
+| `cover` | 封面图片，例如 `/img/my-cover.jpg`；不写就从默认封面里挑一张 |
+| `description` | 首页卡片上显示的摘要；不写就截取正文开头 |
+| `sticky` | 置顶，数字越大越靠前，例如 `1` |
+| `draft` | 写 `true` 表示草稿，发布时不会出现 |
+| `comments` | 写 `false` 关闭这篇文章的评论 |
+
+`docs/posts/hello-world.md` 里有这些字段的示例，也演示了代码块、数学公式、提示块、表格等写法，可以打开对照着看。
+
+### 摘要
+
+正文里单独写一行 `<!-- more -->`，首页摘要就截到这里为止。写了 `description` 时优先显示 `description`。
+
+### 图片
+
+有两种放法：
+
+1. 放在文章旁边，用相对路径引用。比如把图片放在 `docs/posts/assets/scope-chain.png`，文章里写：
+
+   ```md
+   ![作用域链示意图](./assets/scope-chain.png)
+   ```
+
+   `docs/posts/javascript-closure.md` 就是这样引用图片的。
+
+2. 放在 `docs/public/` 里，用 `/` 开头的路径引用。比如图片在 `docs/public/img/my-cover.jpg`，就写 `/img/my-cover.jpg`。封面（`cover`）请用这种方式。
+
+路径里不用写仓库名，部署到子路径时会自动处理。图片文件名建议用英文和数字。
+
+### 草稿
+
+在 front matter 里写 `draft: true`。草稿在 `npm run dev` 的本地预览里能看到，方便边写边看；运行 `npm run build` 或部署时会被排除，网站上看不到，也不会出现在搜索和 RSS 里。写完把这一行删掉或改成 `draft: false` 就会发布。
+
+## 改设置
+
+打开根目录的 `blog.config.ts`，里面每一项都有中文注释。各部分的作用：
+
+| 部分 | 作用 |
+| --- | --- |
+| 站点 | 博客名称 `title`、描述 `description`、作者 `author`、头像 `avatar`、一句话介绍 `bio`、建站日期 `since`、主题色 `themeColor`、站点网址 `url` |
+| 首页横幅 | 横幅图片 `banner`，横幅上逐句打字显示的副标题 `subtitles` |
+| 导航菜单 | 顶部导航的菜单项 `nav`（文字、链接、图标） |
+| 社交链接 | 横幅和头像卡片里的小图标 `social`，以及头像卡片上 “Follow Me” 按钮的链接 `followLink` |
+| 侧栏公告 | 侧栏公告卡片的文字 `announcement` |
+| 文章 | 首页每页显示几篇 `postsPerPage`、默认封面列表 `defaultCovers`、文章版权协议 `copyright` |
+| 友链 | 友链页显示的网站 `friends`（名称、链接、头像、简介） |
+| 评论 | giscus 评论的参数 `comments`，见下面的 “开启评论” |
+| 音乐播放器 | `music`：是否开启 `enable`、网易云歌单 `meting`、自己列的歌曲 `songs`、自动播放 `autoplay`、音量 `volume` |
+| 访问量统计 | `busuanzi`：`true` 显示，`false` 关闭 |
+| 特效 | `effects`：背景连线动画 `canvasNest`、点击冒字 `clickText`、冒出的文字 `clickTexts` |
+
+`url` 一般留空：用 GitHub Actions 部署时会自动识别网址。只有绑定了自己的域名、或者想在本地 `npm run build` 时也生成 RSS，才需要填，例如 `'https://blog.example.com/'`。
+
+主题色选深一点的颜色，按钮上的白字才看得清。
+
+## 换成自己的图片
+
+现在的图片都是占位图，放在 `docs/public/` 里：
+
+| 文件 | 用途 |
+| --- | --- |
+| `docs/public/img/banner.svg` | 首页横幅，也用作页脚背景 |
+| `docs/public/img/covers/cover-1.svg` 到 `cover-6.svg` | 默认封面，没写 `cover` 的文章从这里固定挑一张 |
+| `docs/public/img/avatar.svg` | 头像 |
+| `docs/public/favicon.svg` | 网站图标（浏览器标签页上的小图标） |
+
+换成 jpg、png、webp 都可以：把图片放进 `docs/public/img/`，再把 `blog.config.ts` 里对应的路径改成新文件名，比如 `banner: '/img/banner.jpg'`。换了扩展名一定要同步改路径。默认封面可以多于或少于 6 张，`defaultCovers` 里列几张就用几张。
+
+网站图标的路径不在 `blog.config.ts` 里：最简单的做法是用同名的 SVG 文件替换 `docs/public/favicon.svg`。如果要换成 png 或 ico，需要把 `docs/.vitepress/config.mts` 和 `docs/.vitepress/utils/rss.ts` 里的 `favicon.svg` 改成新文件名。
+
+## 部署到 GitHub Pages
+
+项目里已经写好了自动部署的配置 `.github/workflows/deploy.yml`：每次把代码推送到 `main` 分支，GitHub 会自动构建网站并发布。第一次需要做下面几步。
+
+### 1. 在 GitHub 新建仓库
+
+登录 GitHub，点右上角的 “+” → “New repository”。仓库名有两种选择：
+
+- 叫 `用户名.github.io`（把 “用户名” 换成你的 GitHub 用户名）：网址是 `https://用户名.github.io/`
+- 叫别的名字，比如 `blog`：网址是 `https://用户名.github.io/blog/`
+
+两种都不用改任何配置，网址会自动识别。仓库选 Public（免费账号的 GitHub Pages 需要公开仓库，评论功能也需要）。不要勾选添加 README 等文件，保持空仓库。
+
+### 2. 把项目推送到仓库
+
+需要先安装 [Git](https://git-scm.com/)。第一次用 Git 要先设置名字和邮箱：
+
+```bash
+git config --global user.name "你的名字"
+git config --global user.email "你的邮箱"
+```
+
+然后在项目目录运行（把地址换成你的仓库地址，在仓库页面的 “Code” 按钮里可以复制）：
+
+```bash
+git init
+git add .
+git commit -m "第一次提交"
+git branch -M main
+git remote add origin https://github.com/用户名/仓库名.git
+git push -u origin main
+```
+
+`node_modules` 和构建结果已经写在 `.gitignore` 里，不会被提交。
+
+### 3. 打开 GitHub Pages
+
+在仓库页面进入 Settings → Pages，在 Build and deployment 的 Source 里选 “GitHub Actions”。
+
+### 4. 等待部署完成
+
+进入仓库的 Actions 页面，能看到 “部署到 GitHub Pages” 正在运行，变成绿色的对勾就完成了，点进去可以看到网站地址。之后打开 `https://用户名.github.io/`（或 `https://用户名.github.io/仓库名/`）就能访问。
+
+如果第一次推送时还没在第 3 步选好 GitHub Actions，那次运行会失败。选好后在 Actions 页面左侧点 “部署到 GitHub Pages”，再点右边的 “Run workflow” 手动运行一次就行。
+
+### 以后更新
+
+写完文章或改完设置，提交并推送：
+
+```bash
+git add .
+git commit -m "新文章：我的第一篇笔记"
+git push
+```
+
+推送后 Actions 会自动重新部署，运行完成后网站就更新了。
+
+RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github.io/blog/feed.xml`。它在构建时生成，部署后就有；在本地运行 `npm run build` 时，如果 `blog.config.ts` 的 `url` 没填，会跳过生成并在终端提示。
+
+## 开启评论（giscus）
+
+评论用 [giscus](https://giscus.app/zh-CN)，评论内容保存在你仓库的 Discussions 里，访客用 GitHub 账号登录后评论。
+
+1. 仓库必须是公开的（Public）。
+2. 在仓库 Settings → General 的 Features 里勾选 Discussions。
+3. 安装 giscus 应用：打开 https://github.com/apps/giscus ，点 Install，选择你的博客仓库。
+4. 打开 https://giscus.app/zh-CN ，在 “仓库” 一栏填 `用户名/仓库名`，“Discussion 分类” 推荐选 Announcements。页面下方会生成一段代码，把里面的 `data-repo`、`data-repo-id`、`data-category`、`data-category-id` 分别抄到 `blog.config.ts` 的 `comments` 里的 `repo`、`repoId`、`category`、`categoryId`。
+5. 提交并推送，文章下面就会出现评论区。
+
+`repoId` 留空时不显示评论区。单篇文章不想要评论，在它的 front matter 里写 `comments: false`。
+
+## 音乐和访问量
+
+**音乐播放器**：在 `blog.config.ts` 的 `music.meting.id` 填网易云歌单的 id。在网页版网易云音乐打开你的歌单，地址栏里形如 `music.163.com/#/playlist?id=123456789`，`id=` 后面那串数字就是歌单 id。歌单要设为公开。也可以不用歌单，在 `music.songs` 里自己列歌曲，音频文件可以放在 `docs/public/music/`，写成 `'/music/xxx.mp3'`。
+
+**访问量统计**：用的是不蒜子，不需要注册，`busuanzi: true` 就会显示。
+
+这两项都依赖第三方的免费服务（读取歌单用的 Meting 接口、统计访问量的不蒜子），偶尔会变慢或打不开，这时只是音乐或数字显示不出来，不影响博客其他部分。不需要的话可以关掉：音乐把 `music.enable` 改成 `false`，访问量把 `busuanzi` 改成 `false`。
+
+## 常用命令
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run dev` | 本地预览，改了文件页面自动刷新 |
+| `npm run build` | 生成网站文件，输出到 `docs/.vitepress/dist` |
+| `npm run preview` | 在本地预览 `build` 生成的网站（先运行 `npm run build`），默认地址 http://localhost:4173 |
+| `npm run new 标题` | 新建一篇文章 |
+
+## 目录结构
+
+```text
+├─ blog.config.ts             博客设置，平时只需要改这个文件
+├─ package.json               依赖和命令
+├─ .github/workflows/
+│  └─ deploy.yml              自动部署到 GitHub Pages
+├─ scripts/
+│  └─ new-post.mjs            npm run new 用的新建文章脚本
+└─ docs/                      网站内容
+   ├─ posts/                  文章，一个 .md 文件一篇
+   │  └─ assets/              文章里用到的图片
+   ├─ public/                 原样复制到网站根目录的文件（图片、网站图标）
+   │  └─ img/                 横幅、头像、默认封面
+   ├─ index.md                首页
+   ├─ about.md                关于页，内容直接在这里改
+   ├─ archives.md             归档页
+   ├─ tags.md、tags/          标签页、每个标签的文章列表
+   ├─ categories.md、categories/  分类页、每个分类的文章列表
+   ├─ links.md                友链页（友链在 blog.config.ts 里填）
+   ├─ page/                   首页第 2 页起的分页
+   └─ .vitepress/
+      ├─ config.mts           VitePress 配置
+      ├─ utils/               构建时用的代码：读取文章、搜索设置、生成 RSS
+      └─ theme/               博客主题
+         ├─ index.ts          主题入口
+         ├─ components/       页面组件
+         │  ├─ home/          首页（横幅、文章列表、分页）
+         │  ├─ post/          文章页（文章头部、目录、评论等）
+         │  ├─ pages/         归档、标签、分类、友链、404 页面
+         │  ├─ aside/         右侧栏的各个卡片
+         │  └─ effects/       音乐播放器、背景动画、点击特效
+         ├─ composables/      组件共用的逻辑
+         └─ styles/           样式，颜色和尺寸变量在 vars.css
+```

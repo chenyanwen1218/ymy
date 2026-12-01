@@ -1,0 +1,68 @@
+# 自动部署到 GitHub Pages：每次推送到 main 分支，或者在 Actions 页面手动点 “Run workflow” 时运行。
+# 第一次使用前，在仓库 Settings → Pages → Build and deployment 的 Source 里选 “GitHub Actions”。
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 只给需要的权限：读取代码、发布 Pages、向 Pages 证明身份
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一个部署；新的推送会排队，不会打断正在进行的部署
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 拉取仓库代码
+      - name: 拉取代码
+        uses: actions/checkout@v7
+
+      # 安装 Node.js 24，并缓存 npm 下载的依赖，下次安装更快
+      - name: 安装 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # 按 package-lock.json 安装依赖，版本和本地完全一致
+      - name: 安装依赖
+        run: npm ci
+
+      # 读取 Pages 的网址信息：origin 例如 https://name.github.io，base_path 例如 /仓库名（用户主页仓库时为空）
+      - name: 读取 Pages 设置
+        id: pages
+        uses: actions/configure-pages@v6
+
+      # 构建网站。两个环境变量让网站知道自己的完整地址，用于子路径、RSS 和站点地图
+      - name: 构建网站
+        run: npm run build
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      # 把构建结果打包，交给下面的 deploy 任务
+      - name: 上传网站文件
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/.vitepress/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # 发布到 GitHub Pages，完成后上面的 url 就是网站地址
+      - name: 发布
+        id: deployment
+        uses: actions/deploy-pages@v5
