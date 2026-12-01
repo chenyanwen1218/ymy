@@ -132,8 +132,8 @@ categories: [学习笔记]
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/public/img/banner.svg` | 首页横幅，也用作页脚背景 |
-| `docs/public/img/covers/cover-1.svg` 到 `cover-6.svg` | 默认封面，没写 `cover` 的文章从这里固定挑一张 |
+| `docs/public/img/banner.jpg` | 首页横幅，也用作页脚背景 |
+| `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张 |
 | `docs/public/img/avatar.svg` | 头像 |
 | `docs/public/favicon.svg` | 网站图标（浏览器标签页上的小图标） |
 

@@ -4,7 +4,7 @@ import { defineBlogConfig } from './docs/.vitepress/theme/types'
  * 博客设置，改这一个文件就够了。
  *
  * 图片路径以 / 开头时指向 docs/public 文件夹，
- * 比如 '/img/banner.svg' 就是 docs/public/img/banner.svg。
+ * 比如 '/img/banner.jpg' 就是 docs/public/img/banner.jpg。
  * 换图：把你的图片放进 docs/public/img/，再把下面对应的路径改成你的文件名。
  */
 export default defineBlogConfig({
@@ -23,7 +23,7 @@ export default defineBlogConfig({
   url: '',
 
   /* ---------- 首页横幅 ---------- */
-  banner: '/img/banner.svg',
+  banner: '/img/banner.jpg',
   /** 横幅副标题，会一句一句打字显示 */
   subtitles: ['好好学习，天天向上', '写下来的知识才是自己的', '今天也要进步一点点'],
 
@@ -55,12 +55,12 @@ export default defineBlogConfig({
   postsPerPage: 10,
   /** 没有设置封面的文章，从这里固定挑一张 */
   defaultCovers: [
-    '/img/covers/cover-1.svg',
-    '/img/covers/cover-2.svg',
-    '/img/covers/cover-3.svg',
-    '/img/covers/cover-4.svg',
-    '/img/covers/cover-5.svg',
-    '/img/covers/cover-6.svg'
+    '/img/covers/cover-1.webp',
+    '/img/covers/cover-2.webp',
+    '/img/covers/cover-3.webp',
+    '/img/covers/cover-4.webp',
+    '/img/covers/cover-5.webp',
+    '/img/covers/cover-6.webp'
   ],
   copyright: {
     license: 'CC BY-NC-SA 4.0',

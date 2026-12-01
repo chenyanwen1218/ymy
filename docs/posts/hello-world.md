@@ -74,9 +74,9 @@ $$
 
 ## 图片
 
-图片有两种放法：放在文章旁边，用相对路径引用（比如 `./assets/my-image.png`）；或者放在 `docs/public/` 里，用 `/` 开头的路径引用（比如下面这张 `/img/covers/cover-1.svg`）。点击图片可以放大查看：
+图片有两种放法：放在文章旁边，用相对路径引用（比如 `./assets/my-image.png`）；或者放在 `docs/public/` 里，用 `/` 开头的路径引用（比如下面这张 `/img/covers/cover-1.webp`）。点击图片可以放大查看：
 
-![默认封面示例](/img/covers/cover-1.svg)
+![默认封面示例](/img/covers/cover-1.webp)
 
 ## 表格
 

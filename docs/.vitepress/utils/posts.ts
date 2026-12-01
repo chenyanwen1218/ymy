@@ -103,8 +103,18 @@ function toList(value: unknown): string[] {
   return []
 }
 
+/**
+ * 默认封面列表。优先读 VitePress 当前的配置：开发时改了 blog.config.ts，服务器会重启，
+ * 但文章数据的加载代码会被缓存，直接 import 进来的 blog 还是改之前的值。
+ */
+function defaultCovers(): string[] {
+  const live = (globalThis as { VITEPRESS_CONFIG?: { site?: { themeConfig?: { defaultCovers?: unknown } } } })
+    .VITEPRESS_CONFIG?.site?.themeConfig?.defaultCovers
+  return Array.isArray(live) ? live.map(String) : blog.defaultCovers
+}
+
 export function pickDefaultCover(url: string): string {
-  const covers = blog.defaultCovers
+  const covers = defaultCovers()
   return covers.length ? covers[hash(url) % covers.length] : ''
 }
 
