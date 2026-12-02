@@ -64,6 +64,15 @@ const day = computed(() => props.post.date.slice(0, 10))
 /* 用键盘移到标题上时，和鼠标悬停的效果一样 */
 .post-card:has(.post-card__link:focus-visible) {
   box-shadow: var(--blog-shadow-hover);
+  border-color: var(--blog-border-glow);
+}
+.post-card {
+  transition: box-shadow 0.3s var(--blog-ease), border-color 0.3s;
+}
+@media (hover: hover) {
+  .post-card:hover {
+    border-color: var(--blog-border-glow);
+  }
 }
 
 /* 封面 */
@@ -106,8 +115,10 @@ const day = computed(() => props.post.date.slice(0, 10))
   padding: 18px 20px 22px;
 }
 .post-card__title {
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
   line-height: 1.45;
   color: var(--blog-text);
   overflow-wrap: anywhere;
@@ -202,7 +213,7 @@ const day = computed(() => props.post.date.slice(0, 10))
     padding: 26px 34px;
   }
   .post-card__title {
-    font-size: 21px;
+    font-size: 23px;
   }
   .post-card__title-text {
     -webkit-line-clamp: 2;

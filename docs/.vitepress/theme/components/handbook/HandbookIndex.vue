@@ -77,8 +77,10 @@ const repoUrl = source ? `https://github.com/${source.name}` : ''
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   line-height: 1.4;
   color: var(--blog-text);
 }
@@ -138,8 +140,10 @@ const repoUrl = source ? `https://github.com/${source.name}` : ''
   align-items: baseline;
   gap: 10px;
   margin: 0 0 6px;
-  font-size: 19px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   line-height: 1.4;
   color: var(--blog-text);
 }

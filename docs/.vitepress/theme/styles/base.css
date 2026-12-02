@@ -20,6 +20,22 @@ body {
   background: color-mix(in srgb, var(--blog-accent) 28%, transparent);
 }
 
+/* 整页那层几乎看不见的噪点：大块深色不会显得像塑料。不挡鼠标，打印时不显示 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--blog-z-grain);
+  pointer-events: none;
+  opacity: var(--blog-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--blog-accent);
   outline-offset: 2px;
@@ -140,9 +156,11 @@ body {
   align-items: center;
   gap: 8px;
   margin: 0 0 14px;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 17px;
+  font-weight: 400;
   line-height: 1.4;
+  letter-spacing: 0.04em;
   color: var(--blog-text);
 }
 .blog-widget__title .blog-icon {
@@ -252,7 +270,17 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--blog-scrim);
+  background: var(--blog-vignette), var(--blog-scrim);
+}
+/* 页面顶部的大图：深色模式下底边渐渐融进页面底色，不留一条硬边 */
+.blog-page-header::after,
+.blog-post-header::after,
+.home-banner::after {
+  background: var(--blog-hero-fade), var(--blog-vignette), var(--blog-scrim);
+}
+/* 页脚的图反过来：深色模式下上边从页面底色里渐渐浮出来 */
+.dark .blog-footer::after {
+  background: linear-gradient(180deg, var(--blog-bg) 0%, transparent 45%), var(--blog-vignette), var(--blog-scrim);
 }
 .blog-banner__inner {
   width: 100%;
@@ -269,13 +297,15 @@ body {
 }
 .blog-page-header__title {
   margin: 0;
-  font-size: clamp(28px, 4.4vw, 42px);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
+  font-family: var(--blog-font-display);
+  font-size: clamp(30px, 4.8vw, 46px);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
   overflow-wrap: anywhere;
   min-width: 0;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  text-wrap: balance;
+  text-shadow: 0 2px 14px var(--blog-mask);
 }
 @media (max-width: 640px) {
   .blog-page-header {

@@ -1,5 +1,6 @@
 ---
 title: 关于
+cover: /img/covers/cover-6.webp
 ---
 
 ## 关于我

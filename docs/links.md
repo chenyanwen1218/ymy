@@ -1,6 +1,7 @@
 ---
 layout: links
 title: 友情链接
+cover: /img/covers/cover-5.webp
 ---
 
 ## 申请友链

@@ -125,7 +125,7 @@ watch(menuOpen, (open) => {
   -webkit-backdrop-filter: saturate(1.4) blur(10px);
   backdrop-filter: saturate(1.4) blur(10px);
   color: var(--blog-text);
-  box-shadow: 0 1px 0 var(--blog-border), 0 4px 16px rgba(16, 52, 52, 0.05);
+  box-shadow: 0 1px 0 var(--blog-border), 0 4px 16px var(--blog-shadow-color);
 }
 .blog-nav.is-hidden {
   transform: translateY(-100%);
@@ -142,8 +142,10 @@ watch(menuOpen, (open) => {
 .blog-nav__brand {
   margin-right: auto;
   min-width: 0;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -151,7 +153,7 @@ watch(menuOpen, (open) => {
 .blog-nav:not(.is-solid) .blog-nav__brand,
 .blog-nav:not(.is-solid) .blog-nav__link,
 .blog-nav:not(.is-solid) .blog-nav__btn {
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 6px var(--blog-mask);
 }
 .blog-nav__menu {
   display: flex;
@@ -232,7 +234,7 @@ watch(menuOpen, (open) => {
   position: fixed;
   inset: 0;
   z-index: var(--blog-z-drawer);
-  background: rgba(4, 16, 18, 0.45);
+  background: var(--blog-mask);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s;
@@ -253,7 +255,7 @@ watch(menuOpen, (open) => {
   overscroll-behavior: contain;
   background: var(--blog-card);
   color: var(--blog-text);
-  box-shadow: -8px 0 32px rgba(4, 16, 18, 0.18);
+  box-shadow: -8px 0 32px var(--blog-shadow-color);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -285,8 +287,10 @@ watch(menuOpen, (open) => {
 }
 .blog-drawer__name {
   margin-top: 10px;
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 .blog-drawer__stats {
   display: grid;

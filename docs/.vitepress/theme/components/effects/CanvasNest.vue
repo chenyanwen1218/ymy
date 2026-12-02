@@ -13,18 +13,18 @@ interface Dot {
   vy: number
 }
 
-const MAX_DOTS = 80
+const MAX_DOTS = 56
 /** 每多少平方像素放一个点 */
-const AREA_PER_DOT = 18000
+const AREA_PER_DOT = 26000
 /** 两点连线的最大距离（像素） */
 const LINK_DIST = 130
 /** 鼠标的影响范围（像素） */
 const MOUSE_DIST = 180
 const DOT_RADIUS = 1.4
-const DOT_ALPHA = 0.55
-const LINE_ALPHA = 0.5
+const DOT_ALPHA = 0.45
+const LINE_ALPHA = 0.26
 /** 深色模式下主题色更亮，整体再淡一点 */
-const DARK_FACTOR = 0.8
+const DARK_FACTOR = 0.75
 
 const LINK2 = LINK_DIST * LINK_DIST
 const MOUSE2 = MOUSE_DIST * MOUSE_DIST
@@ -38,6 +38,8 @@ let width = 0
 let height = 0
 let color = ''
 let alphaScale = 1
+/** 连线的颜色（月白），点的颜色是上面的 color（主题色） */
+let lineColor = ''
 /** 当前是否显示（宽屏、非触屏） */
 let shown = false
 /** false：减少动态效果，只画静止画面 */
@@ -64,7 +66,9 @@ function toCanvasColor(css: string) {
 function readColor() {
   const el = canvasRef.value
   if (!el) return
-  color = toCanvasColor(getComputedStyle(el).color)
+  const style = getComputedStyle(el)
+  color = toCanvasColor(style.color)
+  lineColor = toCanvasColor(style.outlineColor)
   alphaScale = document.documentElement.classList.contains('dark') ? DARK_FACTOR : 1
 }
 
@@ -138,7 +142,7 @@ function draw() {
   if (!ctx) return
   ctx.clearRect(0, 0, width, height)
   ctx.fillStyle = color
-  ctx.strokeStyle = color
+  ctx.strokeStyle = lineColor
   ctx.lineWidth = 1
 
   ctx.globalAlpha = DOT_ALPHA * alphaScale
@@ -297,6 +301,8 @@ onBeforeUnmount(() => {
   pointer-events: none;
   /* 只用来读取主题色，画布本身不受影响 */
   color: var(--blog-accent);
+  /* 只用来让脚本读出连线的颜色，画布没有描边 */
+  outline: 0 solid var(--blog-text);
 }
 @media print {
   .blog-fx-nest {

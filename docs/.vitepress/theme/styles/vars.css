@@ -1,38 +1,54 @@
-/* finesse · register=brand · A=tinted-neutral+one-teal · B=system-cjk-sans-700/400 · C=banner+card-list+right-aside
- * D=canvas-2d-nest+typed-subtitle · E=notebook-on-wallpaper · SOUL=6 SPECTACLE=5 DENSITY=6 */
+/* finesse · register=brand · A=ink-blue-neutral+moon-gold · B=kai-display/sans-body · C=banner+card-list+right-aside
+ * D=canvas-2d-nest(dim)+typed-subtitle · E=moonlit-ink-wash · SOUL=7 SPECTACLE=5 DENSITY=6 */
 
 /*
  * 颜色和尺寸都在这里定义，组件里只用这些变量，不要写死颜色。
+ * 配色叫「月夜水墨」：默认深色（墨蓝黑底、月白色的字），点缀色是从月亮取的淡金色。
  * --blog-accent-base 来自 blog.config.ts 的 themeColor（config.mts 注入到 <head>），这里只写兜底值。
+ * 深色模式直接用 themeColor；浅色模式会自动把它调深，在浅色底上才看得清（见文件末尾）。
  */
+
+/* ---------- 浅色（可以手动切换）：偏冷的雾灰底、墨色的字 ---------- */
 :root {
-  /* 主题色 */
-  --blog-accent: var(--blog-accent-base, #0e7c72);
-  --blog-accent-hover: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 84%, #000);
+  /* 主题色（深金，在浅色底上对比度约 6:1） */
+  --blog-accent: #775802;
+  --blog-accent-hover: #614500;
   --blog-accent-soft: color-mix(in srgb, var(--blog-accent) 12%, transparent);
   --blog-accent-softer: color-mix(in srgb, var(--blog-accent) 7%, transparent);
   /* 放在主题色上的文字 */
-  --blog-on-accent: #f4fbfa;
+  --blog-on-accent: #fbfaf7;
 
-  /* 中性色（略带一点青色） */
-  --blog-bg: #ecf1f1;
-  --blog-card: #fafcfc;
-  --blog-card-alt: #f2f6f6;
-  --blog-text: #1b2628;
-  --blog-text-2: #475659;
-  --blog-text-3: #5f6f72;
-  --blog-border: rgba(18, 52, 56, 0.1);
-  --blog-border-strong: rgba(18, 52, 56, 0.18);
+  /* 中性色（略带一点蓝） */
+  --blog-bg: #eaedf1;
+  --blog-card: #f7f9fc;
+  --blog-card-alt: #edf0f4;
+  --blog-text: #1a2027;
+  --blog-text-2: #424850;
+  --blog-text-3: #5d646c;
+  --blog-border: rgba(20, 30, 45, 0.1);
+  --blog-border-strong: rgba(20, 30, 45, 0.18);
 
-  /* 压在图片上的文字和遮罩 */
-  --blog-on-image: #f3f8f8;
-  --blog-on-image-2: rgba(243, 248, 248, 0.82);
-  --blog-scrim: linear-gradient(180deg, rgba(4, 16, 18, 0.5) 0%, rgba(4, 16, 18, 0.22) 45%, rgba(4, 16, 18, 0.6) 100%);
-  --blog-image-fallback: #1d4f4c;
+  /* 压在图片上的文字和遮罩（图片都是夜景，两种模式用同一套） */
+  --blog-on-image: #eef1f4;
+  --blog-on-image-2: rgba(238, 241, 244, 0.84);
+  --blog-scrim: linear-gradient(180deg, rgba(5, 9, 14, 0.42) 0%, rgba(5, 9, 14, 0.16) 42%, rgba(5, 9, 14, 0.5) 100%);
+  /* 四周压暗，把视线拉到中间的标题 */
+  --blog-vignette: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 52%, rgba(4, 7, 11, 0.55) 100%);
+  /* 页面顶部大图的下沿：深色模式下渐渐融进底色 */
+  --blog-hero-fade: linear-gradient(transparent, transparent);
+  --blog-image-fallback: #192029;
 
-  /* 阴影（带一点底色，不用纯黑） */
-  --blog-shadow: 0 2px 10px rgba(16, 52, 52, 0.06), 0 8px 24px rgba(16, 52, 52, 0.05);
-  --blog-shadow-hover: 0 6px 16px rgba(16, 52, 52, 0.1), 0 16px 40px rgba(16, 52, 52, 0.1);
+  /* 遮罩、阴影（带一点底色，不用纯黑） */
+  --blog-mask: rgba(5, 9, 14, 0.5);
+  --blog-mask-strong: rgba(3, 6, 10, 0.72);
+  --blog-shadow-color: rgba(20, 30, 45, 0.06);
+  --blog-shadow: 0 2px 10px rgba(20, 30, 45, 0.06), 0 8px 24px rgba(20, 30, 45, 0.05);
+  --blog-shadow-hover: 0 6px 16px rgba(20, 30, 45, 0.1), 0 16px 40px rgba(20, 30, 45, 0.1);
+  /* 卡片悬停时边框亮起的颜色 */
+  --blog-border-glow: color-mix(in srgb, var(--blog-accent) 40%, transparent);
+
+  /* 整页那层几乎看不见的噪点 */
+  --blog-grain-opacity: 0.03;
 
   /* 尺寸 */
   --blog-radius: 12px;
@@ -44,6 +60,7 @@
 
   /* 层级：搜索弹窗（VitePress 自带）是 100，所以这里都在 100 以下 */
   --blog-z-canvas: -1; /* 背景动画，在所有内容下面 */
+  --blog-z-grain: 1; /* 噪点，在正文上面、吸顶侧栏下面 */
   --blog-z-sticky: 20; /* 侧栏吸顶 */
   --blog-z-float: 60; /* 悬浮按钮、音乐播放器、手机端浮动目录、点击特效 */
   --blog-z-nav: 80; /* 顶部导航 */
@@ -51,9 +68,10 @@
   --blog-z-overlay: 95; /* 点图放大的遮罩和图片 */
   --blog-z-skip: 99; /* 跳到正文 */
 
-  /* 字体：系统自带中文字体，不加载网络字体 */
+  /* 字体：正文用系统黑体；站名和标题用霞鹜文楷（随网站一起发布，每页只下载标题里用到的字） */
   --blog-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', 'Helvetica Neue', Arial, sans-serif;
+  --blog-font-display: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'KaiTi', 'KaiTi_GB2312', var(--blog-font);
   --blog-font-mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', 'Cascadia Code', Menlo, Consolas,
     'Liberation Mono', monospace;
 
@@ -80,23 +98,44 @@
   --vp-local-search-highlight-text: var(--blog-on-accent);
 }
 
+/* ---------- 深色（默认）：墨蓝黑底、月白色的字、淡金点缀 ---------- */
 .dark {
-  --blog-accent: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 62%, #e8f4f2);
-  --blog-accent-hover: color-mix(in srgb, var(--blog-accent-base, #0e7c72) 48%, #e8f4f2);
-  --blog-on-accent: #0b1213;
+  --blog-accent: var(--blog-accent-base, #dec48f);
+  --blog-accent-hover: color-mix(in oklab, var(--blog-accent-base, #dec48f) 70%, #f6f1e6);
+  --blog-on-accent: #0d1218;
 
-  --blog-bg: #0c1213;
-  --blog-card: #141c1e;
-  --blog-card-alt: #1a2427;
-  --blog-text: #dce6e7;
-  --blog-text-2: #a8b6b8;
-  --blog-text-3: #8d9c9f;
-  --blog-border: rgba(214, 240, 240, 0.09);
-  --blog-border-strong: rgba(214, 240, 240, 0.16);
+  --blog-bg: #0a0f14;
+  --blog-card: #13181e;
+  --blog-card-alt: #1a2027;
+  --blog-text: #e2e7eb;
+  --blog-text-2: #b8bec5;
+  --blog-text-3: #9299a1;
+  --blog-border: rgba(214, 226, 238, 0.08);
+  --blog-border-strong: rgba(214, 226, 238, 0.15);
 
-  --blog-scrim: linear-gradient(180deg, rgba(2, 8, 9, 0.62) 0%, rgba(2, 8, 9, 0.38) 45%, rgba(2, 8, 9, 0.72) 100%);
-  --blog-image-fallback: #12302e;
+  --blog-scrim: linear-gradient(180deg, rgba(5, 9, 14, 0.46) 0%, rgba(5, 9, 14, 0.18) 42%, rgba(5, 9, 14, 0.56) 100%);
+  --blog-hero-fade: linear-gradient(180deg, transparent 72%, var(--blog-bg) 100%);
 
-  --blog-shadow: 0 2px 10px rgba(0, 0, 0, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22);
-  --blog-shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.36), 0 16px 40px rgba(0, 0, 0, 0.32);
+  --blog-shadow-color: rgba(2, 5, 9, 0.3);
+  --blog-shadow: 0 2px 10px rgba(2, 5, 9, 0.32), 0 8px 24px rgba(2, 5, 9, 0.26);
+  --blog-shadow-hover: 0 6px 16px rgba(2, 5, 9, 0.42), 0 16px 40px rgba(2, 5, 9, 0.36);
+  --blog-border-glow: color-mix(in srgb, var(--blog-accent) 38%, transparent);
+
+  --blog-grain-opacity: 0.045;
+}
+
+/*
+ * 浏览器支持相对颜色语法时，两种模式的主题色都从 themeColor 算出来：
+ * 浅色模式压到固定的深度（在浅色底上对比度约 6:1），深色模式保证不会太暗。
+ * 换 themeColor 时两种模式会一起变。不支持的浏览器用上面写好的淡金和深金。
+ */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --blog-accent: oklch(from var(--blog-accent-base, #dec48f) 0.48 calc(c * 1.3) h);
+    --blog-accent-hover: oklch(from var(--blog-accent-base, #dec48f) 0.41 calc(c * 1.25) h);
+  }
+  .dark {
+    --blog-accent: oklch(from var(--blog-accent-base, #dec48f) max(l, 0.8) c h);
+    --blog-accent-hover: oklch(from var(--blog-accent-base, #dec48f) calc(max(l, 0.8) + 0.06) calc(c * 0.8) h);
+  }
 }

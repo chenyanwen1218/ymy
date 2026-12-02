@@ -43,7 +43,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
  * 选择器前面加 html 是为了比自带样式优先。
  */
 html .VPLocalSearchBox {
-  --vp-backdrop-bg-color: rgba(4, 16, 18, 0.5);
+  --vp-backdrop-bg-color: var(--blog-mask);
   --vp-local-search-bg: var(--blog-card);
   --vp-local-search-result-bg: var(--blog-card);
   --vp-local-search-result-border: var(--blog-border);
@@ -55,7 +55,7 @@ html .VPLocalSearchBox {
   font-family: var(--blog-font);
 }
 html.dark .VPLocalSearchBox {
-  --vp-backdrop-bg-color: rgba(2, 8, 9, 0.7);
+  --vp-backdrop-bg-color: var(--blog-mask-strong);
 }
 html .VPLocalSearchBox .backdrop {
   -webkit-backdrop-filter: blur(2px);

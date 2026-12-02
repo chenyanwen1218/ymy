@@ -158,10 +158,11 @@ function scrollToMain() {
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  font-size: clamp(34px, 5.6vw, 60px);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.04em;
+  font-family: var(--blog-font-display);
+  font-size: clamp(40px, 6.6vw, 76px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
   overflow-wrap: anywhere;
   text-shadow: 0 2px 18px color-mix(in srgb, var(--blog-image-fallback) 60%, transparent);
 }
@@ -170,9 +171,10 @@ function scrollToMain() {
   display: grid;
   width: 100%;
   margin-top: 14px;
-  font-size: clamp(16px, 2.2vw, 21px);
+  font-family: var(--blog-font-display);
+  font-size: clamp(18px, 2.4vw, 24px);
   line-height: 1.6;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--blog-on-image);
   text-shadow: 0 1px 10px color-mix(in srgb, var(--blog-image-fallback) 70%, transparent);
 }

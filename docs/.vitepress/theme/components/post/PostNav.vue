@@ -94,9 +94,11 @@ const nav = computed(() => getNeighbors(props.post))
   line-clamp: 2;
   overflow: hidden;
   max-width: 100%;
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 19px;
+  font-weight: 400;
   line-height: 1.5;
+  letter-spacing: 0.03em;
   color: var(--blog-on-image);
   overflow-wrap: anywhere;
 }

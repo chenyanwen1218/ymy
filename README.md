@@ -13,7 +13,8 @@
 - 友链页
 - 「AI 手册」栏目：转载的 AI 学习资料，单独成栏，不混进首页和归档（见下面「AI 手册栏目」）
 - 背景连线动画、点击页面冒出文字的特效
-- 浅色 / 深色模式
+- 「月夜水墨」配色：默认深色（墨蓝黑底、月白色的字、淡金点缀），也可以切换成浅色
+- 站名和标题用霞鹜文楷，正文用系统黑体
 - RSS 订阅（`feed.xml`）
 - 推送到 GitHub 后用 GitHub Actions 自动部署到 GitHub Pages
 
@@ -124,7 +125,11 @@ categories: [学习笔记]
 
 `url` 一般留空：用 GitHub Actions 部署时会自动识别网址。只有绑定了自己的域名、或者想在本地 `npm run build` 时也生成 RSS，才需要填，例如 `'https://blog.example.com/'`。
 
-主题色选深一点的颜色，按钮上的白字才看得清。
+主题色现在是从横幅里的月亮取的淡金色 `#dec48f`，要换就选一个偏亮的颜色。深色模式直接用它；浅色模式会自动调深，在浅色底上也看得清。
+
+网站默认是深色。访客点右下角的月亮按钮可以切到浅色，浏览器会记住这个选择。想默认浅色，就把 `docs/.vitepress/config.mts` 里的 `appearance: 'dark'` 改成 `appearance: true`（跟随访客的系统设置）。
+
+站名和标题用的字体是[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（开源免费，SIL OFL 许可），随网站一起发布，浏览器只下载页面上用到的字。所有颜色、字体、尺寸都在 `docs/.vitepress/theme/styles/vars.css` 里。
 
 ## 换成自己的图片
 
@@ -133,7 +138,7 @@ categories: [学习笔记]
 | 文件 | 用途 |
 | --- | --- |
 | `docs/public/img/banner.jpg` | 首页横幅，也用作页脚背景 |
-| `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张 |
+| `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张。归档、标签、分类、AI 手册、友链、关于这几个页面的顶图也用它们，写在各自 `.md` 文件开头的 `cover` 里，想换哪个就改哪个 |
 | `docs/public/img/avatar.svg` | 头像 |
 | `docs/public/favicon.svg` | 网站图标（浏览器标签页上的小图标） |
 

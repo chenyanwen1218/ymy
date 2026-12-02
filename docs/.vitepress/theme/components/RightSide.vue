@@ -81,14 +81,18 @@ function toTop() {
   width: 40px;
   height: 40px;
   border-radius: var(--blog-radius-sm);
-  background: var(--blog-accent);
-  color: var(--blog-on-accent);
+  border: 1px solid var(--blog-border-strong);
+  background: color-mix(in srgb, var(--blog-card) 92%, transparent);
+  color: var(--blog-text-2);
   box-shadow: var(--blog-shadow);
-  transition: background 0.2s, opacity 0.3s, transform 0.3s var(--blog-ease);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: color 0.2s, border-color 0.2s, opacity 0.3s, transform 0.3s var(--blog-ease);
 }
 .blog-rightside__btn:hover,
 .blog-rightside__btn.is-on {
-  background: var(--blog-accent-hover);
+  color: var(--blog-accent);
+  border-color: var(--blog-border-glow);
 }
 .blog-rightside__btn.is-top {
   opacity: 0;

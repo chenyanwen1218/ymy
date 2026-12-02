@@ -47,9 +47,11 @@ defineProps<{
   gap: 4px 8px;
   min-width: 0;
   margin: 0;
-  font-size: 19px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 21px;
+  font-weight: 400;
   line-height: 1.45;
+  letter-spacing: 0.04em;
   color: var(--blog-text);
 }
 .title-icon {

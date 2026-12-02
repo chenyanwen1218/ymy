@@ -53,7 +53,7 @@ const years = computed(() => {
 .blog-footer__inner a {
   color: var(--blog-on-image);
   text-decoration: underline;
-  text-decoration-color: rgba(243, 248, 248, 0.4);
+  text-decoration-color: color-mix(in srgb, var(--blog-on-image) 40%, transparent);
   text-underline-offset: 3px;
 }
 .blog-footer__inner a:hover {

@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useData } from 'vitepress'
 import Icon from '../Icon.vue'
-import { formatCount, link, useBlogConfig } from '../../composables/useBlog'
+import { coverFor, formatCount, link, useBlogConfig } from '../../composables/useBlog'
 import { useCurrentHandbookItem } from '../../composables/useHandbook'
 import { useBusuanzi } from '../../composables/useBusuanzi'
 
@@ -14,12 +14,14 @@ const { pagePv, failed } = useBusuanzi()
 
 const title = computed(() => item.value?.title || page.value.title)
 const group = computed(() => [item.value?.part, item.value?.chapter].filter(Boolean).join(' · '))
+// 每篇手册文章从默认封面里按地址固定挑一张做顶图
+const cover = computed(() => link.asset(coverFor(item.value?.url ?? page.value.relativePath, theme.value.defaultCovers, theme.value.banner)))
 const showPv = computed(() => theme.value.busuanzi && !failed.value)
 </script>
 
 <template>
   <div class="blog-banner blog-post-header hb-header">
-    <img class="blog-banner__img" :src="link.asset(theme.banner)" alt="" fetchpriority="high" decoding="async" />
+    <img class="blog-banner__img" :src="cover" alt="" fetchpriority="high" decoding="async" />
     <div class="blog-banner__inner hb-header__inner">
       <h1 class="blog-page-header__title hb-header__title">{{ title }}</h1>
 

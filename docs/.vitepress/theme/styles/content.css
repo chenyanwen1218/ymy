@@ -30,18 +30,38 @@
   line-height: 1.4;
   margin: 0 0 20px;
 }
+/* 一级、二级、三级标题和文章标题一样用楷体；四级以下用黑体，层级更清楚 */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--blog-font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
 .vp-doc h2 {
   margin: 40px 0 16px;
   padding: 0 0 10px;
   border-top: 0;
   border-bottom: 1px solid var(--blog-border);
-  font-size: 22px;
+  font-size: 25px;
   line-height: 1.45;
 }
 .vp-doc h3 {
   margin: 30px 0 12px;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.5;
+}
+/* 楷体标题里的行内代码保持等宽字体和正常字重 */
+.vp-doc h1 code,
+.vp-doc h2 code,
+.vp-doc h3 code {
+  font-family: var(--blog-font-mono);
+  letter-spacing: 0;
+}
+/* 代码里不把 -- 、=> 、!= 之类合成一个符号，照原样显示，抄代码时不会抄错 */
+.vp-doc code,
+.vp-doc pre {
+  font-variant-ligatures: none;
 }
 .vp-doc h4 {
   margin: 24px 0 10px;
@@ -68,17 +88,24 @@
   text-decoration: none;
 }
 
+/* 引用：楷体、细边框、浅底，不用左边那条粗色条 */
 .vp-doc blockquote {
-  margin: 16px 0;
-  padding: 10px 16px;
-  border-left: 4px solid var(--blog-accent);
-  border-radius: 0 var(--blog-radius-sm) var(--blog-radius-sm) 0;
+  margin: 18px 0;
+  padding: 12px 20px;
+  border: 1px solid var(--blog-border);
+  border-radius: var(--blog-radius-sm);
   background: var(--blog-accent-softer);
   color: var(--blog-text-2);
 }
 .vp-doc blockquote > p {
   margin: 4px 0;
-  font-size: 15px;
+  font-family: var(--blog-font-display);
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+.vp-doc blockquote code {
+  font-family: var(--blog-font-mono);
+  letter-spacing: 0;
 }
 
 .vp-doc img {

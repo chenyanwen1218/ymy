@@ -21,7 +21,8 @@ const SITE_URL = process.env.SITE_ORIGIN
 
 const head: HeadConfig[] = [
   ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],
-  ['meta', { name: 'theme-color', content: blog.themeColor }],
+  // 手机浏览器地址栏的颜色，和深色模式的底色一致
+  ['meta', { name: 'theme-color', content: '#0a0f14' }],
   ['style', {}, `:root{--blog-accent-base:${blog.themeColor}}`]
 ]
 if (SITE_URL) {
@@ -34,6 +35,8 @@ export default defineConfig<ThemeConfig>({
   description: blog.description,
   base: BASE,
   cleanUrls: true,
+  /** 默认深色；访客切换到浅色后会记住，下次打开还是浅色 */
+  appearance: 'dark',
   /** 站内锚点跳转时离顶部的距离，和 base.css 的 scroll-padding-top（导航高度 + 16px）一致 */
   scrollOffset: 76,
   srcExclude: ['**/README.md', ...(isProduction() ? findDraftFiles(srcDir) : [])],
@@ -44,6 +47,21 @@ export default defineConfig<ThemeConfig>({
     theme: { light: 'github-light', dark: 'github-dark' }
   },
   sitemap: SITE_URL ? { hostname: SITE_URL } : undefined,
+  vite: {
+    plugins: [
+      {
+        // 霞鹜文楷的字体文件按字拆成了很多小块，样式里没写 font-display。
+        // 加上 swap：字体还没下载完时先用系统字体显示标题，下载完再换，标题不会空白一下
+        name: 'blog:font-display-swap',
+        enforce: 'pre',
+        transform(code, id) {
+          if (/lxgw-wenkai-screen-webfont\/.+\.css$/.test(id.replace(/\\/g, '/'))) {
+            return code.replace(/@font-face\s*\{/g, '@font-face{font-display:swap;')
+          }
+        }
+      }
+    ]
+  },
   /** 动态生成的页面（分页、单个标签/分类）设置各自的标题 */
   transformPageData(pageData) {
     const p = pageData.params

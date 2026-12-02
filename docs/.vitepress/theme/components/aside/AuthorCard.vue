@@ -89,8 +89,10 @@ const hasContent = computed(
 .author-card__name {
   max-width: 100%;
   margin-top: 14px;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: var(--blog-font-display);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
   line-height: 1.4;
   color: var(--blog-text);
   overflow-wrap: anywhere;
