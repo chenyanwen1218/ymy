@@ -112,7 +112,7 @@ categories: [学习笔记]
 | 部分 | 作用 |
 | --- | --- |
 | 站点 | 博客名称 `title`、描述 `description`、作者 `author`、头像 `avatar`、一句话介绍 `bio`、建站日期 `since`、主题色 `themeColor`、站点网址 `url` |
-| 首页横幅 | 横幅图片 `banner`，横幅上逐句打字显示的副标题 `subtitles` |
+| 首页横幅 | 横幅图片 `banner`，图片显示哪一部分 `bannerPosition`（人物不在正中间时用，手机上才看得到人物），横幅上逐句打字显示的副标题 `subtitles` |
 | 导航菜单 | 顶部导航的菜单项 `nav`（文字、链接、图标） |
 | 社交链接 | 横幅和头像卡片里的小图标 `social`，以及头像卡片上 “Follow Me” 按钮的链接 `followLink` |
 | 侧栏公告 | 侧栏公告卡片的文字 `announcement` |
@@ -121,7 +121,7 @@ categories: [学习笔记]
 | 评论 | giscus 评论的参数 `comments`，见下面的 “开启评论” |
 | 音乐播放器 | `music`：是否开启 `enable`、网易云歌单 `meting`、自己列的歌曲 `songs`、自动播放 `autoplay`、音量 `volume` |
 | 访问量统计 | `busuanzi`：`true` 显示，`false` 关闭 |
-| 特效 | `effects`：背景连线动画 `canvasNest`、点击冒字 `clickText`、冒出的文字 `clickTexts` |
+| 特效 | `effects`：首页横幅里飘落的樱花花瓣 `bannerPetals`，全站背景动画 `background`（`'petals'` 零星飘落的花瓣、`'lines'` 连线、`'none'` 关闭），点击冒字 `clickText`、冒出的文字 `clickTexts` |
 
 `url` 一般留空：用 GitHub Actions 部署时会自动识别网址。只有绑定了自己的域名、或者想在本地 `npm run build` 时也生成 RSS，才需要填，例如 `'https://blog.example.com/'`。
 

@@ -59,8 +59,10 @@ export interface MusicConfig {
 }
 
 export interface EffectsConfig {
-  /** 背景连线动画 */
-  canvasNest: boolean
+  /** 首页横幅里飘落的樱花花瓣 */
+  bannerPetals: boolean
+  /** 全站背景动画：petals 零星飘落的樱花花瓣，lines 连线，none 关闭 */
+  background: 'petals' | 'lines' | 'none'
   /** 点击页面时冒出文字 */
   clickText: boolean
   clickTexts: string[]
@@ -79,6 +81,8 @@ export interface BlogConfig {
   /** 站点网址，部署到 GitHub Pages 时会自动识别 */
   url: string
   banner: string
+  /** 横幅图片显示哪一部分，写法同 CSS 的 object-position，例如 'center'、'30% center' */
+  bannerPosition?: string
   subtitles: string[]
   nav: NavItem[]
   social: SocialLink[]

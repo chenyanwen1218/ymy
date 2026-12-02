@@ -45,6 +45,7 @@ import SiteInfoCard from './aside/SiteInfoCard.vue'
 // 只在浏览器里需要的部分按需加载
 const MusicPlayer = defineAsyncComponent(() => import('./effects/MusicPlayer.vue'))
 const CanvasNest = defineAsyncComponent(() => import('./effects/CanvasNest.vue'))
+const SakuraPetals = defineAsyncComponent(() => import('./effects/SakuraPetals.vue'))
 const ClickText = defineAsyncComponent(() => import('./effects/ClickText.vue'))
 
 const { page, frontmatter, theme } = useData<ThemeConfig>()
@@ -62,6 +63,8 @@ const kind = computed<PageKind>(() => {
   return 'page'
 })
 /** 有目录、阅读模式的页面：自己的文章和手册文章 */
+/** 全站背景动画：花瓣（默认）、连线，或者不要 */
+const background = computed(() => theme.value.effects?.background ?? 'petals')
 const isArticle = computed(() => kind.value === 'post' || kind.value === 'handbook-article')
 
 const title = computed(() => String(page.value.title || frontmatter.value.title || theme.value.title))
@@ -86,7 +89,8 @@ watch(
     <a class="blog-skip" href="#main">跳到正文</a>
 
     <ClientOnly>
-      <CanvasNest v-if="theme.effects?.canvasNest" />
+      <SakuraPetals v-if="background === 'petals'" mode="ambient" />
+      <CanvasNest v-else-if="background === 'lines'" />
     </ClientOnly>
 
     <NavBar :over-banner="kind !== 'notfound'" />

@@ -27,6 +27,11 @@ export default defineBlogConfig({
 
   /* ---------- 首页横幅 ---------- */
   banner: '/img/banner.jpg',
+  /**
+   * 横幅图片显示哪一部分。手机竖着看时只显示中间一窄条，人物不在正中间的话在这里调。
+   * 写法同 CSS 的 object-position：'center' 正中间，'30% center' 偏左，'70% center' 偏右
+   */
+  bannerPosition: 'center',
   /** 横幅副标题，会一句一句打字显示 */
   subtitles: ['好好学习，天天向上', '写下来的知识才是自己的', '今天也要进步一点点'],
 
@@ -123,7 +128,11 @@ export default defineBlogConfig({
 
   /* ---------- 特效 ---------- */
   effects: {
-    canvasNest: true,
+    /** 首页横幅里飘落的樱花花瓣，false 关闭 */
+    bannerPetals: true,
+    /** 全站背景动画：'petals' 零星飘落的樱花花瓣，'lines' 原来的连线，'none' 关闭 */
+    background: 'petals',
+    /** 点击页面时冒出文字 */
     clickText: true,
     clickTexts: ['好好学习', '天天向上', '知识 +1', '经验 +1', '坚持', '加油']
   }

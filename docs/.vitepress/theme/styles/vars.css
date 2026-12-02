@@ -1,5 +1,5 @@
 /* finesse · register=brand · A=ink-blue-neutral+moon-gold · B=kai-display/sans-body · C=banner+card-list+right-aside
- * D=canvas-2d-nest(dim)+typed-subtitle · E=moonlit-ink-wash · SOUL=7 SPECTACLE=5 DENSITY=6 */
+ * D=canvas-2d-sakura-petals+css-scroll-parallax+typed-subtitle · E=moonlit-ink-wash · SOUL=7 SPECTACLE=6 DENSITY=6 */
 
 /*
  * 颜色和尺寸都在这里定义，组件里只用这些变量，不要写死颜色。
@@ -49,6 +49,16 @@
 
   /* 整页那层几乎看不见的噪点 */
   --blog-grain-opacity: 0.03;
+
+  /* 樱花花瓣（只能写普通的颜色值，canvas 直接读这些值）
+   * on-image：横幅上的花瓣，横幅图是夜景，两种模式一样
+   * 不带 on-image 的：全站背景里零星飘的花瓣，跟着浅色 / 深色变 */
+  --blog-petal-on-image: #f3bfcd;
+  --blog-petal-on-image-light: #fdeef2;
+  --blog-petal-on-image-alpha: 0.9;
+  --blog-petal: #dd8fa5;
+  --blog-petal-light: #f3cfd9;
+  --blog-petal-alpha: 0.55;
 
   /* 尺寸 */
   --blog-radius: 12px;
@@ -122,6 +132,10 @@
   --blog-border-glow: color-mix(in srgb, var(--blog-accent) 38%, transparent);
 
   --blog-grain-opacity: 0.045;
+
+  --blog-petal: #eab3c2;
+  --blog-petal-light: #f8dfe6;
+  --blog-petal-alpha: 0.38;
 }
 
 /*

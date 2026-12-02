@@ -25,7 +25,7 @@ const years = computed(() => {
 
 <template>
   <footer class="blog-footer blog-banner">
-    <img class="blog-banner__img" :src="link.asset(theme.banner)" alt="" loading="lazy" decoding="async" />
+    <img class="blog-banner__img" :src="link.asset(theme.banner)" :style="theme.bannerPosition ? { objectPosition: theme.bannerPosition } : undefined" alt="" loading="lazy" decoding="async" />
     <div class="blog-banner__inner blog-footer__inner">
       <p>©{{ years }} By {{ theme.author }}</p>
       <p v-if="runDays">本站已运行 {{ runDays }} 天</p>

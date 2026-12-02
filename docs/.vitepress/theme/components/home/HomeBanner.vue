@@ -7,15 +7,20 @@
  * 打字效果只在浏览器里跑（onMounted 之后），构建时渲染的是空行 + 光标，两边第一次渲染一致。
  * 副标题的高度按最长的一句预留，打字、删字时下面的图标不会上下跳。
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Icon from '../Icon.vue'
 import SocialLinks from '../aside/SocialLinks.vue'
 import { useBlogConfig, useHomePagination, link } from '../../composables/useBlog'
 import { prefersReducedMotion } from '../../composables/useUi'
 
+// 樱花花瓣只在浏览器里需要，按需加载
+const SakuraPetals = defineAsyncComponent(() => import('../effects/SakuraPetals.vue'))
+
 const theme = useBlogConfig()
 const { current } = useHomePagination()
 const isFirst = computed(() => current.value <= 1)
+/** 横幅图片显示哪一部分（blog.config.ts 的 bannerPosition） */
+const imgStyle = computed(() => (theme.value.bannerPosition ? { objectPosition: theme.value.bannerPosition } : undefined))
 
 const root = ref<HTMLElement | null>(null)
 const subtitles = computed(() =>
@@ -112,7 +117,10 @@ function scrollToMain() {
 
 <template>
   <div v-if="isFirst" ref="root" class="blog-banner home-banner">
-    <img class="blog-banner__img" :src="link.asset(theme.banner)" alt="" fetchpriority="high" decoding="async" />
+    <img class="blog-banner__img" :src="link.asset(theme.banner)" :style="imgStyle" alt="" fetchpriority="high" decoding="async" />
+    <ClientOnly>
+      <SakuraPetals v-if="theme.effects?.bannerPetals !== false" mode="banner" />
+    </ClientOnly>
     <div class="blog-banner__inner home-banner__inner">
       <h1 class="home-banner__title">{{ theme.title }}</h1>
 
@@ -133,7 +141,7 @@ function scrollToMain() {
   </div>
 
   <div v-else class="blog-banner blog-page-header home-banner is-compact">
-    <img class="blog-banner__img" :src="link.asset(theme.banner)" alt="" fetchpriority="high" decoding="async" />
+    <img class="blog-banner__img" :src="link.asset(theme.banner)" :style="imgStyle" alt="" fetchpriority="high" decoding="async" />
     <div class="blog-banner__inner">
       <h1 class="blog-page-header__title">{{ theme.title }}</h1>
       <p class="home-banner__page">第 {{ current }} 页</p>
@@ -149,7 +157,10 @@ function scrollToMain() {
   min-height: 440px;
   padding: var(--blog-nav-h) 0 76px;
 }
+/* 文字和箭头盖在花瓣上面 */
 .home-banner__inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,6 +229,7 @@ function scrollToMain() {
 
 .home-banner__down {
   position: absolute;
+  z-index: 1;
   left: 50%;
   bottom: 16px;
   display: grid;
@@ -255,6 +267,23 @@ function scrollToMain() {
 @media (prefers-reduced-motion: reduce) {
   .home-banner__down-icon {
     animation: none;
+  }
+}
+
+/* 往下滚时，横幅里的画比文字和花瓣滚得慢一点，有景深感。
+ * 只在支持滚动驱动动画的浏览器里有（不支持就不动），不用 JS 监听滚动。 */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-banner:not(.is-compact) .blog-banner__img {
+      animation: home-banner-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes home-banner-parallax {
+  to {
+    transform: translateY(28%);
   }
 }
 
