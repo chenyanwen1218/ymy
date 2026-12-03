@@ -139,11 +139,12 @@ export default defineBlogConfig({
 
   /* ---------- 网页写作台（打开 网站地址/write） ----------
    * 在写作台里发布的文章会提交到下面这个仓库的这个分支。
-   * 试用期间是 writer-test 分支：提交到那里不会更新网站。正式用的时候改成 main。
+   * main：发布后网站会自动更新，一两分钟后就能看到。
+   * 想先试用、不影响网站，可以改成别的分支名（例如 'writer-test'），第一次登录时会自动从 main 创建。
    */
   writer: {
     repo: 'chenyanwen1218/ymy',
-    branch: 'writer-test',
+    branch: 'main',
     /** 线上网站的地址，发布后用来打开文章 */
     siteUrl: 'https://chenyanwen1218.github.io/ymy/'
   },

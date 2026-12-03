@@ -40,7 +40,7 @@
 
 ## 写文章
 
-### 用网页写作台写（试用中）
+### 用网页写作台写
 
 打开 https://chenyanwen1218.github.io/ymy/write ，电脑、手机都能写，编辑方式和飞书文档差不多：
 
@@ -51,7 +51,7 @@
 
 **登录**：用 GitHub 访问令牌。在 https://github.com/settings/personal-access-tokens/new 生成：Repository access 选 Only select repositories，只选 `ymy`；Repository permissions 里把 Contents 设成 Read and write；生成后复制，粘贴到写作台的登录框。令牌只存在当前浏览器里，相当于仓库的钥匙，不要发给别人，在公用电脑上用完记得退出。
 
-**试用期间**：`blog.config.ts` 里 `writer.branch` 是 `writer-test`，在写作台里发布的文章只提交到这个分支，不会出现在博客上（所以写作台里的「预览」也打不开）。第一次登录时会自动从 main 创建这个分支。正式用的时候把它改成 `main`，发布后一两分钟博客就会更新。
+**发布到哪**：`blog.config.ts` 里 `writer.branch` 是 `main`，在写作台里点「发布」，文章会直接提交到 main，一两分钟后博客就会更新。想先试用、不影响博客，可以把它改成别的分支名（例如 `writer-test`），这时发布的文章只进那个分支，写作台顶部会显示「试用中」；第一次登录时会自动从 main 创建这个分支。
 
 在自己电脑上运行 `npm run dev` 后打开 http://localhost:5173/write ，登录页多一个「用本地测试仓库」：不用令牌，数据只存在浏览器里，适合试功能。写作台的代码在 `docs/.vitepress/theme/writer/`，测试用 `npm run test:writer`。
 
