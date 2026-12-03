@@ -1,5 +1,5 @@
 /* 路径换算：文章里写的图片地址 ↔ 仓库里的路径。由协调者维护 */
-import { POSTS_DIR, PUBLIC_DIR } from '../config'
+import { POSTS_DIR, PUBLIC_DIR } from '../constants'
 
 /** docs/posts/a/b.md → a/b */
 export function pathToSlug(path: string) {
@@ -10,6 +10,9 @@ export function pathToSlug(path: string) {
 export function slugToPath(slug: string) {
   return `${POSTS_DIR}/${slug}.md`
 }
+
+/** 网址里的名字只能用小写英文、数字和短横线，可以有子文件夹（用 / 分开） */
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/
 
 /**
  * 文章里写的图片地址对应仓库里的哪个文件。外链（http、data:、blob:）返回 null。
