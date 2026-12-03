@@ -5,58 +5,58 @@
  * 需要新图标时，在下面的 icons 表里加一行即可。
  */
 import { computed, type Component } from 'vue'
-import {
-  Activity,
-  Archive,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  BookOpen,
-  Calendar,
-  CalendarClock,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  Clock,
-  Copy,
-  Copyright,
-  ExternalLink,
-  Eye,
-  FileText,
-  Flame,
-  Folder,
-  FolderOpen,
-  Hash,
-  Heart,
-  History,
-  House,
-  Info,
-  Link,
-  List,
-  ListTree,
-  Mail,
-  Maximize2,
-  Megaphone,
-  Menu,
-  MessageCircle,
-  Minimize2,
-  Moon,
-  Music,
-  Pin,
-  Rss,
-  Search,
-  Shuffle,
-  Sparkles,
-  Sun,
-  Tag,
-  Tags,
-  Timer,
-  User,
-  Users,
-  X
-} from 'lucide-vue-next'
+// 按单个文件引入图标，不引入整个图标库：VitePress 会把博客主题引用过的包里所有用到的文件都打进首页的代码，
+// 引入整个图标库的话，写作台用的图标也会被算进首页
+import Activity from 'lucide-vue-next/dist/esm/icons/activity.js'
+import Archive from 'lucide-vue-next/dist/esm/icons/archive.js'
+import ArrowLeft from 'lucide-vue-next/dist/esm/icons/arrow-left.js'
+import ArrowRight from 'lucide-vue-next/dist/esm/icons/arrow-right.js'
+import ArrowUp from 'lucide-vue-next/dist/esm/icons/arrow-up.js'
+import BookOpen from 'lucide-vue-next/dist/esm/icons/book-open.js'
+import Calendar from 'lucide-vue-next/dist/esm/icons/calendar.js'
+import CalendarClock from 'lucide-vue-next/dist/esm/icons/calendar-clock.js'
+import Check from 'lucide-vue-next/dist/esm/icons/check.js'
+import ChevronDown from 'lucide-vue-next/dist/esm/icons/chevron-down.js'
+import ChevronLeft from 'lucide-vue-next/dist/esm/icons/chevron-left.js'
+import ChevronRight from 'lucide-vue-next/dist/esm/icons/chevron-right.js'
+import CircleAlert from 'lucide-vue-next/dist/esm/icons/circle-alert.js'
+import Clock from 'lucide-vue-next/dist/esm/icons/clock.js'
+import Copy from 'lucide-vue-next/dist/esm/icons/copy.js'
+import Copyright from 'lucide-vue-next/dist/esm/icons/copyright.js'
+import ExternalLink from 'lucide-vue-next/dist/esm/icons/external-link.js'
+import Eye from 'lucide-vue-next/dist/esm/icons/eye.js'
+import FileText from 'lucide-vue-next/dist/esm/icons/file-text.js'
+import Flame from 'lucide-vue-next/dist/esm/icons/flame.js'
+import Folder from 'lucide-vue-next/dist/esm/icons/folder.js'
+import FolderOpen from 'lucide-vue-next/dist/esm/icons/folder-open.js'
+import Hash from 'lucide-vue-next/dist/esm/icons/hash.js'
+import Heart from 'lucide-vue-next/dist/esm/icons/heart.js'
+import History from 'lucide-vue-next/dist/esm/icons/history.js'
+import House from 'lucide-vue-next/dist/esm/icons/house.js'
+import Info from 'lucide-vue-next/dist/esm/icons/info.js'
+import Link from 'lucide-vue-next/dist/esm/icons/link.js'
+import List from 'lucide-vue-next/dist/esm/icons/list.js'
+import ListTree from 'lucide-vue-next/dist/esm/icons/list-tree.js'
+import Mail from 'lucide-vue-next/dist/esm/icons/mail.js'
+import Maximize2 from 'lucide-vue-next/dist/esm/icons/maximize-2.js'
+import Megaphone from 'lucide-vue-next/dist/esm/icons/megaphone.js'
+import Menu from 'lucide-vue-next/dist/esm/icons/menu.js'
+import MessageCircle from 'lucide-vue-next/dist/esm/icons/message-circle.js'
+import Minimize2 from 'lucide-vue-next/dist/esm/icons/minimize-2.js'
+import Moon from 'lucide-vue-next/dist/esm/icons/moon.js'
+import Music from 'lucide-vue-next/dist/esm/icons/music.js'
+import Pin from 'lucide-vue-next/dist/esm/icons/pin.js'
+import Rss from 'lucide-vue-next/dist/esm/icons/rss.js'
+import Search from 'lucide-vue-next/dist/esm/icons/search.js'
+import Shuffle from 'lucide-vue-next/dist/esm/icons/shuffle.js'
+import Sparkles from 'lucide-vue-next/dist/esm/icons/sparkles.js'
+import Sun from 'lucide-vue-next/dist/esm/icons/sun.js'
+import Tag from 'lucide-vue-next/dist/esm/icons/tag.js'
+import Tags from 'lucide-vue-next/dist/esm/icons/tags.js'
+import Timer from 'lucide-vue-next/dist/esm/icons/timer.js'
+import User from 'lucide-vue-next/dist/esm/icons/user.js'
+import Users from 'lucide-vue-next/dist/esm/icons/users.js'
+import X from 'lucide-vue-next/dist/esm/icons/x.js'
 import { brandIcons } from './icons/brands'
 
 const icons: Record<string, Component> = {
