@@ -17,7 +17,7 @@
 import type { DefaultTheme } from 'vitepress'
 
 /** 这些页面只是列表，没有自己的内容，不进搜索索引 */
-const LIST_LAYOUTS = new Set(['home', 'archives', 'tags', 'categories', 'links', 'handbook'])
+const LIST_LAYOUTS = new Set(['home', 'archives', 'tags', 'categories', 'links', 'handbook', 'writer'])
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)

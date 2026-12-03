@@ -49,7 +49,13 @@ export default defineConfig<ThemeConfig>({
     image: { lazyLoading: true },
     theme: { light: 'github-light', dark: 'github-dark' }
   },
-  sitemap: SITE_URL ? { hostname: SITE_URL } : undefined,
+  sitemap: SITE_URL
+    ? {
+        hostname: SITE_URL,
+        // 写作台不需要被搜索引擎收录
+        transformItems: (items) => items.filter((item) => !/^write(\.html)?$/.test(item.url))
+      }
+    : undefined,
   vite: {
     plugins: [
       {

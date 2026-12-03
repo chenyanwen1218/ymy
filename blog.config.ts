@@ -137,6 +137,17 @@ export default defineBlogConfig({
     volume: 0.6
   },
 
+  /* ---------- 网页写作台（打开 网站地址/write） ----------
+   * 在写作台里发布的文章会提交到下面这个仓库的这个分支。
+   * 试用期间是 writer-test 分支：提交到那里不会更新网站。正式用的时候改成 main。
+   */
+  writer: {
+    repo: 'chenyanwen1218/ymy',
+    branch: 'writer-test',
+    /** 线上网站的地址，发布后用来打开文章 */
+    siteUrl: 'https://chenyanwen1218.github.io/ymy/'
+  },
+
   /* ---------- 访问量统计（不蒜子） ---------- */
   busuanzi: true,
 

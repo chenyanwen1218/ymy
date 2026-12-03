@@ -3,6 +3,7 @@
  * 整体布局：导航 → 页头（横幅）→ 主栏 + 右侧栏 → 页脚，外加悬浮按钮、搜索、音乐和特效。
  * 页面类型由 front matter 的 layout 决定：home / archives / tags / categories / links / handbook，
  * posts/ 目录下的是自己的文章，handbook/ 目录下的是「AI 手册」的转载文章，其余是普通页面（例如关于页）。
+ * layout: writer 是网页写作台（docs/write.md），整页只显示写作台，不要导航、背景、音乐这些。
  */
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { Content, useData, useRoute } from 'vitepress'
@@ -48,6 +49,8 @@ const MusicPlayer = defineAsyncComponent(() => import('./effects/MusicPlayer.vue
 const CanvasNest = defineAsyncComponent(() => import('./effects/CanvasNest.vue'))
 const SakuraPetals = defineAsyncComponent(() => import('./effects/SakuraPetals.vue'))
 const ClickText = defineAsyncComponent(() => import('./effects/ClickText.vue'))
+// 写作台的编辑器很大，只在打开写作台时才下载
+const WriterApp = defineAsyncComponent(() => import('../writer/WriterApp.vue'))
 
 const { page, frontmatter, theme } = useData<ThemeConfig>()
 const route = useRoute()
@@ -58,6 +61,7 @@ const kind = computed<PageKind>(() => {
   if (page.value.isNotFound) return 'notfound'
   const layout = frontmatter.value.layout
   if (layout === 'home') return 'home'
+  if (layout === 'writer') return 'writer'
   if ((SPECIAL as readonly string[]).includes(layout)) return layout as PageKind
   if (page.value.relativePath.startsWith('posts/')) return 'post'
   if (page.value.relativePath.startsWith('handbook/')) return 'handbook-article'
@@ -86,7 +90,11 @@ watch(
 </script>
 
 <template>
+  <ClientOnly v-if="kind === 'writer'">
+    <WriterApp />
+  </ClientOnly>
   <div
+    v-else
     class="blog-app"
     :class="[`is-${kind}`, { 'read-mode': readMode, 'has-site-bg': !!theme.siteBackground, 'is-bg-light': theme.bannerTone === 'light' }]"
   >

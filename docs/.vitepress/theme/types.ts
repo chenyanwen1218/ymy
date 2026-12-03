@@ -68,6 +68,16 @@ export interface EffectsConfig {
   clickTexts: string[]
 }
 
+/** 网页写作台的设置 */
+export interface WriterConfig {
+  /** 仓库，例如 chenyanwen1218/ymy */
+  repo: string
+  /** 发布时提交到哪个分支 */
+  branch: string
+  /** 线上网站的地址（以 / 结尾），发布后用来打开文章 */
+  siteUrl: string
+}
+
 export interface BlogConfig {
   title: string
   description: string
@@ -103,6 +113,7 @@ export interface BlogConfig {
   friends: FriendLink[]
   comments: GiscusConfig
   music: MusicConfig
+  writer?: WriterConfig
   busuanzi: boolean
   effects: EffectsConfig
   copyright: { license: string; link: string }
@@ -197,5 +208,6 @@ export type PageKind =
   | 'links'
   | 'handbook'
   | 'handbook-article'
+  | 'writer'
   | 'page'
   | 'notfound'
