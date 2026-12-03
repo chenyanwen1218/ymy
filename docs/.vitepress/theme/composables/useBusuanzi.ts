@@ -113,16 +113,18 @@ export function setupBusuanzi(): void {
   // 构建时的服务端渲染里什么都不做
   if (!inBrowser) return
 
-  const { theme } = useData<ThemeConfig>()
+  const { theme, frontmatter } = useData<ThemeConfig>()
   const route = useRoute()
   let deferred = 0
+  // 写作台（layout: writer）不统计访问量
+  const counted = () => theme.value.busuanzi && frontmatter.value.layout !== 'writer'
 
   // 等地址栏变成新页面的地址再发：VitePress 换页时会先改地址再改 route.path，
   // 改完之后还可能在 nextTick 里用 replaceState 修正一次地址，所以放到下一个任务里发。
   const send = () => {
     window.clearTimeout(deferred)
     deferred = window.setTimeout(() => {
-      if (theme.value.busuanzi) request()
+      if (counted()) request()
     }, 0)
   }
 
@@ -131,7 +133,7 @@ export function setupBusuanzi(): void {
   watch(
     () => route.path,
     () => {
-      if (!theme.value.busuanzi) return
+      if (!counted()) return
       // page_pv 按页面算，换页后先显示 “…”
       pagePv.value = null
       send()

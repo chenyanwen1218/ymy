@@ -1,0 +1,2034 @@
+/* 从 components/ 下各组件搬出来的样式（原来是 scoped）。类名都以 wr- 开头，不会和博客冲突。由 styles/index.ts 在打开写作台时写进页面 */
+
+/* ---------- BaseDialog.vue ---------- */
+.wr-app .wr-dialog-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(31, 35, 41, 0.42);
+  animation: wr-fade-in 0.16s ease-out;
+}
+.wr-app .wr-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(720px, calc(100dvh - 32px));
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  box-shadow: var(--wr-shadow);
+  animation: wr-pop-in 0.18s ease-out;
+}
+.wr-app .wr-dialog:focus {
+  outline: none;
+}
+.wr-app .wr-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 16px 6px 24px;
+}
+.wr-app .wr-dialog__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--wr-text);
+}
+.wr-app .wr-dialog__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-dialog__close:hover:not(:disabled) {
+  background: var(--wr-fill);
+  color: var(--wr-text);
+}
+.wr-app .wr-dialog__body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 24px 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px 20px;
+}
+
+@keyframes wr-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wr-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-dialog__head {
+    padding: 14px 12px 4px 20px;
+  }
+  .wr-app .wr-dialog__close {
+    width: 40px;
+    height: 40px;
+  }
+  .wr-app .wr-dialog__body {
+    padding: 8px 20px;
+  }
+  .wr-app .wr-dialog__foot {
+    padding: 14px 20px 18px;
+  }
+  /* 手机上按钮占满一行，好按 */
+  .wr-app .wr-dialog__foot > .wr-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* ---------- CoverPicker.vue ---------- */
+.wr-app .wr-cp__label {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--wr-text);
+}
+.wr-app .wr-cp__label + .wr-btn {
+  margin-bottom: 0;
+}
+.wr-app .wr-cp__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.wr-app .wr-cp__opt {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--wr-fill);
+  transition: border-color 0.15s;
+}
+.wr-app .wr-cp__opt img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.wr-app .wr-cp__opt:hover {
+  border-color: var(--wr-border);
+}
+.wr-app .wr-cp__opt.is-current {
+  border-color: var(--wr-accent);
+}
+.wr-app .wr-cp__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wr-accent);
+  color: var(--wr-on-accent);
+}
+.wr-app .wr-cp__empty,
+.wr-app .wr-cp__hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-cp__empty {
+  margin-bottom: 16px;
+}
+.wr-app .wr-cp__error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--wr-danger);
+}
+.wr-app .wr-cp__file {
+  display: none;
+}
+@media (max-width: 767px) {
+  .wr-app .wr-cp__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- DateTimeField.vue ---------- */
+/* 左边往外挪 6px：文字和标签、开关的左边对齐，悬停的浅灰底多出来一点 */
+.wr-app .wr-dt__btn,
+.wr-app .wr-dt__input {
+  height: 28px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--wr-text);
+  text-align: left;
+}
+.wr-app .wr-dt__btn {
+  min-width: 0;
+}
+/* 只在有鼠标时悬停变灰：手机上点过之后悬停状态会一直留着，看起来像个灰框 */
+@media (hover: hover) {
+  .wr-app .wr-dt__btn:hover {
+    background: var(--wr-border);
+  }
+}
+.wr-app .wr-dt__btn.is-empty {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-dt__input {
+  border: 1px solid var(--wr-accent);
+  background: var(--wr-bg);
+  box-shadow: 0 0 0 2px var(--wr-accent-soft);
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-dt__btn, .wr-app .wr-dt__input {
+    height: 40px;
+  }
+  .wr-app .wr-dt__input {
+    font-size: 16px;
+  }
+}
+
+/* ---------- DropdownMenu.vue ---------- */
+.wr-app .wr-dd {
+  position: relative;
+  display: inline-flex;
+}
+.wr-app .wr-dd__dots {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-dd__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 50;
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  box-shadow: var(--wr-shadow);
+  animation: wr-menu-in 0.12s ease-out;
+}
+.wr-app .wr-dd__menu.is-right {
+  right: 0;
+}
+.wr-app .wr-dd__menu.is-left {
+  left: 0;
+}
+.wr-app .wr-dd__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--wr-text);
+}
+.wr-app .wr-dd__item:hover,
+.wr-app .wr-dd__item:focus-visible {
+  background: var(--wr-fill);
+}
+.wr-app .wr-dd__item svg {
+  flex: none;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-dd__item.is-danger,
+.wr-app .wr-dd__item.is-danger svg {
+  color: var(--wr-danger);
+}
+@keyframes wr-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-dd__item {
+    min-height: 44px;
+  }
+}
+
+/* ---------- EditorSkeleton.vue ---------- */
+.wr-app .wr-editor-skeleton__bar {
+  height: 56px;
+  border-bottom: 1px solid var(--wr-border);
+  background: var(--wr-bg);
+}
+.wr-app .wr-editor-skeleton__doc {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 56px 24px;
+}
+@media (max-width: 767px) {
+  .wr-app .wr-editor-skeleton__doc {
+    padding: 32px 16px;
+  }
+}
+
+/* ---------- EditorTopBar.vue ---------- */
+.wr-app .wr-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px 0 12px;
+  border-bottom: 1px solid var(--wr-border);
+  background: var(--wr-bg);
+}
+.wr-app .wr-topbar__left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.wr-app .wr-topbar__back {
+  padding: 0 10px 0 8px;
+  color: var(--wr-text);
+}
+.wr-app .wr-topbar__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-topbar__status.is-ok svg {
+  color: var(--wr-accent);
+}
+.wr-app .wr-topbar__status.is-error {
+  color: var(--wr-danger);
+}
+.wr-app .wr-topbar__status.is-dirty {
+  color: var(--wr-text-2);
+}
+.wr-app .wr-topbar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wr-accent);
+}
+.wr-app .wr-topbar__short {
+  display: none;
+}
+.wr-app .wr-topbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+.wr-app .wr-topbar__publish {
+  min-width: 76px;
+}
+.wr-app .wr-topbar__user {
+  margin-left: 4px;
+}
+
+@media (max-width: 767px) {
+  .wr-app .wr-topbar {
+    gap: 6px;
+    padding: 0 8px 0 4px;
+  }
+  .wr-app .wr-topbar__long, .wr-app .wr-topbar__preview, .wr-app .wr-topbar__user {
+    display: none;
+  }
+  .wr-app .wr-topbar__short {
+    display: inline;
+  }
+  .wr-app .wr-topbar__publish {
+    min-width: 0;
+  }
+}
+
+/* ---------- EditorView.vue ---------- */
+.wr-app .wr-editor-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--wr-bg);
+}
+
+.wr-app .wr-draft-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 16px;
+  background: var(--wr-accent-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--wr-accent-hover);
+}
+.wr-app .wr-draft-banner svg {
+  flex: none;
+}
+.wr-app .wr-draft-banner.is-warn {
+  background: #fdf0ef;
+  color: var(--wr-danger);
+}
+
+/*
+ * 正文区：标题、属性、正文的文字左边对齐（像飞书那样），正文每一块左边的手柄挂在左边的空白里。
+ * --wr-lane 是手柄要的宽度：用鼠标时是「＋」和「⋮⋮」两个 24px 的按钮加间隔，56px；
+ * 触屏上只有一个 32px 的「⋮⋮」，40px。编辑器判断触屏用的也是 (hover: none)。
+ * 左右留白至少要放得下手柄，不然会被页面边缘切掉。
+ */
+.wr-app .wr-doc {
+  --wr-lane: 56px;
+  max-width: calc(820px + 2 * 64px);
+  margin: 0 auto;
+  padding: 0 64px;
+}
+@media (hover: none) {
+  .wr-app .wr-doc {
+    --wr-lane: 40px;
+  }
+}
+/*
+ * 编辑器给手柄留的地方（--wr-gutter-left）挪到正文区左边的空白里，正文的字就和标题对齐了；
+ * 右边不用编辑器自己的留白，由正文区的留白管（编辑器的说明里写了这两个变量可以在外面改）
+ */
+.wr-app .wr-body .wr-editor {
+  --wr-gutter-left: var(--wr-lane);
+  --wr-gutter-right: 0px;
+  width: auto;
+  margin-left: calc(-1 * var(--wr-lane));
+}
+
+/* ---------- 封面 ---------- */
+.wr-app .wr-cover {
+  position: relative;
+  height: 200px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: var(--wr-radius);
+  background: var(--wr-fill);
+}
+.wr-app .wr-cover__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.wr-app .wr-cover__broken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  font-size: 14px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-cover__actions {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wr-app .wr-cover:hover .wr-cover__actions,
+.wr-app .wr-cover:focus-within .wr-cover__actions {
+  opacity: 1;
+}
+.wr-app .wr-cover__btn {
+  height: 28px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: rgba(255, 254, 254, 0.94);
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(31, 35, 41, 0.12);
+}
+
+/* ---------- 标题 ---------- */
+.wr-app .wr-head {
+  position: relative;
+  padding-top: 64px;
+}
+.wr-app .wr-head.has-cover {
+  padding-top: 32px;
+}
+/* 「添加封面」平时看不见，鼠标移到标题上方时出现（像飞书那样） */
+.wr-app .wr-head__tools {
+  position: absolute;
+  top: 20px;
+  left: -8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.wr-app .wr-head:hover .wr-head__tools,
+.wr-app .wr-head:focus-within .wr-head__tools {
+  opacity: 1;
+}
+.wr-app .wr-add-cover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-add-cover:hover {
+  background: var(--wr-fill);
+  color: var(--wr-text-2);
+}
+.wr-app .wr-title {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--wr-text);
+  resize: none;
+}
+.wr-app .wr-title::placeholder {
+  color: #bbbfc4;
+}
+
+/* ---------- 正文 ---------- */
+.wr-app .wr-body {
+  min-height: 320px;
+  margin-top: 20px;
+  padding-bottom: 30vh;
+  cursor: text;
+}
+
+/* ---------- 找不到、读取失败 ---------- */
+.wr-app .wr-editor-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 96px 16px;
+  text-align: center;
+}
+.wr-app .wr-editor-state__icon {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-editor-state__icon.is-error {
+  color: var(--wr-danger);
+}
+.wr-app .wr-editor-state__title {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--wr-text);
+}
+.wr-app .wr-editor-state__msg {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--wr-text-2);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-editor-state__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.wr-app .wr-ask__text {
+  margin: 0;
+}
+.wr-app .wr-ask__text.is-warn {
+  margin-top: 8px;
+  color: var(--wr-danger);
+}
+
+/* 没有鼠标悬停的设备（手机、平板）：封面按钮和「添加封面」一直显示 */
+@media (hover: none) {
+  .wr-app .wr-cover__actions, .wr-app .wr-head__tools {
+    opacity: 1;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-cover__btn, .wr-app .wr-add-cover {
+    height: 40px;
+  }
+}
+/*
+ * 手机：右边留 16px；左边留出手柄的宽度（触屏 40px），标题、属性、正文还是左边对齐。
+ * 封面不受手柄影响，左右都留 16px
+ */
+@media (max-width: 767px) {
+  .wr-app .wr-doc {
+    padding: 0 16px 0 var(--wr-lane);
+  }
+  .wr-app .wr-cover {
+    margin-top: 16px;
+    margin-left: calc(16px - var(--wr-lane));
+  }
+  .wr-app .wr-head {
+    padding-top: 56px;
+  }
+  .wr-app .wr-head.has-cover {
+    padding-top: 20px;
+  }
+  .wr-app .wr-head__tools {
+    top: 10px;
+    left: -6px;
+  }
+  .wr-app .wr-title {
+    min-height: 40px;
+    font-size: 28px;
+  }
+}
+
+/* ---------- LoginView.vue ---------- */
+.wr-app .wr-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 16px;
+}
+.wr-app .wr-login__card {
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 32px 28px;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  box-shadow: 0 2px 12px rgba(31, 35, 41, 0.06);
+}
+.wr-app .wr-login__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--wr-accent-soft);
+  color: var(--wr-accent);
+}
+.wr-app .wr-login__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--wr-text);
+}
+.wr-app .wr-login__lead {
+  margin: 8px 0 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-login__lead b {
+  font-weight: 500;
+  color: var(--wr-text);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-login__form {
+  display: flex;
+  flex-direction: column;
+}
+.wr-app .wr-login__label {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wr-text);
+}
+.wr-app .wr-login__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 4px 0 12px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.wr-app .wr-login__field:hover {
+  border-color: #c9cdd4;
+}
+.wr-app .wr-login__field:focus-within {
+  border-color: var(--wr-accent);
+  box-shadow: 0 0 0 2px var(--wr-accent-soft);
+}
+.wr-app .wr-login__field.is-invalid {
+  border-color: var(--wr-danger);
+}
+.wr-app .wr-login__field-icon {
+  flex: none;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-login__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 14px;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--wr-text);
+}
+.wr-app .wr-login__input::placeholder {
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-login__input:focus-visible {
+  outline: none;
+}
+.wr-app .wr-login__reveal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-login__reveal:hover {
+  background: var(--wr-fill);
+  color: var(--wr-text);
+}
+.wr-app .wr-login__error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wr-danger);
+}
+.wr-app .wr-login__submit {
+  width: 100%;
+  height: 40px;
+  margin-top: 16px;
+}
+
+.wr-app .wr-login__guide {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-login__guide summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 6px 0 2px;
+  border-radius: 6px;
+  color: var(--wr-text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.wr-app .wr-login__guide summary::-webkit-details-marker {
+  display: none;
+}
+.wr-app .wr-login__guide summary:hover {
+  background: var(--wr-fill);
+}
+.wr-app .wr-login__chevron {
+  color: var(--wr-text-3);
+  transition: transform 0.15s;
+}
+.wr-app .wr-login__guide[open] .wr-login__chevron {
+  transform: rotate(90deg);
+}
+.wr-app .wr-login__steps {
+  margin: 8px 0 10px;
+  padding-left: 22px;
+  list-style: decimal;
+  line-height: 1.75;
+}
+.wr-app .wr-login__steps li + li {
+  margin-top: 4px;
+}
+.wr-app .wr-login__steps b {
+  font-weight: 500;
+  color: var(--wr-text);
+}
+.wr-app .wr-login__direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: 22px;
+  font-weight: 500;
+}
+
+.wr-app .wr-login__safety {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--wr-fill);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-login__safety-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--wr-text-3);
+}
+
+.wr-app .wr-login__or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-login__or::before,
+.wr-app .wr-login__or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--wr-border);
+}
+.wr-app .wr-login__local {
+  width: 100%;
+  height: 40px;
+}
+.wr-app .wr-login__hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--wr-text-3);
+}
+
+@media (max-width: 767px) {
+  .wr-app .wr-login {
+    place-items: start center;
+    padding: 24px 16px;
+  }
+  .wr-app .wr-login__card {
+    padding: 24px 20px 22px;
+  }
+  .wr-app .wr-login__input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-login__guide summary, .wr-app .wr-login__direct {
+    min-height: 40px;
+  }
+  .wr-app .wr-login__reveal {
+    width: 40px;
+    height: 40px;
+  }
+  .wr-app .wr-login__field {
+    height: 44px;
+  }
+}
+
+/* ---------- PostListView.vue ---------- */
+.wr-app .wr-list-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- 顶栏 ---------- */
+.wr-app .wr-listbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--wr-border);
+  background: var(--wr-bg);
+}
+.wr-app .wr-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.wr-app .wr-brand__site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--wr-text);
+}
+.wr-app .wr-brand__app {
+  flex: none;
+  padding-left: 10px;
+  border-left: 1px solid var(--wr-border);
+  font-size: 14px;
+  color: var(--wr-text-2);
+}
+/* 整个框是一个 label：点框里任何地方都能开始输入 */
+.wr-app .wr-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--wr-fill);
+  cursor: text;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.wr-app .wr-search:hover {
+  border-color: var(--wr-border);
+}
+.wr-app .wr-search:focus-within {
+  border-color: var(--wr-accent);
+  background: var(--wr-bg);
+  box-shadow: 0 0 0 2px var(--wr-accent-soft);
+}
+.wr-app .wr-search__icon {
+  flex: none;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-search__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 14px;
+  color: var(--wr-text);
+}
+.wr-app .wr-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+.wr-app .wr-search__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-search__clear:hover {
+  background: var(--wr-border);
+  color: var(--wr-text);
+}
+.wr-app .wr-listbar__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ---------- 内容 ---------- */
+.wr-app .wr-list-main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+}
+.wr-app .wr-trial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 9px 14px;
+  border: 1px solid #f3c9da;
+  border-radius: var(--wr-radius);
+  background: var(--wr-accent-soft);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--wr-text);
+}
+.wr-app .wr-trial svg {
+  flex: none;
+  color: var(--wr-accent);
+}
+.wr-app .wr-section + .wr-section {
+  margin-top: 28px;
+}
+.wr-app .wr-section__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 8px;
+}
+.wr-app .wr-section__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--wr-text);
+}
+.wr-app .wr-section__count {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-section__note {
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-section__refresh {
+  margin-left: auto;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--wr-danger);
+}
+.wr-app .wr-inline-error .wr-btn {
+  height: 28px;
+  padding: 0 8px;
+  color: var(--wr-accent);
+}
+
+.wr-app .wr-card {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  list-style: none;
+}
+
+/* 列表的列：标题 | 分类和标签 | 发布时间 | 「…」 */
+.wr-app .wr-rows-head,
+.wr-app .wr-row__main {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 240px) 96px;
+  align-items: center;
+  column-gap: 12px;
+}
+/* 左右留白和行对齐：左边是行的留白 16 + 图标 18 + 间隔 12，右边是「…」按钮 32 加两边的 4 和 8 */
+.wr-app .wr-rows-head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 96px;
+  padding: 0 44px 0 46px;
+  height: 38px;
+  border-bottom: 1px solid var(--wr-border);
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wr-app .wr-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--wr-fill);
+}
+.wr-app .wr-row:last-child {
+  border-bottom: 0;
+}
+.wr-app .wr-row:hover {
+  background: #fafafb;
+}
+.wr-app .wr-row:first-child,
+.wr-app .wr-rows:first-child > .wr-row:first-child {
+  border-top-left-radius: var(--wr-radius);
+  border-top-right-radius: var(--wr-radius);
+}
+.wr-app .wr-row:last-child {
+  border-bottom-left-radius: var(--wr-radius);
+  border-bottom-right-radius: var(--wr-radius);
+}
+.wr-app .wr-row__main {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 8px 0 8px 16px;
+  border-radius: inherit;
+  text-align: left;
+  font-size: 14px;
+  color: var(--wr-text);
+  cursor: pointer;
+}
+.wr-app .wr-row__main:focus-visible {
+  outline-offset: -2px;
+}
+.wr-app .wr-row__icon {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-row__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.wr-app .wr-row__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--wr-text);
+}
+.wr-app .wr-row__text.is-empty {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-row__main:hover .wr-row__text {
+  color: var(--wr-accent-hover);
+}
+/* 放不下的分类和标签换到第二行，第二行藏起来：显示出来的都是完整的，不会切掉半个 */
+.wr-app .wr-row__terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 0 6px;
+  height: 22px;
+  min-width: 0;
+  overflow: hidden;
+}
+.wr-app .wr-row__terms:empty {
+  height: 0;
+}
+.wr-app .wr-row__cat {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-row__cat svg {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-row__date {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-row__menu {
+  flex: none;
+  margin: 0 8px 0 4px;
+}
+
+.wr-app .wr-row.is-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 240px) 96px;
+  column-gap: 12px;
+  align-items: center;
+  height: 54px;
+  padding: 0 44px 0 46px;
+}
+/* 触屏上「…」按钮是 40px 宽 */
+@media (pointer: coarse) and (min-width: 768px) {
+  .wr-app .wr-rows-head, .wr-app .wr-row.is-skeleton {
+    padding-right: 52px;
+  }
+}
+.wr-app .wr-skel--terms {
+  width: 60%;
+}
+.wr-app .wr-skel--date {
+  width: 80%;
+}
+
+.wr-app .wr-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+}
+.wr-app .wr-state__icon {
+  color: var(--wr-text-3);
+}
+.wr-app .wr-state.is-error .wr-state__icon {
+  color: var(--wr-danger);
+}
+.wr-app .wr-state__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--wr-text);
+}
+.wr-app .wr-state__msg {
+  max-width: 480px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wr-text-2);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-state .wr-btn {
+  margin-top: 8px;
+}
+.wr-app .wr-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.wr-app .wr-dialog-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-dialog-error {
+  margin: 10px 0 0;
+  color: var(--wr-danger);
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 767px) {
+  .wr-app .wr-listbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 0 8px 0 12px;
+  }
+  .wr-app .wr-brand__site {
+    display: none;
+  }
+  .wr-app .wr-brand__app {
+    padding-left: 0;
+    border-left: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wr-text);
+  }
+  .wr-app .wr-search {
+    height: 42px;
+  }
+  .wr-app .wr-search__input {
+    font-size: 16px;
+  }
+  .wr-app .wr-search__clear {
+    width: 36px;
+    height: 36px;
+  }
+  .wr-app .wr-listbar__actions {
+    gap: 4px;
+  }
+  .wr-app .wr-new-btn {
+    width: 40px;
+    padding: 0;
+  }
+  .wr-app .wr-new-btn__label {
+    display: none;
+  }
+
+  .wr-app .wr-list-main {
+    padding: 12px 12px 48px;
+  }
+  .wr-app .wr-trial {
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .wr-app .wr-trial svg {
+    margin-top: 3px;
+  }
+  .wr-app .wr-section__note {
+    display: none;
+  }
+  .wr-app .wr-rows-head {
+    display: none;
+  }
+  /* 每行变两行：第一行标题，第二行时间、分类和标签 */
+  /* 没有发布时间、分类和标签的文章只有一行：标题上下居中，不留一个空的第二行 */
+  .wr-app .wr-row__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    gap: 6px 8px;
+    min-height: 64px;
+    padding: 10px 0 10px 14px;
+  }
+  .wr-app .wr-row__date:empty, .wr-app .wr-row__terms:empty {
+    display: none;
+  }
+  .wr-app .wr-row__icon {
+    display: none;
+  }
+  .wr-app .wr-row__title {
+    flex: 1 1 100%;
+  }
+  .wr-app .wr-row__date {
+    order: 2;
+  }
+  .wr-app .wr-row__terms {
+    order: 3;
+    flex: 1 1 0;
+  }
+  .wr-app .wr-row__menu {
+    margin: 0 4px 0 0;
+  }
+  .wr-app .wr-row.is-skeleton {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    height: 64px;
+    padding: 0 14px;
+  }
+  .wr-app .wr-skel--terms, .wr-app .wr-skel--date {
+    width: 40%;
+  }
+  .wr-app .wr-skel--date {
+    display: none;
+  }
+}
+
+/* ---------- PropertyPanel.vue ---------- */
+.wr-app .wr-props {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 18px -8px 0;
+}
+.wr-app .wr-prop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 0.12s;
+}
+/* 值有好几行时（标签换行、简介写长了），属性名和第一行对齐，不在整行的正中间 */
+.wr-app .wr-prop.is-top {
+  align-items: flex-start;
+}
+/* 只在真有鼠标时悬停变灰：手机上点过一行之后，悬停状态会一直留着 */
+@media (hover: hover) {
+  .wr-app .wr-prop:hover {
+    background: var(--wr-fill);
+  }
+}
+.wr-app .wr-prop:focus-within {
+  background: var(--wr-fill);
+}
+/* 属性名用 text-2：比值浅，但在白底上看得清（text-3 的对比度不够） */
+.wr-app .wr-prop__name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 116px;
+  min-height: 28px;
+  font-size: 14px;
+  color: var(--wr-text-2);
+  cursor: default;
+  user-select: none;
+}
+.wr-app label.wr-prop__name {
+  cursor: pointer;
+}
+.wr-app .wr-prop__name svg {
+  flex: none;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-prop__value {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  min-height: 28px;
+  font-size: 14px;
+  color: var(--wr-text);
+}
+.wr-app .wr-prop__value.is-column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+/* 和发布时间一样往左挪 6px，文字和别的属性值对齐 */
+.wr-app .wr-prop__textarea {
+  width: calc(100% + 6px);
+  min-height: 28px;
+  margin-left: -6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--wr-text);
+  background: transparent;
+  resize: none;
+  overflow: hidden;
+}
+.wr-app .wr-prop__textarea:focus {
+  background: var(--wr-bg);
+  box-shadow: inset 0 0 0 1px var(--wr-accent);
+}
+.wr-app .wr-prop__hint {
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-prop__hint.is-block {
+  margin: 0;
+}
+.wr-app .wr-prop__error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--wr-danger);
+}
+.wr-app .wr-prop__number {
+  width: 72px;
+  height: 28px;
+  padding: 0 8px;
+}
+.wr-app .wr-prop__clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+  border-radius: 4px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-prop__clear:hover {
+  background: var(--wr-border);
+  color: var(--wr-text);
+}
+.wr-app .wr-prop__now {
+  height: 28px;
+  padding: 0 8px;
+  color: var(--wr-accent);
+}
+.wr-app .wr-prop__now:hover:not(:disabled) {
+  color: var(--wr-accent-hover);
+}
+.wr-app .wr-prop__readonly {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  color: var(--wr-text-2);
+  overflow-wrap: anywhere;
+}
+
+.wr-app .wr-slug {
+  display: flex;
+  align-items: center;
+  width: min(100%, 360px);
+  height: 30px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.wr-app .wr-slug:focus-within {
+  border-color: var(--wr-accent);
+  box-shadow: 0 0 0 2px var(--wr-accent-soft);
+}
+.wr-app .wr-slug.is-invalid {
+  border-color: var(--wr-danger);
+}
+.wr-app .wr-slug__prefix {
+  flex: none;
+  padding: 0 0 0 8px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-slug__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 1px;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--wr-text);
+}
+
+.wr-app .wr-props__more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 32px;
+  margin: 2px 0;
+  padding: 0 8px 0 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--wr-text-3);
+}
+@media (hover: hover) {
+  .wr-app .wr-props__more:hover {
+    background: var(--wr-fill);
+    color: var(--wr-text-2);
+  }
+}
+.wr-app .wr-props__chevron {
+  transition: transform 0.15s;
+}
+.wr-app .wr-props__chevron.is-open {
+  transform: rotate(90deg);
+}
+.wr-app .wr-props__summary {
+  padding-left: 8px;
+  border-left: 1px solid var(--wr-border);
+  color: var(--wr-accent-hover);
+}
+.wr-app .wr-props__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 767px) {
+  .wr-app .wr-props {
+    margin: 14px -6px 0;
+  }
+  .wr-app .wr-prop {
+    gap: 6px;
+    padding: 2px 6px;
+  }
+  .wr-app .wr-prop__name {
+    width: 84px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .wr-app .wr-prop__textarea, .wr-app .wr-slug__input, .wr-app .wr-prop__number {
+    font-size: 16px;
+  }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-prop {
+    min-height: 44px;
+  }
+  .wr-app .wr-prop__name {
+    min-height: 40px;
+  }
+  .wr-app .wr-prop__textarea {
+    min-height: 40px;
+    padding: 9px 6px;
+  }
+  .wr-app .wr-prop__number, .wr-app .wr-slug {
+    height: 40px;
+  }
+  .wr-app .wr-prop__clear {
+    width: 40px;
+    height: 40px;
+  }
+  .wr-app .wr-prop__now, .wr-app .wr-props__more {
+    min-height: 40px;
+    height: 40px;
+  }
+}
+
+/* ---------- PublishDialog.vue ---------- */
+.wr-app .wr-pub__alert {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #f5c6c3;
+  border-radius: 6px;
+  background: #fdf0ef;
+  color: var(--wr-text);
+}
+.wr-app .wr-pub__alert-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--wr-danger);
+}
+.wr-app .wr-pub__alert-title {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-pub__alert-text {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-pub__list {
+  margin: 0;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+}
+.wr-app .wr-pub__item {
+  display: flex;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.wr-app .wr-pub__item + .wr-pub__item {
+  border-top: 1px solid var(--wr-fill);
+}
+.wr-app .wr-pub__item dt {
+  flex: none;
+  width: 64px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-pub__item dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--wr-text);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-pub__item dd.is-missing {
+  color: var(--wr-danger);
+}
+.wr-app .wr-pub__item dd.is-url {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+.wr-app .wr-pub__item b {
+  font-weight: 600;
+}
+.wr-app .wr-pub__note {
+  display: block;
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-pub__draft {
+  margin: 12px 0 0;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-pub__blockers {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--wr-danger);
+}
+@media (max-width: 767px) {
+  .wr-app .wr-pub__item {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .wr-app .wr-pub__item dt {
+    width: auto;
+    font-size: 12px;
+  }
+}
+
+/* ---------- SwitchToggle.vue ---------- */
+.wr-app .wr-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0;
+  border-radius: 4px;
+}
+/* 焦点框画在小开关上，不画在整个按钮上 */
+.wr-app .wr-switch:focus-visible {
+  outline: none;
+}
+.wr-app .wr-switch:focus-visible .wr-switch__track {
+  outline: 2px solid var(--wr-accent);
+  outline-offset: 2px;
+}
+.wr-app .wr-switch__track {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: #c9cdd4;
+  transition: background-color 0.15s;
+}
+.wr-app .wr-switch.is-on .wr-switch__track {
+  background: var(--wr-accent);
+}
+@media (hover: hover) {
+  .wr-app .wr-switch:hover .wr-switch__track {
+    background: #bbbfc4;
+  }
+  .wr-app .wr-switch.is-on:hover .wr-switch__track {
+    background: var(--wr-accent-hover);
+  }
+}
+.wr-app .wr-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--wr-bg);
+  box-shadow: 0 1px 2px rgba(31, 35, 41, 0.2);
+  transition: transform 0.15s;
+}
+.wr-app .wr-switch.is-on .wr-switch__thumb {
+  transform: translateX(14px);
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-switch {
+    height: 40px;
+    padding: 0 4px;
+    margin: 0 -4px;
+  }
+}
+
+/* ---------- TagInput.vue ---------- */
+/* 占满整个属性值那一栏：点这一行的空白处也能输入，占位文字不会被截断 */
+.wr-app .wr-tags {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  cursor: text;
+}
+/* 已经有标签时，输入框只要放得下光标就跟在最后一个标签后面，不单独占一行 */
+.wr-app .wr-tags.has-items .wr-tags__input {
+  flex-basis: 48px;
+  min-width: 48px;
+}
+.wr-app .wr-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 2px 0 8px;
+  border-radius: 4px;
+  background: var(--wr-accent-soft);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--wr-accent-hover);
+}
+.wr-app .wr-tag__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-app .wr-tag__x {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  color: inherit;
+  opacity: 0.7;
+}
+.wr-app .wr-tag__x:hover {
+  background: rgba(212, 64, 124, 0.14);
+  opacity: 1;
+}
+/* 左边不留白：没有标签时，占位文字和别的属性值的文字对齐 */
+.wr-app .wr-tags__input {
+  flex: 1 0 80px;
+  min-width: 80px;
+  height: 28px;
+  padding: 0 6px 0 0;
+  font-size: 14px;
+  color: var(--wr-text);
+}
+.wr-app .wr-tags__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  min-width: 200px;
+  max-width: min(320px, 100%);
+  max-height: 264px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  box-shadow: var(--wr-shadow);
+  list-style: none;
+}
+.wr-app .wr-tags__option {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--wr-text);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-tags__option.is-active {
+  background: var(--wr-fill);
+}
+@media (max-width: 767px), (pointer: coarse) {
+  /*
+   * 标签多了换行时，行和行隔开 12px：每个 × 的点击范围是 40px 高，上下两行不会重叠。
+   * 第一行的标签和属性名在同一高度（标签 28px，上下各留 6px，凑成 40px 一行）
+   */
+  .wr-app .wr-tags {
+    gap: 12px 6px;
+    min-height: 40px;
+    padding: 6px 0;
+  }
+  .wr-app .wr-tag {
+    height: 28px;
+  }
+  /* 点击范围扩大到 40px 高，看起来还是小 ×；左右只扩 3px，不碰到旁边的标签 */
+  .wr-app .wr-tag__x::after {
+    content: '';
+    position: absolute;
+    inset: -11px -3px;
+  }
+  /* 输入框比标签高，上下伸进 .wr-tags 的留白里：整行还是 40px 高，点击范围也有 40px */
+  .wr-app .wr-tags__input {
+    height: 40px;
+    margin: -6px 0;
+  }
+  .wr-app .wr-tags__option {
+    min-height: 40px;
+  }
+}
+@media (max-width: 767px) {
+  .wr-app .wr-tags__input {
+    font-size: 16px;
+  }
+}
+
+/* ---------- ToastHost.vue ---------- */
+.wr-app .wr-toaster {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  z-index: 1000;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.wr-app .wr-toaster__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  min-height: 40px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  box-shadow: var(--wr-shadow);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wr-text);
+  pointer-events: auto;
+}
+.wr-app .wr-toaster__icon {
+  flex: none;
+  color: var(--wr-text-2);
+}
+.wr-app .is-success .wr-toaster__icon {
+  color: var(--wr-accent);
+}
+.wr-app .is-error .wr-toaster__icon {
+  color: var(--wr-danger);
+}
+.wr-app .wr-toaster__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-toaster__action {
+  flex: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--wr-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+.wr-app .wr-toaster__action:hover {
+  color: var(--wr-accent-hover);
+  text-decoration: underline;
+}
+.wr-app .wr-toaster__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-toaster__close:hover {
+  background: var(--wr-fill);
+  color: var(--wr-text);
+}
+
+.wr-app .wr-toaster-enter-active,
+.wr-app .wr-toaster-leave-active {
+  transition: opacity 0.2s, transform 0.2s;
+}
+.wr-app .wr-toaster-enter-from,
+.wr-app .wr-toaster-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-toaster {
+    top: 60px;
+  }
+  .wr-app .wr-toaster__close {
+    width: 40px;
+    height: 40px;
+  }
+  .wr-app .wr-toaster__action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 8px;
+  }
+}
+
+/* ---------- UserMenu.vue ---------- */
+.wr-app .wr-user-wrap {
+  display: inline-flex;
+}
+.wr-app .wr-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 200px;
+  padding: 0 6px 0 4px;
+  border-radius: 18px;
+  color: var(--wr-text);
+  font-size: 14px;
+}
+.wr-app .wr-user:hover {
+  background: var(--wr-fill);
+}
+.wr-app .wr-user__avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--wr-fill);
+}
+.wr-app .wr-user__avatar.is-initial {
+  display: grid;
+  place-items: center;
+  background: var(--wr-accent-soft);
+  color: var(--wr-accent-hover);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wr-app .wr-user__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-app .wr-user__chevron {
+  flex: none;
+  color: var(--wr-text-3);
+}
+.wr-app .wr-user.is-compact .wr-user__name,
+.wr-app .wr-user.is-compact .wr-user__chevron {
+  display: none;
+}
+.wr-app .wr-user.is-compact {
+  padding: 0 4px;
+}
+
+.wr-app .wr-user-card {
+  min-width: 220px;
+  max-width: 280px;
+  margin-bottom: 4px;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--wr-border);
+  line-height: 1.5;
+}
+.wr-app .wr-user-card__name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wr-text);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-user-card__login,
+.wr-app .wr-user-card__where {
+  font-size: 12px;
+  color: var(--wr-text-3);
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-user-card__where {
+  margin-top: 2px;
+}
+.wr-app .wr-user-reset__text {
+  margin: 0;
+}
+.wr-app .wr-user-reset__error {
+  margin: 10px 0 0;
+  color: var(--wr-danger);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-user {
+    height: 40px;
+  }
+}
+@media (max-width: 767px) {
+  .wr-app .wr-user__name, .wr-app .wr-user__chevron {
+    display: none;
+  }
+}

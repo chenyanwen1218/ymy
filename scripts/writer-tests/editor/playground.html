@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>正文编辑器测试页</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #f5f6f7;
+      }
+      .pg-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 12px;
+        background: #fff;
+        border-bottom: 1px solid #dee0e3;
+        font: 13px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      }
+      .pg-bar select,
+      .pg-bar button {
+        height: 28px;
+        font: inherit;
+      }
+      .pg-page {
+        max-width: 860px;
+        margin: 16px auto;
+        padding: 24px 0;
+        background: #fffefe;
+        border-radius: 8px;
+      }
+      .pg-out {
+        max-width: 860px;
+        margin: 0 auto 40px;
+        white-space: pre-wrap;
+        font: 12px/1.5 ui-monospace, Consolas, monospace;
+        color: #646a73;
+      }
+      @media (max-width: 640px) {
+        .pg-page {
+          margin: 0;
+          border-radius: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./playground.ts"></script>
+  </body>
+</html>

@@ -18,7 +18,7 @@ export interface WriterTarget {
 /** 文章开头的信息（front matter）里写作台认识的字段 */
 export interface PostMeta {
   title: string
-  /** 发布时间，'YYYY-MM-DD HH:mm:ss'，按北京时间理解，不带时区 */
+  /** 发布时间，'YYYY-MM-DD HH:mm:ss'，按北京时间理解，不带时区；空字符串表示文章里没写（例如关于页） */
   date: string
   /** 更新时间，格式同上；空表示没有 */
   updated?: string
@@ -145,6 +145,7 @@ export type WriterErrorCode =
   | 'forbidden' // 令牌没有这个仓库的写权限
   | 'not_found' // 仓库、分支或文件不存在
   | 'conflict' // 分支在这期间被别处改过
+  | 'invalid' // 填写有误：没写标题、网址名字不合格或被占用、图片不能用、文章开头的信息写错了
   | 'rate_limited' // 请求太多，被 GitHub 限制
   | 'network' // 网络不通
   | 'unknown'

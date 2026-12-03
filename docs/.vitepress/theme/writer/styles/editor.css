@@ -1,0 +1,1198 @@
+/* 从 editor/BlockEditor.vue 搬出来的全局样式。由 styles/index.ts 在打开写作台时写进页面，不进博客的公共样式文件 */
+/* 编辑器的颜色都在这里，界面模块可以在外面覆盖这些变量 */
+.wr-editor {
+  --wr-text: #1f2329;
+  --wr-text-2: #646a73;
+  --wr-text-3: #8f959e;
+  --wr-border: #dee0e3;
+  --wr-bg: #fffefe;
+  --wr-fill: #f2f3f5;
+  --wr-fill-2: #e8e9eb;
+  --wr-accent: #d4407c;
+  --wr-accent-soft: #fbe9f0;
+  --wr-on-accent: #fffefe;
+  --wr-shadow: 0 6px 24px rgba(31, 35, 41, 0.12);
+  --wr-selection: rgba(212, 64, 124, 0.16);
+  --wr-quote-bar: #c9cdd4;
+  --wr-danger-text: #d83931;
+  --wr-mask: rgba(31, 35, 41, 0.55);
+  --wr-toast-bg: rgba(31, 35, 41, 0.92);
+  --wr-toast-text: #fffefe;
+  --wr-toast-error-bg: #d83931;
+  /* 提示块：底色和图标颜色 */
+  --wr-tip-bg: #e9f7ef;
+  --wr-tip-icon: #2ea764;
+  --wr-warning-bg: #fdf6e1;
+  --wr-warning-icon: #dc9b04;
+  --wr-danger-bg: #fdeeec;
+  --wr-danger-icon: #e4473d;
+  --wr-info-bg: #ebf2ff;
+  --wr-info-icon: #3370ff;
+  --wr-details-bg: #f2f3f5;
+  --wr-details-icon: #646a73;
+  /* 代码高亮（浅色） */
+  --wr-hl-comment: #6a737d;
+  --wr-hl-keyword: #d73a49;
+  --wr-hl-string: #032f62;
+  --wr-hl-number: #005cc5;
+  --wr-hl-title: #6f42c1;
+  --wr-hl-builtin: #e36209;
+  --wr-hl-tag: #22863a;
+  --wr-hl-meta: #735c0f;
+  --wr-hl-del-bg: #ffeef0;
+  --wr-hl-del: #b31d28;
+  --wr-hl-add-bg: #f0fff4;
+  --wr-hl-add: #22863a;
+  /* 左边留给块手柄的地方 */
+  --wr-gutter-left: 56px;
+  --wr-gutter-right: 32px;
+  --wr-font: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --wr-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  position: relative;
+  width: 100%;
+  color: var(--wr-text);
+  background: var(--wr-bg);
+  font-family: var(--wr-font);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-text-size-adjust: 100%;
+}
+
+.wr-editor *,
+.wr-editor *::before,
+.wr-editor *::after {
+  box-sizing: border-box;
+}
+
+.wr-editor .wr-editor-body {
+  position: relative;
+}
+
+.wr-editor .wr-file-input {
+  display: none;
+}
+
+/* ---------------- 正文 ---------------- */
+
+.wr-editor .ProseMirror {
+  position: relative;
+  min-height: 320px;
+  padding: 8px var(--wr-gutter-right) 120px var(--wr-gutter-left);
+  outline: none;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  caret-color: var(--wr-accent);
+}
+
+.wr-editor .ProseMirror ::selection {
+  background: var(--wr-selection);
+}
+
+.wr-editor .ProseMirror > * + * {
+  margin-top: 0;
+}
+
+.wr-editor .ProseMirror p {
+  margin: 0.5em 0;
+}
+
+.wr-editor .ProseMirror h1,
+.wr-editor .ProseMirror h2,
+.wr-editor .ProseMirror h3,
+.wr-editor .ProseMirror h4,
+.wr-editor .ProseMirror h5,
+.wr-editor .ProseMirror h6 {
+  margin: 1.1em 0 0.45em;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--wr-text);
+  letter-spacing: 0;
+}
+.wr-editor .ProseMirror h1 {
+  font-size: 28px;
+  margin-top: 1.2em;
+}
+.wr-editor .ProseMirror h2 {
+  font-size: 23px;
+}
+.wr-editor .ProseMirror h3 {
+  font-size: 20px;
+}
+.wr-editor .ProseMirror h4 {
+  font-size: 17px;
+}
+.wr-editor .ProseMirror h5,
+.wr-editor .ProseMirror h6 {
+  font-size: 16px;
+}
+.wr-editor .ProseMirror > :first-child {
+  margin-top: 0.4em;
+}
+
+.wr-editor .ProseMirror ul,
+.wr-editor .ProseMirror ol {
+  margin: 0.5em 0;
+  padding-left: 1.6em;
+}
+.wr-editor .ProseMirror ul {
+  list-style: disc;
+}
+.wr-editor .ProseMirror ul ul {
+  list-style: circle;
+}
+.wr-editor .ProseMirror ul ul ul {
+  list-style: square;
+}
+.wr-editor .ProseMirror ol {
+  list-style: decimal;
+}
+.wr-editor .ProseMirror ol ol {
+  list-style: lower-alpha;
+}
+.wr-editor .ProseMirror ol ol ol {
+  list-style: lower-roman;
+}
+.wr-editor .ProseMirror li {
+  margin: 0.15em 0;
+  padding-left: 0.15em;
+}
+.wr-editor .ProseMirror li::marker {
+  color: var(--wr-text-2);
+}
+.wr-editor .ProseMirror li > p {
+  margin: 0.15em 0;
+}
+.wr-editor .ProseMirror li > ul,
+.wr-editor .ProseMirror li > ol {
+  margin: 0.1em 0;
+}
+
+.wr-editor .ProseMirror blockquote {
+  margin: 0.6em 0;
+  padding: 0 0 0 14px;
+  border-left: 3px solid var(--wr-quote-bar);
+  color: var(--wr-text-2);
+}
+.wr-editor .ProseMirror blockquote > p {
+  margin: 0.3em 0;
+}
+
+.wr-editor .ProseMirror a {
+  color: var(--wr-accent);
+  text-decoration: none;
+  cursor: text;
+}
+.wr-editor .ProseMirror a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wr-editor .ProseMirror code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--wr-border);
+  border-radius: 4px;
+  background: var(--wr-fill);
+  font-family: var(--wr-mono);
+  font-size: 0.86em;
+  color: var(--wr-text);
+}
+
+.wr-editor .ProseMirror s {
+  color: var(--wr-text-2);
+}
+
+.wr-editor .ProseMirror hr {
+  height: 0;
+  margin: 1.4em 0;
+  border: none;
+  border-top: 1px solid var(--wr-border);
+  overflow: visible;
+}
+.wr-editor .ProseMirror hr.ProseMirror-selectednode {
+  border-top-color: var(--wr-accent);
+  outline: 3px solid var(--wr-accent-soft);
+}
+
+.wr-editor .ProseMirror .ProseMirror-selectednode:not(hr) {
+  outline: 2px solid var(--wr-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 空段落的提示文字：空文档一直显示；其他空段落只在光标所在、而且编辑器有焦点时显示 */
+.wr-editor .ProseMirror .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--wr-text-3);
+  pointer-events: none;
+}
+.wr-editor .ProseMirror:not(.ProseMirror-focused) .is-empty:not(.is-editor-empty)::before {
+  content: none;
+}
+
+.wr-editor .ProseMirror .wr-slash-query {
+  color: var(--wr-accent);
+}
+
+/* 表格 */
+.wr-editor .ProseMirror .tableWrapper {
+  margin: 0.8em 0;
+  overflow-x: auto;
+}
+.wr-editor .ProseMirror table {
+  border-collapse: collapse;
+  table-layout: auto;
+  min-width: 50%;
+  margin: 0.8em 0;
+}
+.wr-editor .ProseMirror .tableWrapper table {
+  margin: 0;
+}
+.wr-editor .ProseMirror th,
+.wr-editor .ProseMirror td {
+  position: relative;
+  min-width: 80px;
+  padding: 6px 10px;
+  border: 1px solid var(--wr-border);
+  vertical-align: top;
+  text-align: left;
+}
+.wr-editor .ProseMirror th {
+  background: var(--wr-fill);
+  font-weight: 600;
+}
+.wr-editor .ProseMirror th > p,
+.wr-editor .ProseMirror td > p {
+  margin: 0;
+}
+.wr-editor .ProseMirror th[align='center'],
+.wr-editor .ProseMirror td[align='center'] {
+  text-align: center;
+}
+.wr-editor .ProseMirror th[align='right'],
+.wr-editor .ProseMirror td[align='right'] {
+  text-align: right;
+}
+.wr-editor .ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--wr-selection);
+  pointer-events: none;
+}
+
+/* 图片 */
+.wr-editor .wr-image {
+  margin: 0.8em 0;
+  text-align: center;
+}
+.wr-editor .wr-image-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 6px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  vertical-align: top;
+}
+.wr-editor .wr-image.is-selected .wr-image-frame {
+  outline-color: var(--wr-accent);
+}
+.wr-editor .wr-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+.wr-editor .wr-image.is-uploading img {
+  opacity: 0.5;
+}
+.wr-editor .wr-image-broken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 32px;
+  border: 1px dashed var(--wr-border);
+  border-radius: 6px;
+  color: var(--wr-text-3);
+  font-size: 13px;
+  word-break: break-all;
+}
+.wr-editor .wr-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid var(--wr-accent-soft);
+  border-top-color: var(--wr-accent);
+  border-radius: 50%;
+  animation: wr-spin 0.8s linear infinite;
+}
+@keyframes wr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wr-editor .wr-image-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: var(--wr-mask);
+  color: var(--wr-on-accent);
+  cursor: pointer;
+}
+.wr-editor .wr-image-delete:hover {
+  background: var(--wr-danger-text);
+}
+.wr-editor .wr-image-caption {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--wr-text-2);
+}
+.wr-editor .wr-image-caption-text {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: text;
+}
+.wr-editor .wr-image-caption-text:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-image-caption-text.is-empty {
+  color: var(--wr-text-3);
+}
+.wr-editor .wr-image-caption-input {
+  width: min(420px, 100%);
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--wr-accent);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text);
+  font: inherit;
+  text-align: center;
+  outline: none;
+}
+.wr-editor .wr-inline-image img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+.wr-editor .wr-inline-image.is-selected img {
+  outline: 2px solid var(--wr-accent);
+  outline-offset: 1px;
+}
+
+/* 提示块 */
+.wr-editor .wr-callout {
+  position: relative;
+  margin: 0.7em 0;
+  padding: 8px 16px 8px 46px;
+  border-radius: 8px;
+  background: var(--wr-callout-bg);
+  --wr-callout-bg: var(--wr-tip-bg);
+  --wr-callout-icon: var(--wr-tip-icon);
+}
+.wr-editor .wr-callout.is-warning {
+  --wr-callout-bg: var(--wr-warning-bg);
+  --wr-callout-icon: var(--wr-warning-icon);
+}
+.wr-editor .wr-callout.is-danger {
+  --wr-callout-bg: var(--wr-danger-bg);
+  --wr-callout-icon: var(--wr-danger-icon);
+}
+.wr-editor .wr-callout.is-info {
+  --wr-callout-bg: var(--wr-info-bg);
+  --wr-callout-icon: var(--wr-info-icon);
+}
+.wr-editor .wr-callout.is-details {
+  --wr-callout-bg: var(--wr-details-bg);
+  --wr-callout-icon: var(--wr-details-icon);
+}
+.wr-editor .wr-callout-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+.wr-editor .wr-callout-icon {
+  position: absolute;
+  top: 0;
+  left: -36px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--wr-callout-icon);
+  cursor: pointer;
+}
+.wr-editor .wr-callout-icon:hover:not(:disabled) {
+  background: var(--wr-fill-2);
+}
+.wr-editor .wr-callout-title {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--wr-text);
+  font: inherit;
+  font-weight: 600;
+  outline: none;
+}
+.wr-editor .wr-callout-title::placeholder {
+  color: var(--wr-text-3);
+  font-weight: 400;
+}
+.wr-editor .wr-callout-body > :first-child {
+  margin-top: 0.1em;
+}
+.wr-editor .wr-callout-body > :last-child {
+  margin-bottom: 0.1em;
+}
+.wr-editor .wr-callout-menu {
+  width: 200px;
+}
+
+/* 代码块 */
+.wr-editor .wr-code {
+  margin: 0.7em 0;
+  border-radius: 8px;
+  background: var(--wr-fill);
+}
+.wr-editor .wr-code-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 6px 0 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--wr-text-2);
+}
+.wr-editor .wr-code-lang,
+.wr-editor .wr-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wr-editor .wr-code-lang:hover:not(:disabled),
+.wr-editor .wr-code-copy:hover {
+  background: var(--wr-fill-2);
+  color: var(--wr-text);
+}
+.wr-editor .wr-code-meta {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--wr-fill-2);
+  font-family: var(--wr-mono);
+  cursor: help;
+}
+.wr-editor .wr-code-spacer {
+  flex: 1;
+}
+.wr-editor .wr-code pre {
+  margin: 0;
+  padding: 4px 16px 14px;
+  overflow-x: auto;
+  font-family: var(--wr-mono);
+  font-size: 14px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+.wr-editor .wr-code pre code {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  color: var(--wr-text);
+}
+.wr-editor .wr-lang-menu {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  overflow: hidden;
+}
+.wr-editor .wr-lang-menu .wr-pop-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+.wr-editor .hljs-comment,
+.wr-editor .hljs-quote {
+  color: var(--wr-hl-comment);
+  font-style: italic;
+}
+.wr-editor .hljs-keyword,
+.wr-editor .hljs-selector-tag,
+.wr-editor .hljs-type,
+.wr-editor .hljs-doctag,
+.wr-editor .hljs-template-tag {
+  color: var(--wr-hl-keyword);
+}
+.wr-editor .hljs-string,
+.wr-editor .hljs-regexp,
+.wr-editor .hljs-meta .hljs-string {
+  color: var(--wr-hl-string);
+}
+.wr-editor .hljs-number,
+.wr-editor .hljs-literal,
+.wr-editor .hljs-attr,
+.wr-editor .hljs-attribute,
+.wr-editor .hljs-variable,
+.wr-editor .hljs-template-variable,
+.wr-editor .hljs-selector-attr,
+.wr-editor .hljs-selector-class,
+.wr-editor .hljs-selector-id,
+.wr-editor .hljs-property {
+  color: var(--wr-hl-number);
+}
+.wr-editor .hljs-title,
+.wr-editor .hljs-section,
+.wr-editor .hljs-function .hljs-title {
+  color: var(--wr-hl-title);
+}
+.wr-editor .hljs-built_in,
+.wr-editor .hljs-symbol,
+.wr-editor .hljs-params {
+  color: var(--wr-hl-builtin);
+}
+.wr-editor .hljs-name,
+.wr-editor .hljs-tag,
+.wr-editor .hljs-bullet {
+  color: var(--wr-hl-tag);
+}
+.wr-editor .hljs-meta {
+  color: var(--wr-hl-meta);
+}
+.wr-editor .hljs-deletion {
+  color: var(--wr-hl-del);
+  background: var(--wr-hl-del-bg);
+}
+.wr-editor .hljs-addition {
+  color: var(--wr-hl-add);
+  background: var(--wr-hl-add-bg);
+}
+.wr-editor .hljs-emphasis {
+  font-style: italic;
+}
+.wr-editor .hljs-strong {
+  font-weight: 700;
+}
+
+/* 公式 */
+.wr-editor .wr-math-inline {
+  padding: 0 2px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.wr-editor .wr-math-inline:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-math-inline.is-selected {
+  background: var(--wr-accent-soft);
+}
+.wr-editor .wr-math-block {
+  margin: 0.7em 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  text-align: center;
+  cursor: pointer;
+}
+.wr-editor .wr-math-block:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-math-block.is-selected {
+  background: var(--wr-accent-soft);
+}
+.wr-editor .wr-math-block .katex-display {
+  margin: 0;
+}
+.wr-editor .wr-math-placeholder {
+  color: var(--wr-text-3);
+  font-size: 14px;
+}
+.wr-editor .wr-math-block.is-empty {
+  border: 1px dashed var(--wr-border);
+}
+.wr-editor .wr-math-inline.is-empty {
+  border: 1px dashed var(--wr-border);
+  padding: 0 6px;
+}
+.wr-editor .wr-math-error {
+  color: var(--wr-danger-text);
+  font-size: 13px;
+}
+/* 这几种块自己画选中的样子 */
+.wr-editor .ProseMirror .ProseMirror-selectednode.wr-math-inline,
+.wr-editor .ProseMirror .ProseMirror-selectednode.wr-math-block,
+.wr-editor .ProseMirror .ProseMirror-selectednode.wr-image,
+.wr-editor .ProseMirror .ProseMirror-selectednode.wr-inline-image {
+  outline: none;
+}
+
+/* 原样保留的内容 */
+.wr-editor .wr-raw-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0.6em 0;
+  padding: 6px 12px;
+  border: 1px dashed var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-fill);
+  color: var(--wr-text-3);
+  font-size: 13px;
+  line-height: 1.6;
+  cursor: default;
+  user-select: none;
+}
+.wr-editor .wr-raw-label {
+  flex: none;
+  color: var(--wr-text-2);
+}
+.wr-editor .wr-raw-code,
+.wr-editor .ProseMirror .wr-raw-code {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--wr-mono);
+  font-size: 12px;
+  color: var(--wr-text-3);
+}
+.wr-editor .wr-raw-inline {
+  display: inline-block;
+  max-width: 16em;
+  padding: 0 5px;
+  border: 1px dashed var(--wr-border);
+  border-radius: 4px;
+  background: var(--wr-fill);
+  color: var(--wr-text-3);
+  font-family: var(--wr-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* 摘要分隔、目录 */
+.wr-editor .wr-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 1.2em 0;
+  color: var(--wr-text-3);
+  font-size: 13px;
+  line-height: 1.6;
+  user-select: none;
+}
+.wr-editor .wr-more::before,
+.wr-editor .wr-more::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--wr-text-3);
+}
+.wr-editor .wr-toc {
+  margin: 0.7em 0;
+  padding: 8px 14px;
+  border: 1px solid var(--wr-border);
+  border-radius: 8px;
+  color: var(--wr-text-2);
+  font-size: 14px;
+  user-select: none;
+}
+
+/* ---------------- 浮层：斜杠菜单、工具栏、手柄菜单 ---------------- */
+
+.wr-editor .wr-pop {
+  z-index: 50;
+  padding: 4px;
+  border: 1px solid var(--wr-border);
+  border-radius: 8px;
+  background: var(--wr-bg);
+  box-shadow: var(--wr-shadow);
+  color: var(--wr-text);
+  font-family: var(--wr-font);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wr-editor .wr-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wr-editor .wr-pop-item.is-compact {
+  min-height: 32px;
+  padding-left: 10px;
+}
+.wr-editor .wr-pop-item.is-active,
+.wr-editor .wr-pop-item:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-pop-item.is-current .wr-pop-label {
+  color: var(--wr-accent);
+  font-weight: 500;
+}
+.wr-editor .wr-pop-item.is-danger {
+  color: var(--wr-danger-text);
+}
+.wr-editor .wr-pop-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text-2);
+}
+.wr-editor .wr-pop-item.is-danger .wr-pop-icon {
+  color: inherit;
+}
+.wr-editor .wr-pop-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wr-editor .wr-pop-hint {
+  flex: none;
+  margin-left: 12px;
+  color: var(--wr-text-3);
+  font-family: var(--wr-mono);
+  font-size: 12px;
+}
+.wr-editor .wr-pop-check {
+  flex: none;
+  color: var(--wr-accent);
+}
+.wr-editor .wr-pop-group {
+  padding: 8px 10px 4px;
+  color: var(--wr-text-3);
+  font-size: 12px;
+}
+.wr-editor .wr-pop-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--wr-border);
+}
+.wr-editor .wr-pop-empty {
+  padding: 12px;
+  color: var(--wr-text-3);
+  text-align: center;
+}
+.wr-editor .wr-pop-search {
+  flex: none;
+  width: 100%;
+  height: 32px;
+  margin-bottom: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text);
+  font: inherit;
+  outline: none;
+}
+.wr-editor .wr-pop-search:focus {
+  border-color: var(--wr-accent);
+}
+.wr-editor .wr-slash {
+  width: 280px;
+}
+.wr-editor .wr-block-menu {
+  width: 192px;
+  outline: none;
+}
+.wr-editor .wr-convert-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 2px 6px 4px;
+}
+.wr-editor .wr-convert-btn {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text-2);
+  cursor: pointer;
+}
+.wr-editor .wr-convert-btn:hover {
+  background: var(--wr-fill);
+  color: var(--wr-text);
+}
+.wr-editor .wr-convert-btn.is-current {
+  border-color: var(--wr-accent);
+  background: var(--wr-accent-soft);
+  color: var(--wr-accent);
+}
+
+/* 选中文字的工具栏 */
+.wr-editor .wr-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: visible;
+  white-space: nowrap;
+}
+.wr-editor .wr-tb-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--wr-text);
+  font: inherit;
+  cursor: pointer;
+}
+.wr-editor .wr-tb-btn:hover:not(:disabled) {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-tb-btn:disabled {
+  color: var(--wr-text-3);
+  cursor: not-allowed;
+}
+.wr-editor .wr-tb-btn.is-on {
+  background: var(--wr-accent-soft);
+  color: var(--wr-accent);
+}
+.wr-editor .wr-tb-btn.is-text {
+  padding: 0 8px;
+}
+.wr-editor .wr-tb-btn.is-primary {
+  background: var(--wr-accent);
+  color: var(--wr-on-accent);
+}
+.wr-editor .wr-tb-btn.is-primary:hover {
+  background: var(--wr-accent);
+  opacity: 0.9;
+}
+.wr-editor .wr-tb-btn.is-danger:hover:not(:disabled) {
+  color: var(--wr-danger-text);
+}
+.wr-editor .wr-tb-sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--wr-border);
+}
+.wr-editor .wr-tb-dd {
+  position: relative;
+}
+.wr-editor .wr-tb-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 150px;
+}
+.wr-editor .wr-tb-sample-h1 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.wr-editor .wr-tb-sample-h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.wr-editor .wr-tb-sample-h3,
+.wr-editor .wr-tb-sample-h4 {
+  font-weight: 700;
+}
+.wr-editor .wr-link-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.wr-editor .wr-link-input {
+  width: 260px;
+  max-width: calc(100vw - 140px);
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text);
+  font: inherit;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.wr-editor .wr-link-input:focus {
+  border-color: var(--wr-accent);
+}
+.wr-editor .wr-link-card {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: min(380px, calc(100vw - 16px));
+  overflow: visible;
+}
+.wr-editor .wr-link-card-url {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--wr-accent);
+  text-decoration: none;
+}
+.wr-editor .wr-link-card-url:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-link-card-url span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wr-editor .wr-table-toolbar {
+  flex-wrap: wrap;
+  max-width: calc(100vw - 16px);
+}
+@media (hover: hover) {
+  .wr-editor .wr-table-toolbar .wr-tb-label {
+    display: none;
+  }
+}
+.wr-editor .wr-tb-label {
+  font-size: 13px;
+}
+
+/* 块手柄 */
+.wr-editor .wr-handle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 20;
+}
+.wr-editor .wr-handle-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--wr-text-3);
+  cursor: pointer;
+}
+.wr-editor .wr-handle-btn:hover,
+.wr-editor .wr-handle.is-open .wr-handle-btn.is-grip {
+  background: var(--wr-fill);
+  color: var(--wr-accent);
+}
+.wr-editor .wr-handle-btn.is-grip {
+  cursor: grab;
+}
+.wr-editor .wr-handle[data-dragging='true'] .wr-handle-btn.is-grip {
+  cursor: grabbing;
+}
+.wr-editor .wr-handle.is-touch .wr-handle-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wr-border);
+  background: var(--wr-bg);
+}
+
+/* 公式编辑框 */
+.wr-editor .wr-math-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(440px, calc(100vw - 16px));
+  padding: 10px;
+}
+.wr-editor .wr-math-pop-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--wr-text-2);
+  font-size: 13px;
+}
+.wr-editor .wr-math-pop-head span {
+  color: var(--wr-text-3);
+  font-family: var(--wr-mono);
+  font-size: 12px;
+}
+.wr-editor .wr-math-input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text);
+  font-family: var(--wr-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.wr-editor .wr-math-input:focus {
+  border-color: var(--wr-accent);
+}
+.wr-editor .wr-math-preview {
+  min-height: 44px;
+  max-height: 200px;
+  padding: 8px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--wr-fill);
+  text-align: center;
+}
+.wr-editor .wr-math-preview.is-empty {
+  color: var(--wr-text-3);
+  font-size: 13px;
+}
+.wr-editor .wr-math-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wr-editor .wr-math-tip {
+  flex: 1;
+  color: var(--wr-text-3);
+  font-size: 12px;
+}
+.wr-editor .wr-btn {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  color: var(--wr-text);
+  font: inherit;
+  cursor: pointer;
+}
+.wr-editor .wr-btn:hover {
+  background: var(--wr-fill);
+}
+.wr-editor .wr-btn.is-primary {
+  border-color: var(--wr-accent);
+  background: var(--wr-accent);
+  color: var(--wr-on-accent);
+}
+.wr-editor .wr-btn.is-primary:hover {
+  opacity: 0.9;
+}
+
+/* 提示条 */
+.wr-editor .wr-toasts {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wr-editor .wr-toast {
+  max-width: calc(100vw - 32px);
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--wr-toast-bg);
+  color: var(--wr-toast-text);
+  box-shadow: var(--wr-shadow);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wr-editor .wr-toast.is-error {
+  background: var(--wr-toast-error-bg);
+}
+
+/* ---------------- 手机 ---------------- */
+
+@media (max-width: 640px) {
+  .wr-editor {
+    --wr-gutter-left: 40px;
+    --wr-gutter-right: 14px;
+  }
+  .wr-editor .ProseMirror h1 {
+    font-size: 24px;
+  }
+  .wr-editor .ProseMirror h2 {
+    font-size: 21px;
+  }
+  .wr-editor .ProseMirror h3 {
+    font-size: 18px;
+  }
+  .wr-editor .wr-callout {
+    padding-right: 12px;
+  }
+  .wr-editor .wr-slash {
+    width: min(280px, calc(100vw - 16px));
+  }
+}
+.wr-editor.is-touch .wr-pop-item {
+  min-height: 40px;
+}

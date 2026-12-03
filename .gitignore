@@ -5,5 +5,3 @@ docs/.vitepress/cache/
 .DS_Store
 Thumbs.db
 *.log
-.agent-dist/
-.agent-build.lock/

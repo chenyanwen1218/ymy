@@ -1,0 +1,304 @@
+/* 从 WriterApp.vue 搬出来的全局样式。由 styles/index.ts 在打开写作台时写进页面，不进博客的公共样式文件 */
+/* ---------- 写作台全局：只在页面上有 .wr-app 时生效，不影响博客 ---------- */
+
+/* 写作台总是浅色，不跟随博客的深色模式；页面底色和写作台一致（手机上下拉回弹时也看不到博客的底色） */
+html:has(.wr-app),
+html.dark:has(.wr-app) {
+  color-scheme: light;
+  background-color: #f5f6f7;
+}
+html:has(.wr-app.is-white),
+html.dark:has(.wr-app.is-white) {
+  background-color: #fffefe;
+}
+html:has(.wr-app) body {
+  background: transparent;
+  color: #1f2329;
+}
+
+.wr-app {
+  --wr-text: #1f2329;
+  --wr-text-2: #646a73;
+  --wr-text-3: #8f959e;
+  --wr-border: #dee0e3;
+  --wr-bg: #fffefe;
+  --wr-page: #f5f6f7;
+  --wr-fill: #f2f3f5;
+  --wr-accent: #d4407c;
+  --wr-accent-hover: #b8306a;
+  --wr-accent-soft: #fbe9f0;
+  --wr-on-accent: #fff8fb;
+  --wr-danger: #d83931;
+  --wr-shadow: 0 6px 24px rgba(31, 35, 41, 0.12);
+  --wr-radius: 8px;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--wr-page);
+  color: var(--wr-text);
+  color-scheme: light;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.wr-app.is-white {
+  background: var(--wr-bg);
+}
+.wr-app ::selection {
+  background: rgba(212, 64, 124, 0.18);
+}
+.wr-app button,
+.wr-app input,
+.wr-app textarea {
+  font-family: inherit;
+}
+/* 所有输入框的占位文字用同一种灰（不用博客带粉的灰） */
+.wr-app input::placeholder,
+.wr-app textarea::placeholder {
+  color: var(--wr-text-3);
+  opacity: 1;
+}
+.wr-app :focus-visible {
+  outline: 2px solid var(--wr-accent);
+  outline-offset: 2px;
+}
+/* 输入框有光标就知道焦点在哪，各自用边框或底色表示焦点，不画外框 */
+.wr-app input:focus-visible,
+.wr-app textarea:focus-visible {
+  outline: none;
+}
+.wr-app a {
+  color: var(--wr-accent);
+  text-decoration: none;
+}
+.wr-app a:hover {
+  color: var(--wr-accent-hover);
+}
+
+/* ---------- 按钮：主按钮（主色）、次按钮（白底细边框）、文字按钮（悬停浅灰底） ---------- */
+.wr-app .wr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.wr-app .wr-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.wr-app .wr-btn svg {
+  flex: none;
+}
+.wr-app .wr-btn--primary {
+  background: var(--wr-accent);
+  color: var(--wr-on-accent);
+}
+.wr-app .wr-btn--primary:hover:not(:disabled) {
+  background: var(--wr-accent-hover);
+}
+.wr-app .wr-btn--secondary {
+  border-color: var(--wr-border);
+  background: var(--wr-bg);
+  color: var(--wr-text);
+}
+.wr-app .wr-btn--secondary:hover:not(:disabled) {
+  background: var(--wr-fill);
+}
+.wr-app .wr-btn--text {
+  background: transparent;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-btn--text:hover:not(:disabled) {
+  background: var(--wr-fill);
+  color: var(--wr-text);
+}
+.wr-app .wr-btn--danger {
+  background: var(--wr-danger);
+  color: #fff8f7;
+}
+.wr-app .wr-btn--danger:hover:not(:disabled) {
+  background: #b92f28;
+}
+/* 只有图标的按钮：正方形 */
+.wr-app .wr-icon-btn {
+  width: 32px;
+  padding: 0;
+}
+
+/* ---------- 输入框 ---------- */
+.wr-app .wr-input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--wr-border);
+  border-radius: 6px;
+  background: var(--wr-bg);
+  font-size: 14px;
+  color: var(--wr-text);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.wr-app .wr-input:hover {
+  border-color: #c9cdd4;
+}
+.wr-app .wr-input:focus {
+  border-color: var(--wr-accent);
+  box-shadow: 0 0 0 2px var(--wr-accent-soft);
+}
+.wr-app .wr-input.is-invalid {
+  border-color: var(--wr-danger);
+}
+
+/* ---------- 小标记：草稿、未发布的修改；标签 ---------- */
+.wr-app .wr-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--wr-fill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-badge.is-accent {
+  background: var(--wr-accent-soft);
+  color: var(--wr-accent-hover);
+}
+.wr-app .wr-badge.is-danger {
+  background: #fdf0ef;
+  color: var(--wr-danger);
+}
+/* 很长的标签名显示省略号，不撑出框外 */
+.wr-app .wr-chip {
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--wr-fill);
+  font-size: 12px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: var(--wr-text-2);
+}
+
+/* ---------- 加载中 ---------- */
+.wr-app .wr-spin {
+  animation: wr-spin 0.9s linear infinite;
+}
+@keyframes wr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wr-app .wr-skel {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceef1 25%, #f5f6f7 40%, #eceef1 60%);
+  background-size: 400% 100%;
+  animation: wr-shimmer 1.4s ease infinite;
+}
+@keyframes wr-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+.wr-app .wr-load-failed {
+  max-width: 480px;
+  margin: 120px auto;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--wr-text-2);
+}
+
+/* ---------- 正在连接 / 连接失败 ---------- */
+.wr-app .wr-boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  font-size: 14px;
+  color: var(--wr-text-2);
+}
+.wr-app .wr-boot__card {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 28px 24px;
+  border: 1px solid var(--wr-border);
+  border-radius: var(--wr-radius);
+  background: var(--wr-bg);
+  text-align: center;
+}
+.wr-app .wr-boot__icon {
+  margin: 0 auto 10px;
+  color: var(--wr-danger);
+}
+.wr-app .wr-boot__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--wr-text);
+}
+.wr-app .wr-boot__msg {
+  margin: 8px 0 20px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.wr-app .wr-boot__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- 手机和触屏：能点的东西至少 40px 高 ---------- */
+@media (max-width: 767px), (pointer: coarse) {
+  .wr-app .wr-btn {
+    height: 40px;
+  }
+  .wr-app .wr-icon-btn {
+    width: 40px;
+  }
+  .wr-app .wr-input {
+    height: 40px;
+  }
+}
+@media (max-width: 767px) {
+  /* 输入框 16px 字，iPhone 上点进去不会自动放大页面 */
+  .wr-app .wr-input {
+    font-size: 16px;
+  }
+}
