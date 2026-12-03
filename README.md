@@ -13,7 +13,8 @@
 - 友链页
 - 「AI 手册」栏目：转载的 AI 学习资料，单独成栏，不混进首页和归档（见下面「AI 手册栏目」）
 - 背景连线动画、点击页面冒出文字的特效
-- 「月夜水墨」配色：默认深色（墨蓝黑底、月白色的字、淡金点缀），也可以切换成浅色
+- 「樱花粉」配色：默认浅色（带一点粉的白底、深梅色的字、樱花粉点缀），也可以切换成深莓色的深色模式
+- 首页横幅可以放动态壁纸（循环播放的视频），上面飘着樱花花瓣
 - 站名和标题用霞鹜文楷，正文用系统黑体
 - RSS 订阅（`feed.xml`）
 - 推送到 GitHub 后用 GitHub Actions 自动部署到 GitHub Pages
@@ -112,7 +113,7 @@ categories: [学习笔记]
 | 部分 | 作用 |
 | --- | --- |
 | 站点 | 博客名称 `title`、描述 `description`、作者 `author`、头像 `avatar`、一句话介绍 `bio`、建站日期 `since`、主题色 `themeColor`、站点网址 `url` |
-| 首页横幅 | 横幅图片 `banner`，图片显示哪一部分 `bannerPosition`（人物不在正中间时用，手机上才看得到人物），横幅上逐句打字显示的副标题 `subtitles` |
+| 首页横幅 | 整站背景开关 `siteBackground`（`true` 时横幅的图片和视频铺满整个网站，所有页面都在它上面滚动；`false` 时只在首页第一屏显示），横幅图片 `banner`，横幅视频 `bannerVideo`（动态壁纸，不要就留空），图片是亮的还是暗的 `bannerTone`（决定站名用深色字还是浅色字），站名放在中间还是下方 `bannerText`（图片正中间是人脸时放下方），图片显示哪一部分 `bannerPosition`（人物不在正中间时用，手机上才看得到人物），横幅上逐句打字显示的副标题 `subtitles` |
 | 导航菜单 | 顶部导航的菜单项 `nav`（文字、链接、图标） |
 | 社交链接 | 横幅和头像卡片里的小图标 `social`，以及头像卡片上 “Follow Me” 按钮的链接 `followLink` |
 | 侧栏公告 | 侧栏公告卡片的文字 `announcement` |
@@ -125,9 +126,9 @@ categories: [学习笔记]
 
 `url` 一般留空：用 GitHub Actions 部署时会自动识别网址。只有绑定了自己的域名、或者想在本地 `npm run build` 时也生成 RSS，才需要填，例如 `'https://blog.example.com/'`。
 
-主题色现在是从横幅里的月亮取的淡金色 `#dec48f`，要换就选一个偏亮的颜色。深色模式直接用它；浅色模式会自动调深，在浅色底上也看得清。
+主题色现在是从横幅里取的樱花粉 `#ee90b1`，要换就选一个偏亮的颜色。深色模式直接用它；浅色模式会自动调深，在浅色底上也看得清。
 
-网站默认是深色。访客点右下角的月亮按钮可以切到浅色，浏览器会记住这个选择。想默认浅色，就把 `docs/.vitepress/config.mts` 里的 `appearance: 'dark'` 改成 `appearance: true`（跟随访客的系统设置）。
+网站默认是浅色。访客点右下角的月亮按钮可以切到深色，浏览器会记住这个选择。想默认深色，就把 `docs/.vitepress/config.mts` 里的 `appearance: { initialValue: 'light' as 'dark' }` 改成 `appearance: 'dark'`；想跟随访客的系统设置，就改成 `appearance: true`。
 
 站名和标题用的字体是[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（开源免费，SIL OFL 许可），随网站一起发布，浏览器只下载页面上用到的字。所有颜色、字体、尺寸都在 `docs/.vitepress/theme/styles/vars.css` 里。
 
@@ -137,10 +138,14 @@ categories: [学习笔记]
 
 | 文件 | 用途 |
 | --- | --- |
-| `docs/public/img/banner.jpg` | 首页横幅，也用作页脚背景 |
+| `docs/public/img/banner.webp` | 整站背景（或首页横幅）的静态图，是视频的第一帧，视频加载出来之前先显示它 |
+| `docs/public/img/banner.mp4` | 整站背景（或首页横幅）的视频，循环播放、没有声音，1920×1080 |
+| `docs/public/img/banner-mobile.mp4` | 手机上用的小一点的视频，1280×720，屏幕宽度 900px 以下时用它 |
 | `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张。归档、标签、分类、AI 手册、友链、关于这几个页面的顶图也用它们，写在各自 `.md` 文件开头的 `cover` 里，想换哪个就改哪个 |
 | `docs/public/img/avatar.svg` | 头像 |
 | `docs/public/favicon.svg` | 网站图标（浏览器标签页上的小图标） |
+
+换横幅视频：把 mp4 文件放进 `docs/public/img/`，改 `bannerVideo` 的路径，再从视频里截第一帧做成图片，改 `banner` 的路径，这样视频淡入时不会跳一下。视频最好压缩到 2 MB 以内，首页打开才快。
 
 换成 jpg、png、webp 都可以：把图片放进 `docs/public/img/`，再把 `blog.config.ts` 里对应的路径改成新文件名，比如 `banner: '/img/banner.jpg'`。换了扩展名一定要同步改路径。默认封面可以多于或少于 6 张，`defaultCovers` 里列几张就用几张。
 

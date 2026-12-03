@@ -8,7 +8,8 @@ import { menuOpen, openSearch } from '../composables/useUi'
 import { useScrollState } from '../composables/useScrollState'
 import { useThemeToggle } from '../composables/useThemeToggle'
 
-const props = defineProps<{ overBanner: boolean }>()
+/** lightBanner：下面是亮的横幅图，没滚动时导航用深色字 */
+const props = defineProps<{ overBanner: boolean; lightBanner?: boolean }>()
 
 const theme = useBlogConfig()
 const route = useRoute()
@@ -38,7 +39,7 @@ watch(menuOpen, (open) => {
 </script>
 
 <template>
-  <header class="blog-nav" :class="{ 'is-solid': solid, 'is-hidden': hidden }">
+  <header class="blog-nav" :class="{ 'is-solid': solid, 'is-hidden': hidden, 'is-on-light': lightBanner && !solid }">
     <nav class="blog-nav__inner" aria-label="主导航">
       <a class="blog-nav__brand" :href="withBase('/')">{{ theme.title }}</a>
 
@@ -126,6 +127,15 @@ watch(menuOpen, (open) => {
   backdrop-filter: saturate(1.4) blur(10px);
   color: var(--blog-text);
   box-shadow: 0 1px 0 var(--blog-border), 0 4px 16px var(--blog-shadow-color);
+}
+/* 在亮的横幅图上：字用页面的文字颜色，阴影换成一圈淡淡的底色 */
+.blog-nav.is-on-light {
+  color: var(--blog-text);
+}
+.blog-nav.is-on-light .blog-nav__brand,
+.blog-nav.is-on-light .blog-nav__link,
+.blog-nav.is-on-light .blog-nav__btn {
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--blog-bg) 85%, transparent);
 }
 .blog-nav.is-hidden {
   transform: translateY(-100%);

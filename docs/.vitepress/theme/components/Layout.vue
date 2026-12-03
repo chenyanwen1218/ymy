@@ -15,6 +15,7 @@ import PageHeader from './PageHeader.vue'
 import SiteFooter from './SiteFooter.vue'
 import RightSide from './RightSide.vue'
 import SearchHost from './SearchHost.vue'
+import SiteBackground from './SiteBackground.vue'
 
 import HomeBanner from './home/HomeBanner.vue'
 import PostList from './home/PostList.vue'
@@ -85,7 +86,11 @@ watch(
 </script>
 
 <template>
-  <div class="blog-app" :class="[`is-${kind}`, { 'read-mode': readMode }]">
+  <div
+    class="blog-app"
+    :class="[`is-${kind}`, { 'read-mode': readMode, 'has-site-bg': !!theme.siteBackground, 'is-bg-light': theme.bannerTone === 'light' }]"
+  >
+    <SiteBackground v-if="theme.siteBackground" />
     <a class="blog-skip" href="#main">跳到正文</a>
 
     <ClientOnly>
@@ -93,7 +98,10 @@ watch(
       <CanvasNest v-else-if="background === 'lines'" />
     </ClientOnly>
 
-    <NavBar :over-banner="kind !== 'notfound'" />
+    <NavBar
+      :over-banner="kind !== 'notfound'"
+      :light-banner="theme.bannerTone === 'light' && (kind === 'home' || !!theme.siteBackground)"
+    />
 
     <HomeBanner v-if="kind === 'home'" />
     <PostHeader v-else-if="kind === 'post'" />

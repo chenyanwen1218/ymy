@@ -21,7 +21,7 @@ const showPv = computed(() => theme.value.busuanzi && !failed.value)
 
 <template>
   <div class="blog-banner blog-post-header hb-header">
-    <img class="blog-banner__img" :src="cover" alt="" fetchpriority="high" decoding="async" />
+    <img v-if="!theme.siteBackground" class="blog-banner__img" :src="cover" alt="" fetchpriority="high" decoding="async" />
     <div class="blog-banner__inner hb-header__inner">
       <h1 class="blog-page-header__title hb-header__title">{{ title }}</h1>
 

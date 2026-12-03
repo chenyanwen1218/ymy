@@ -24,8 +24,8 @@ const years = computed(() => {
 </script>
 
 <template>
-  <footer class="blog-footer blog-banner">
-    <img class="blog-banner__img" :src="link.asset(theme.banner)" :style="theme.bannerPosition ? { objectPosition: theme.bannerPosition } : undefined" alt="" loading="lazy" decoding="async" />
+  <footer class="blog-footer blog-banner" :class="{ 'is-light': theme.bannerTone === 'light' }">
+    <img v-if="!theme.siteBackground" class="blog-banner__img" :src="link.asset(theme.banner)" :style="theme.bannerPosition ? { objectPosition: theme.bannerPosition } : undefined" alt="" loading="lazy" decoding="async" />
     <div class="blog-banner__inner blog-footer__inner">
       <p>©{{ years }} By {{ theme.author }}</p>
       <p v-if="runDays">本站已运行 {{ runDays }} 天</p>
@@ -58,5 +58,23 @@ const years = computed(() => {
 }
 .blog-footer__inner a:hover {
   text-decoration-color: currentColor;
+}
+
+/* 页脚背景是亮的横幅图：铺一层底色，字用页面的文字颜色；深色模式下压暗图片、铺深色 */
+.blog-footer.is-light {
+  --blog-on-image: var(--blog-text);
+  --blog-on-image-2: var(--blog-text-2);
+  --blog-image-fallback: var(--blog-bg);
+}
+html .blog-footer.is-light::after {
+  background: linear-gradient(
+    180deg,
+    var(--blog-bg) 0%,
+    color-mix(in srgb, var(--blog-bg) 76%, transparent) 45%,
+    color-mix(in srgb, var(--blog-bg) 66%, transparent) 100%
+  );
+}
+.dark .blog-footer.is-light .blog-banner__img {
+  filter: brightness(0.6);
 }
 </style>

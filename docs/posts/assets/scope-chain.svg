@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="15">
-<rect width="640" height="260" rx="12" fill="#1a2027"/>
-<rect x="24" y="24" width="592" height="212" rx="10" fill="none" stroke="#9299a1" stroke-dasharray="6 5"/>
-<text x="40" y="50" fill="#b8bec5">全局作用域：counter</text>
-<rect x="56" y="70" width="528" height="146" rx="10" fill="#2a2a24" stroke="#dec48f"/>
-<text x="72" y="96" fill="#dec48f">makeCounter 的作用域：count = 2</text>
-<rect x="88" y="116" width="464" height="80" rx="10" fill="#13181e" stroke="#dec48f" stroke-opacity=".7"/>
-<text x="104" y="146" fill="#e2e7eb">返回的匿名函数</text>
-<text x="104" y="174" fill="#b8bec5">读取 count 时沿作用域链向外查找</text>
+<rect width="640" height="260" rx="12" fill="#fbeff3"/>
+<rect x="24" y="24" width="592" height="212" rx="10" fill="none" stroke="#7f6272" stroke-dasharray="6 5"/>
+<text x="40" y="50" fill="#674759">全局作用域：counter</text>
+<rect x="56" y="70" width="528" height="146" rx="10" fill="#fde3ec" stroke="#a43163"/>
+<text x="72" y="96" fill="#a43163">makeCounter 的作用域：count = 2</text>
+<rect x="88" y="116" width="464" height="80" rx="10" fill="#fffcfd" stroke="#a43163" stroke-opacity=".7"/>
+<text x="104" y="146" fill="#402334">返回的匿名函数</text>
+<text x="104" y="174" fill="#674759">读取 count 时沿作用域链向外查找</text>
 </svg>

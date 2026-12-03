@@ -16,7 +16,7 @@ const src = computed(() =>
 
 <template>
   <div class="blog-banner blog-page-header">
-    <img class="blog-banner__img" :src="src" alt="" fetchpriority="high" decoding="async" />
+    <img v-if="!theme.siteBackground" class="blog-banner__img" :src="src" alt="" fetchpriority="high" decoding="async" />
     <div class="blog-banner__inner">
       <h1 class="blog-page-header__title">{{ title }}</h1>
     </div>

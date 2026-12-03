@@ -21,8 +21,8 @@ const SITE_URL = process.env.SITE_ORIGIN
 
 const head: HeadConfig[] = [
   ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],
-  // 手机浏览器地址栏的颜色，和深色模式的底色一致
-  ['meta', { name: 'theme-color', content: '#0a0f14' }],
+  // 手机浏览器地址栏的颜色，和浅色模式的底色一致
+  ['meta', { name: 'theme-color', content: '#fdf3f6' }],
   ['style', {}, `:root{--blog-accent-base:${blog.themeColor}}`]
 ]
 if (SITE_URL) {
@@ -35,8 +35,11 @@ export default defineConfig<ThemeConfig>({
   description: blog.description,
   base: BASE,
   cleanUrls: true,
-  /** 默认深色；访客切换到浅色后会记住，下次打开还是浅色 */
-  appearance: 'dark',
+  /**
+   * 默认浅色；访客切换到深色后会记住，下次打开还是深色。
+   * VitePress 的类型定义里 initialValue 只写了 'dark'，但运行时也支持 'light'（这个项目构建时不检查类型）
+   */
+  appearance: { initialValue: 'light' as 'dark' },
   /** 站内锚点跳转时离顶部的距离，和 base.css 的 scroll-padding-top（导航高度 + 16px）一致 */
   scrollOffset: 76,
   srcExclude: ['**/README.md', ...(isProduction() ? findDraftFiles(srcDir) : [])],

@@ -18,15 +18,29 @@ export default defineBlogConfig({
   /** 建站日期，用来显示“本站已运行 N 天” */
   since: '2026-11-30',
   /**
-   * 主题色：链接、按钮、高亮都用它。现在是从横幅里的月亮取的淡金色。
+   * 主题色：链接、按钮、高亮都用它。现在是从横幅里取的樱花粉。
    * 深色模式直接用这个颜色；浅色模式会自动调深，保证在浅色底上看得清。选一个偏亮的颜色。
    */
-  themeColor: '#dec48f',
+  themeColor: '#ee90b1',
   /** 站点网址。用 GitHub Actions 部署时会自动识别，一般留空；绑定了自定义域名可以填，例如 'https://blog.example.com/' */
   url: '',
 
   /* ---------- 首页横幅 ---------- */
-  banner: '/img/banner.jpg',
+  /**
+   * 整站背景：true 时横幅的图片和视频铺满整个屏幕，固定不动，所有页面都在它上面滚动；
+   * false 时只在首页第一屏显示（页脚背景也用它）
+   */
+  siteBackground: true,
+  /** 横幅图片。有横幅视频时，它是视频加载出来之前先显示的那一帧 */
+  banner: '/img/banner.webp',
+  /** 横幅视频（动态壁纸），循环播放、没有声音。不要视频就删掉这一行或者写 '' */
+  bannerVideo: '/img/banner.mp4',
+  /** 手机上用的小一点的视频（屏幕宽度 900px 以下）。不写就用上面那个 */
+  bannerVideoMobile: '/img/banner-mobile.mp4',
+  /** 横幅图片是亮的还是暗的：'light' 亮图（站名用深色字），'dark' 暗图（站名用浅色字） */
+  bannerTone: 'light',
+  /** 站名放在哪：'center' 正中间，'bottom' 下方（图片正中间是人脸时用，免得挡住脸） */
+  bannerText: 'bottom',
   /**
    * 横幅图片显示哪一部分。手机竖着看时只显示中间一窄条，人物不在正中间的话在这里调。
    * 写法同 CSS 的 object-position：'center' 正中间，'30% center' 偏左，'70% center' 偏右

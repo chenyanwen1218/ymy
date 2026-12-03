@@ -80,7 +80,17 @@ export interface BlogConfig {
   themeColor: string
   /** 站点网址，部署到 GitHub Pages 时会自动识别 */
   url: string
+  /** 横幅的图片和视频铺满整个网站当背景 */
+  siteBackground?: boolean
   banner: string
+  /** 横幅视频（动态壁纸），循环播放、没有声音 */
+  bannerVideo?: string
+  /** 手机上用的小一点的视频，不写就用 bannerVideo */
+  bannerVideoMobile?: string
+  /** 横幅图片是亮的还是暗的，决定站名用深色字还是浅色字 */
+  bannerTone?: 'light' | 'dark'
+  /** 站名放在横幅正中间还是下方 */
+  bannerText?: 'center' | 'bottom'
   /** 横幅图片显示哪一部分，写法同 CSS 的 object-position，例如 'center'、'30% center' */
   bannerPosition?: string
   subtitles: string[]

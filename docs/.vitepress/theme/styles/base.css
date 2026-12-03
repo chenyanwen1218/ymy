@@ -358,3 +358,70 @@ body::before {
 .read-mode .blog-layout {
   padding-top: calc(var(--blog-nav-h) + 32px);
 }
+
+/* ---------- 整站背景（blog.config.ts 的 siteBackground） ----------
+ * 背景本身在 SiteBackground.vue。这里管三件事：
+ * 1. 往下滚时，背景上盖的那层底色慢慢变浓（只在支持滚动驱动动画的浏览器里有，不支持就一直是 end 的浓度）
+ * 2. 卡片半透明，透出一点背景；读文章的正文卡片几乎不透明，读起来不花
+ * 3. 各页面的页头和页脚不再放自己的图，透出背景，字下面铺一层淡淡的底色 */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .blog-site-bg::after {
+      animation: blog-site-wash linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 90vh;
+    }
+  }
+}
+@keyframes blog-site-wash {
+  from {
+    opacity: var(--blog-wash-start);
+  }
+  to {
+    opacity: var(--blog-wash-end);
+  }
+}
+
+.has-site-bg .blog-card {
+  background-color: color-mix(in srgb, var(--blog-card) var(--blog-card-opacity), transparent);
+}
+.has-site-bg .blog-post-article {
+  background-color: color-mix(in srgb, var(--blog-card) var(--blog-article-opacity), transparent);
+}
+/* 系统设置里开了「降低透明度」：卡片不透明 */
+@media (prefers-reduced-transparency: reduce) {
+  .has-site-bg .blog-card {
+    background-color: var(--blog-card);
+  }
+}
+
+.has-site-bg .blog-page-header,
+.has-site-bg .blog-post-header,
+.has-site-bg .blog-footer {
+  background-color: transparent;
+  --blog-hero-fade: linear-gradient(transparent, transparent);
+}
+/* 背景是亮图时：页头、页脚的字用深色，字下面铺一层淡淡的页面底色 */
+.has-site-bg.is-bg-light .blog-page-header,
+.has-site-bg.is-bg-light .blog-post-header,
+.has-site-bg.is-bg-light .blog-footer {
+  --blog-on-image: var(--blog-text);
+  --blog-on-image-2: var(--blog-text-2);
+}
+.has-site-bg.is-bg-light .blog-page-header::after,
+.has-site-bg.is-bg-light .blog-post-header::after {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--blog-bg) 55%, transparent) 0%, transparent 30%),
+    radial-gradient(ellipse 62% 58% at 50% 58%, color-mix(in srgb, var(--blog-bg) 76%, transparent) 0%, transparent 100%);
+}
+.has-site-bg.is-bg-light .blog-footer::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--blog-bg) 72%, transparent) 40%,
+    color-mix(in srgb, var(--blog-bg) 84%, transparent) 100%
+  );
+}
+.has-site-bg.is-bg-light .blog-page-header__title {
+  text-shadow: 0 1px 14px color-mix(in srgb, var(--blog-bg) 90%, transparent);
+}
