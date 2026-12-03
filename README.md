@@ -40,6 +40,21 @@
 
 ## 写文章
 
+### 用网页写作台写（试用中）
+
+打开 https://chenyanwen1218.github.io/ymy/write ，电脑、手机都能写，编辑方式和飞书文档差不多：
+
+- 输入「/」插入标题、列表、提示块、代码块、表格、图片、公式；选中文字可以加粗、加链接；每段左边的手柄可以拖动换位置
+- 标签、分类、封面、发布时间、置顶、草稿都在标题下面的属性里填
+- 截图直接粘贴，图片会自动压缩，发布时上传到 `docs/public/img/uploads/`
+- 一直自动保存在这个浏览器里，写好了点右上角「发布」
+
+**登录**：用 GitHub 访问令牌。在 https://github.com/settings/personal-access-tokens/new 生成：Repository access 选 Only select repositories，只选 `ymy`；Repository permissions 里把 Contents 设成 Read and write；生成后复制，粘贴到写作台的登录框。令牌只存在当前浏览器里，相当于仓库的钥匙，不要发给别人，在公用电脑上用完记得退出。
+
+**试用期间**：`blog.config.ts` 里 `writer.branch` 是 `writer-test`，在写作台里发布的文章只提交到这个分支，不会出现在博客上（所以写作台里的「预览」也打不开）。第一次登录时会自动从 main 创建这个分支。正式用的时候把它改成 `main`，发布后一两分钟博客就会更新。
+
+在自己电脑上运行 `npm run dev` 后打开 http://localhost:5173/write ，登录页多一个「用本地测试仓库」：不用令牌，数据只存在浏览器里，适合试功能。写作台的代码在 `docs/.vitepress/theme/writer/`，测试用 `npm run test:writer`。
+
 ### 新建文章
 
 运行下面的命令，标题可以带空格：
@@ -274,6 +289,7 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
    ├─ public/                 原样复制到网站根目录的文件（图片、网站图标）
    │  └─ img/                 横幅、头像、默认封面
    ├─ index.md                首页
+   ├─ write.md                网页写作台的页面
    ├─ about.md                关于页，内容直接在这里改
    ├─ archives.md             归档页
    ├─ tags.md、tags/          标签页、每个标签的文章列表
@@ -290,6 +306,7 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
          │  ├─ post/          文章页（文章头部、目录、评论等）
          │  ├─ pages/         归档、标签、分类、友链、404 页面
          │  ├─ handbook/      「AI 手册」栏目页和手册文章页
+         ├─ writer/            网页写作台（/write）：界面、编辑器、读写 GitHub 的代码
          │  ├─ aside/         右侧栏的各个卡片
          │  └─ effects/       音乐播放器、背景动画、点击特效
          ├─ composables/      组件共用的逻辑
