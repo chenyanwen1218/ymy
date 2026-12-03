@@ -40,6 +40,7 @@ function createAccount(initial) {
     getBalance() { return balance }
   }
 }
+我好像在哪见过你
 ```
 
 外部拿不到 `balance`，只能通过返回的方法读写。
