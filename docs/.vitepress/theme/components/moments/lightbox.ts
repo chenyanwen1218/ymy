@@ -4,6 +4,7 @@
  */
 import PhotoSwipe, { type SlideData } from 'photoswipe'
 import css from 'photoswipe/style.css?inline'
+import { bindBackButton } from '../../composables/lightboxHistory'
 
 /** 相册也用 PhotoSwipe：两边用同一个 id，样式只插一次 */
 const STYLE_ID = 'blog-photoswipe-css'
@@ -65,4 +66,6 @@ export function openLightbox(items: LightboxItem[], index: number) {
     padding: { top: 20, bottom: 20, left: 12, right: 12 }
   })
   pswp.init()
+  // 手机上按返回键只关大图，不离开即刻页
+  bindBackButton(pswp)
 }
