@@ -1,10 +1,24 @@
 /* 博客用到的类型。这个文件同时被 Node 端（配置、数据加载）和浏览器端使用，不要在这里引入 Vue。 */
 
-export interface NavItem {
+/** 导航里的一项 */
+export interface NavLink {
   text: string
   link: string
   /** 图标名，见 components/Icon.vue */
   icon?: string
+}
+
+/** 导航里的下拉菜单：电脑上鼠标移上去或点一下展开，手机抽屉菜单里是一组 */
+export interface NavGroup {
+  text: string
+  icon?: string
+  children: NavLink[]
+}
+
+export type NavItem = NavLink | NavGroup
+
+export function isNavGroup(item: NavItem): item is NavGroup {
+  return Array.isArray((item as NavGroup).children)
 }
 
 export interface SocialLink {
@@ -12,13 +26,6 @@ export interface SocialLink {
   icon: string
   link: string
   title?: string
-}
-
-export interface FriendLink {
-  name: string
-  link: string
-  avatar: string
-  descr?: string
 }
 
 export interface Song {
@@ -68,6 +75,13 @@ export interface EffectsConfig {
   clickTexts: string[]
 }
 
+/** 看板娘（Live2D）的设置 */
+export interface Live2dConfig {
+  enable: boolean
+  /** 手机上（屏幕宽度 900px 以下）也显示 */
+  mobile?: boolean
+}
+
 /** 网页写作台的设置 */
 export interface WriterConfig {
   /** 仓库，例如 chenyanwen1218/ymy */
@@ -110,10 +124,10 @@ export interface BlogConfig {
   announcement: string
   postsPerPage: number
   defaultCovers: string[]
-  friends: FriendLink[]
   comments: GiscusConfig
   music: MusicConfig
   writer?: WriterConfig
+  live2d?: Live2dConfig
   busuanzi: boolean
   effects: EffectsConfig
   copyright: { license: string; link: string }
@@ -205,7 +219,10 @@ export type PageKind =
   | 'archives'
   | 'tags'
   | 'categories'
-  | 'links'
+  | 'moments'
+  | 'album'
+  | 'album-detail'
+  | 'wishes'
   | 'handbook'
   | 'handbook-article'
   | 'writer'

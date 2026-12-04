@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /* 顶部导航：在横幅上方时透明，往下滚变成实色；往下滚时收起，往上滚时出现。手机上是右侧抽屉菜单。 */
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import Icon from './Icon.vue'
 import { useBlogConfig, siteStats, link } from '../composables/useBlog'
 import { menuOpen, openSearch } from '../composables/useUi'
 import { useScrollState } from '../composables/useScrollState'
 import { useThemeToggle } from '../composables/useThemeToggle'
+import { isNavGroup, type NavGroup } from '../types'
 
 /** lightBanner：下面是亮的横幅图，没滚动时导航用深色字 */
 const props = defineProps<{ overBanner: boolean; lightBanner?: boolean }>()
@@ -16,8 +17,11 @@ const route = useRoute()
 const { y, direction } = useScrollState()
 const { toggle } = useThemeToggle()
 
+/** 点开的下拉菜单（电脑上鼠标移上去也会展开，这个是给点击和键盘用的） */
+const openGroup = ref<string | null>(null)
+
 const solid = computed(() => !props.overBanner || y.value > 60)
-const hidden = computed(() => direction.value === 'down' && y.value > 360 && !menuOpen.value)
+const hidden = computed(() => direction.value === 'down' && y.value > 360 && !menuOpen.value && !openGroup.value)
 
 function isActive(href: string) {
   if (/^(https?:|mailto:)/.test(href)) return false
@@ -27,15 +31,52 @@ function isActive(href: string) {
   return path === target || path.startsWith(target + '/')
 }
 
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Escape' && menuOpen.value) menuOpen.value = false
+function groupActive(group: NavGroup) {
+  return group.children.some((c) => isActive(c.link))
 }
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+
+function toggleGroup(text: string) {
+  openGroup.value = openGroup.value === text ? null : text
+}
+
+function onKey(e: KeyboardEvent) {
+  if (e.key !== 'Escape') return
+  if (menuOpen.value) menuOpen.value = false
+  if (openGroup.value) {
+    // 关掉下拉菜单后，焦点回到它的按钮上
+    const btn = document.querySelector<HTMLElement>(`.blog-nav__link[data-group="${CSS.escape(openGroup.value)}"]`)
+    openGroup.value = null
+    btn?.focus()
+  }
+}
+/** 点下拉菜单外面的地方就收起 */
+function onPointerDown(e: PointerEvent) {
+  if (openGroup.value && !(e.target as Element | null)?.closest?.('.blog-nav__item.has-sub')) openGroup.value = null
+}
+/** 键盘 Tab 离开下拉菜单时收起 */
+function onFocusOut(e: FocusEvent, text: string) {
+  const item = e.currentTarget as HTMLElement
+  const next = e.relatedTarget as Node | null
+  if (openGroup.value === text && (!next || !item.contains(next))) openGroup.value = null
+}
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  document.addEventListener('pointerdown', onPointerDown)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.removeEventListener('pointerdown', onPointerDown)
+})
 
 watch(menuOpen, (open) => {
   document.documentElement.style.overflow = open ? 'hidden' : ''
 })
+watch(
+  () => route.path,
+  () => {
+    openGroup.value = null
+  }
+)
 </script>
 
 <template>
@@ -44,8 +85,43 @@ watch(menuOpen, (open) => {
       <a class="blog-nav__brand" :href="withBase('/')">{{ theme.title }}</a>
 
       <ul class="blog-nav__menu">
-        <li v-for="item in theme.nav" :key="item.link">
+        <li
+          v-for="item in theme.nav"
+          :key="item.text"
+          class="blog-nav__item"
+          :class="{ 'has-sub': isNavGroup(item), 'is-open': isNavGroup(item) && openGroup === item.text }"
+          @focusout="isNavGroup(item) && onFocusOut($event, item.text)"
+        >
+          <template v-if="isNavGroup(item)">
+            <button
+              type="button"
+              class="blog-nav__link"
+              :class="{ 'is-active': groupActive(item) }"
+              :data-group="item.text"
+              :aria-expanded="openGroup === item.text"
+              :aria-controls="`blog-nav-sub-${item.text}`"
+              @click="toggleGroup(item.text)"
+            >
+              <Icon v-if="item.icon" :name="item.icon" />
+              <span>{{ item.text }}</span>
+              <Icon class="blog-nav__caret" name="chevron-down" :size="14" />
+            </button>
+            <ul :id="`blog-nav-sub-${item.text}`" class="blog-nav__sub">
+              <li v-for="c in item.children" :key="c.link">
+                <a
+                  class="blog-nav__sublink"
+                  :class="{ 'is-active': isActive(c.link) }"
+                  :href="link.url(c.link)"
+                  :aria-current="isActive(c.link) ? 'page' : undefined"
+                >
+                  <Icon v-if="c.icon" :name="c.icon" />
+                  <span>{{ c.text }}</span>
+                </a>
+              </li>
+            </ul>
+          </template>
           <a
+            v-else
             class="blog-nav__link"
             :class="{ 'is-active': isActive(item.link) }"
             :href="link.url(item.link)"
@@ -95,8 +171,22 @@ watch(menuOpen, (open) => {
       <a :href="link.url('/categories')"><b>{{ siteStats.categories }}</b><span>分类</span></a>
     </div>
     <ul class="blog-drawer__menu">
-      <li v-for="item in theme.nav" :key="item.link">
-        <a :href="link.url(item.link)" :class="{ 'is-active': isActive(item.link) }">
+      <li v-for="item in theme.nav" :key="item.text" :class="{ 'blog-drawer__group': isNavGroup(item) }">
+        <template v-if="isNavGroup(item)">
+          <p class="blog-drawer__group-title">
+            <Icon v-if="item.icon" :name="item.icon" :size="15" />
+            <span>{{ item.text }}</span>
+          </p>
+          <ul>
+            <li v-for="c in item.children" :key="c.link">
+              <a :href="link.url(c.link)" :class="{ 'is-active': isActive(c.link) }" :aria-current="isActive(c.link) ? 'page' : undefined">
+                <Icon v-if="c.icon" :name="c.icon" :size="18" />
+                <span>{{ c.text }}</span>
+              </a>
+            </li>
+          </ul>
+        </template>
+        <a v-else :href="link.url(item.link)" :class="{ 'is-active': isActive(item.link) }" :aria-current="isActive(item.link) ? 'page' : undefined">
           <Icon v-if="item.icon" :name="item.icon" :size="18" />
           <span>{{ item.text }}</span>
         </a>
@@ -200,6 +290,87 @@ watch(menuOpen, (open) => {
 .blog-nav.is-solid .blog-nav__link.is-active {
   color: var(--blog-accent);
 }
+/* 下拉菜单：电脑上鼠标移上去、点按钮或者用键盘聚焦都会展开 */
+.blog-nav__item {
+  position: relative;
+}
+.blog-nav__caret {
+  margin-left: -1px;
+  opacity: 0.75;
+  transition: transform 0.3s var(--blog-ease);
+}
+.blog-nav__item.is-open .blog-nav__caret {
+  transform: rotate(180deg);
+}
+.blog-nav__sub {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  min-width: 140px;
+  padding: 6px;
+  border: 1px solid var(--blog-border);
+  border-radius: var(--blog-radius-sm);
+  background: var(--blog-card);
+  color: var(--blog-text);
+  box-shadow: var(--blog-shadow-hover);
+  text-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.2s, transform 0.25s var(--blog-ease), visibility 0s 0.25s;
+}
+/* 鼠标从按钮移到菜单时经过的空隙也算在里面，免得菜单一闪就收起 */
+.blog-nav__sub::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.blog-nav__item.is-open .blog-nav__sub {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 0.2s, transform 0.25s var(--blog-ease), visibility 0s;
+}
+@media (hover: hover) {
+  .blog-nav__item.has-sub:hover .blog-nav__sub {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 0.2s, transform 0.25s var(--blog-ease), visibility 0s;
+  }
+  .blog-nav__item.has-sub:hover .blog-nav__caret {
+    transform: rotate(180deg);
+  }
+}
+.blog-nav__sublink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: calc(var(--blog-radius-sm) - 2px);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+.blog-nav__sublink:hover,
+.blog-nav__sublink.is-active {
+  background: var(--blog-accent-soft);
+  color: var(--blog-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .blog-nav__sub,
+  .blog-nav__item.is-open .blog-nav__sub {
+    transform: translate(-50%, 0);
+  }
+  .blog-nav__caret {
+    transition: none;
+  }
+}
+
 .blog-nav__actions {
   display: flex;
   align-items: center;
@@ -340,6 +511,22 @@ watch(menuOpen, (open) => {
 .blog-drawer__menu a.is-active {
   background: var(--blog-accent-soft);
   color: var(--blog-accent);
+}
+/* 抽屉里的一组：小标题 + 缩进的几项 */
+.blog-drawer__group {
+  margin: 6px 0;
+}
+.blog-drawer__group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 4px;
+  font-size: 13px;
+  color: var(--blog-text-3);
+}
+.blog-drawer__group ul a {
+  padding-left: 24px;
 }
 .blog-drawer__theme {
   display: flex;

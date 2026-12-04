@@ -1,0 +1,4 @@
+---
+layout: wishes
+title: 心愿清单
+---

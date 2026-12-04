@@ -42,7 +42,8 @@ export default defineConfig<ThemeConfig>({
   appearance: { initialValue: 'light' as 'dark' },
   /** 站内锚点跳转时离顶部的距离，和 base.css 的 scroll-padding-top（导航高度 + 16px）一致 */
   scrollOffset: 76,
-  srcExclude: ['**/README.md', ...(isProduction() ? findDraftFiles(srcDir) : [])],
+  /** docs/data 里是即刻、相册、心愿清单的数据文件，由各自的 *.data.ts 读取，不单独生成页面 */
+  srcExclude: ['**/README.md', 'data/**', ...(isProduction() ? findDraftFiles(srcDir) : [])],
   head,
   markdown: {
     math: true,

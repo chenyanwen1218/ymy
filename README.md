@@ -10,7 +10,6 @@
 - giscus 评论（评论保存在 GitHub 仓库的 Discussions 里）
 - 音乐播放器（可以放网易云歌单）
 - 访问量统计（不蒜子）
-- 友链页
 - 「AI 手册」栏目：转载的 AI 学习资料，单独成栏，不混进首页和归档（见下面「AI 手册栏目」）
 - 背景连线动画、点击页面冒出文字的特效
 - 「樱花粉」配色：默认浅色（带一点粉的白底、深梅色的字、樱花粉点缀），也可以切换成深莓色的深色模式
@@ -129,11 +128,10 @@ categories: [学习笔记]
 | --- | --- |
 | 站点 | 博客名称 `title`、描述 `description`、作者 `author`、头像 `avatar`、一句话介绍 `bio`、建站日期 `since`、主题色 `themeColor`、站点网址 `url` |
 | 首页横幅 | 整站背景开关 `siteBackground`（`true` 时横幅的图片和视频铺满整个网站，所有页面都在它上面滚动；`false` 时只在首页第一屏显示），横幅图片 `banner`，横幅视频 `bannerVideo`（动态壁纸，不要就留空），图片是亮的还是暗的 `bannerTone`（决定站名用深色字还是浅色字），站名放在中间还是下方 `bannerText`（图片正中间是人脸时放下方），图片显示哪一部分 `bannerPosition`（人物不在正中间时用，手机上才看得到人物），横幅上逐句打字显示的副标题 `subtitles` |
-| 导航菜单 | 顶部导航的菜单项 `nav`（文字、链接、图标） |
+| 导航菜单 | 顶部导航的菜单项 `nav`（文字、链接、图标）。几项收成一个下拉菜单时写成 `{ text, icon, children: [...] }` |
 | 社交链接 | 横幅和头像卡片里的小图标 `social`，以及头像卡片上 “Follow Me” 按钮的链接 `followLink` |
 | 侧栏公告 | 侧栏公告卡片的文字 `announcement` |
 | 文章 | 首页每页显示几篇 `postsPerPage`、默认封面列表 `defaultCovers`、文章版权协议 `copyright` |
-| 友链 | 友链页显示的网站 `friends`（名称、链接、头像、简介） |
 | 评论 | giscus 评论的参数 `comments`，见下面的 “开启评论” |
 | 音乐播放器 | `music`：是否开启 `enable`、网易云歌单 `meting`、自己列的歌曲 `songs`、自动播放 `autoplay`、音量 `volume` |
 | 访问量统计 | `busuanzi`：`true` 显示，`false` 关闭 |
@@ -156,7 +154,7 @@ categories: [学习笔记]
 | `docs/public/img/banner.webp` | 整站背景（或首页横幅）的静态图，是视频的第一帧，视频加载出来之前先显示它 |
 | `docs/public/img/banner.mp4` | 整站背景（或首页横幅）的视频，循环播放、没有声音，1920×1080 |
 | `docs/public/img/banner-mobile.mp4` | 手机上用的小一点的视频，1280×720，屏幕宽度 900px 以下时用它 |
-| `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张。归档、标签、分类、AI 手册、友链、关于这几个页面的顶图也用它们，写在各自 `.md` 文件开头的 `cover` 里，想换哪个就改哪个 |
+| `docs/public/img/covers/cover-1.webp` 到 `cover-6.webp` | 默认封面，没写 `cover` 的文章从这里固定挑一张。归档、标签、分类、AI 手册、关于这几个页面的顶图也用它们，写在各自 `.md` 文件开头的 `cover` 里，想换哪个就改哪个 |
 | `docs/public/img/avatar.svg` | 头像 |
 | `docs/public/favicon.svg` | 网站图标（浏览器标签页上的小图标） |
 
@@ -294,7 +292,6 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
    ├─ archives.md             归档页
    ├─ tags.md、tags/          标签页、每个标签的文章列表
    ├─ categories.md、categories/  分类页、每个分类的文章列表
-   ├─ links.md                友链页（友链在 blog.config.ts 里填）
    ├─ page/                   首页第 2 页起的分页
    └─ .vitepress/
       ├─ config.mts           VitePress 配置
@@ -304,7 +301,7 @@ RSS 订阅地址是网址后面加 `feed.xml`，例如 `https://用户名.github
          ├─ components/       页面组件
          │  ├─ home/          首页（横幅、文章列表、分页）
          │  ├─ post/          文章页（文章头部、目录、评论等）
-         │  ├─ pages/         归档、标签、分类、友链、404 页面
+         │  ├─ pages/         归档、标签、分类、404 页面
          │  ├─ handbook/      「AI 手册」栏目页和手册文章页
          ├─ writer/            网页写作台（/write）：界面、编辑器、读写 GitHub 的代码
          │  ├─ aside/         右侧栏的各个卡片

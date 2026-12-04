@@ -17,7 +17,18 @@
 import type { DefaultTheme } from 'vitepress'
 
 /** 这些页面只是列表，没有自己的内容，不进搜索索引 */
-const LIST_LAYOUTS = new Set(['home', 'archives', 'tags', 'categories', 'links', 'handbook', 'writer'])
+const LIST_LAYOUTS = new Set([
+  'home',
+  'archives',
+  'tags',
+  'categories',
+  'moments',
+  'album',
+  'album-detail',
+  'wishes',
+  'handbook',
+  'writer'
+])
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -138,7 +149,7 @@ export const searchOptions: DefaultTheme.LocalSearchOptions = {
 
   /**
    * 渲染要建索引的页面（只在 Node 里运行）。
-   * - 列表页（首页、归档、标签、分类、友链及其分页和子页面）不进索引；
+   * - 列表页（首页、归档、标签、分类、即刻、相册、心愿清单及其分页和子页面）不进索引；
    *   front matter 写 search: false 的页面也不进。
    * - 文章的标题写在 front matter 里，正文没有一级标题。这里在最前面补一个一级标题，
    *   这样文章标题、简介、标签和第一个小标题之前的开头部分也能搜到，

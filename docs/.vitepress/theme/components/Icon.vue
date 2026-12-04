@@ -15,7 +15,31 @@ import ArrowUp from 'lucide-vue-next/dist/esm/icons/arrow-up.js'
 import BookOpen from 'lucide-vue-next/dist/esm/icons/book-open.js'
 import Calendar from 'lucide-vue-next/dist/esm/icons/calendar.js'
 import CalendarClock from 'lucide-vue-next/dist/esm/icons/calendar-clock.js'
+import Camera from 'lucide-vue-next/dist/esm/icons/camera.js'
 import Check from 'lucide-vue-next/dist/esm/icons/check.js'
+import Circle from 'lucide-vue-next/dist/esm/icons/circle.js'
+import CircleCheck from 'lucide-vue-next/dist/esm/icons/circle-check.js'
+import Coffee from 'lucide-vue-next/dist/esm/icons/coffee.js'
+import Ellipsis from 'lucide-vue-next/dist/esm/icons/ellipsis.js'
+import EyeOff from 'lucide-vue-next/dist/esm/icons/eye-off.js'
+import Feather from 'lucide-vue-next/dist/esm/icons/feather.js'
+import Gift from 'lucide-vue-next/dist/esm/icons/gift.js'
+import ImagePlus from 'lucide-vue-next/dist/esm/icons/image-plus.js'
+import Images from 'lucide-vue-next/dist/esm/icons/images.js'
+import ListChecks from 'lucide-vue-next/dist/esm/icons/list-checks.js'
+import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
+import MapPin from 'lucide-vue-next/dist/esm/icons/map-pin.js'
+import MessageSquareHeart from 'lucide-vue-next/dist/esm/icons/message-square-heart.js'
+import PartyPopper from 'lucide-vue-next/dist/esm/icons/party-popper.js'
+import Pencil from 'lucide-vue-next/dist/esm/icons/pencil.js'
+import Plane from 'lucide-vue-next/dist/esm/icons/plane.js'
+import Plus from 'lucide-vue-next/dist/esm/icons/plus.js'
+import Send from 'lucide-vue-next/dist/esm/icons/send.js'
+import ShoppingBag from 'lucide-vue-next/dist/esm/icons/shopping-bag.js'
+import Smile from 'lucide-vue-next/dist/esm/icons/smile.js'
+import Star from 'lucide-vue-next/dist/esm/icons/star.js'
+import Trash2 from 'lucide-vue-next/dist/esm/icons/trash-2.js'
+import Upload from 'lucide-vue-next/dist/esm/icons/upload.js'
 import ChevronDown from 'lucide-vue-next/dist/esm/icons/chevron-down.js'
 import ChevronLeft from 'lucide-vue-next/dist/esm/icons/chevron-left.js'
 import ChevronRight from 'lucide-vue-next/dist/esm/icons/chevron-right.js'
@@ -68,7 +92,31 @@ const icons: Record<string, Component> = {
   book: BookOpen,
   calendar: Calendar,
   'calendar-clock': CalendarClock,
+  camera: Camera,
   check: Check,
+  circle: Circle,
+  'circle-check': CircleCheck,
+  coffee: Coffee,
+  more: Ellipsis,
+  'eye-off': EyeOff,
+  feather: Feather,
+  gift: Gift,
+  'image-plus': ImagePlus,
+  images: Images,
+  'list-checks': ListChecks,
+  loading: LoaderCircle,
+  'map-pin': MapPin,
+  moments: MessageSquareHeart,
+  party: PartyPopper,
+  pencil: Pencil,
+  plane: Plane,
+  plus: Plus,
+  send: Send,
+  'shopping-bag': ShoppingBag,
+  smile: Smile,
+  star: Star,
+  trash: Trash2,
+  upload: Upload,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,

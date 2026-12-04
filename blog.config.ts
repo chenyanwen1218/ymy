@@ -49,14 +49,30 @@ export default defineBlogConfig({
   /** 横幅副标题，会一句一句打字显示 */
   subtitles: ['好好学习，天天向上', '写下来的知识才是自己的', '今天也要进步一点点'],
 
-  /* ---------- 导航菜单 ---------- */
+  /* ---------- 导航菜单 ----------
+   * 一项写 { text, link, icon }；想收成下拉菜单，写 { text, icon, children: [...] }，children 里是普通的一项。
+   */
   nav: [
     { text: '首页', link: '/', icon: 'home' },
-    { text: '归档', link: '/archives', icon: 'archive' },
-    { text: '标签', link: '/tags', icon: 'tags' },
-    { text: '分类', link: '/categories', icon: 'folder' },
+    {
+      text: '文章',
+      icon: 'file',
+      children: [
+        { text: '归档', link: '/archives', icon: 'archive' },
+        { text: '标签', link: '/tags', icon: 'tags' },
+        { text: '分类', link: '/categories', icon: 'folder' }
+      ]
+    },
+    {
+      text: '生活',
+      icon: 'coffee',
+      children: [
+        { text: '即刻', link: '/moments', icon: 'moments' },
+        { text: '相册', link: '/album', icon: 'images' },
+        { text: '心愿清单', link: '/wishes', icon: 'gift' }
+      ]
+    },
     { text: 'AI 手册', link: '/handbook', icon: 'book' },
-    { text: '友链', link: '/links', icon: 'link' },
     { text: '关于', link: '/about', icon: 'user' }
   ],
 
@@ -88,22 +104,6 @@ export default defineBlogConfig({
     license: 'CC BY-NC-SA 4.0',
     link: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans'
   },
-
-  /* ---------- 友链 ---------- */
-  friends: [
-    {
-      name: 'VitePress',
-      link: 'https://vitepress.dev/zh/',
-      avatar: 'https://vitepress.dev/vitepress-logo-mini.svg',
-      descr: '这个博客用的静态站点生成器'
-    },
-    {
-      name: 'Vue.js',
-      link: 'https://cn.vuejs.org/',
-      avatar: 'https://cn.vuejs.org/logo.svg',
-      descr: '渐进式 JavaScript 框架'
-    }
-  ],
 
   /* ---------- 评论（giscus） ----------
    * 1. 仓库设为公开，在仓库 Settings 里打开 Discussions
@@ -147,6 +147,13 @@ export default defineBlogConfig({
     branch: 'main',
     /** 线上网站的地址，发布后用来打开文章 */
     siteUrl: 'https://chenyanwen1218.github.io/ymy/'
+  },
+
+  /* ---------- 看板娘（页面角落的 Live2D 小人） ---------- */
+  live2d: {
+    enable: true,
+    /** 手机上也显示。手机屏幕小，默认不显示 */
+    mobile: false
   },
 
   /* ---------- 访问量统计（不蒜子） ---------- */

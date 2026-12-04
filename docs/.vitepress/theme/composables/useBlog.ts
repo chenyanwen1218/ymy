@@ -138,7 +138,7 @@ export function useHomePagination() {
 
 /**
  * 给页面挑一张顶图：从默认封面里按 key（页面路径）固定挑一张，同一个页面每次都是同一张。
- * 归档、标签、分类、友链、关于、AI 手册这些页面用它，一路点下去看到的顶图不一样。
+ * 归档、标签、分类、关于、AI 手册这些页面用它，一路点下去看到的顶图不一样。
  */
 export function coverFor(key: string, covers: string[], fallback: string) {
   if (!covers.length) return fallback
