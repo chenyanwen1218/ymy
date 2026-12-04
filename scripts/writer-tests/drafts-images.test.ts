@@ -277,3 +277,14 @@ test('浏览器解不开的图片（HEIC、坏文件）：抛 WriterError；特�
     fake.uninstall()
   }
 })
+
+test('空图片（0 字节，截图工具还没把图放进剪贴板）：提示稍等再粘贴，不去解码', async () => {
+  const fake = installFakeCanvas({ width: 100, height: 100 })
+  try {
+    const empty = new File([], 'image.png', { type: 'image/png' })
+    await assert.rejects(images.prepareImage(empty), (e: unknown) => e instanceof WriterError && e.code === 'invalid' && /图片是空的/.test(e.message))
+    assert.equal(fake.log.decoded, 0)
+  } finally {
+    fake.uninstall()
+  }
+})

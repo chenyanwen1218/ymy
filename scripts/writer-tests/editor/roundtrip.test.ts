@@ -107,7 +107,8 @@ const fail = (msg: string) => {
 
 for (const file of files) {
   const name = path.relative(root, file).replace(/\\/g, '/')
-  const body = stripFrontMatter(fs.readFileSync(file, 'utf8'))
+  // Windows 上 git 检出时可能把换行换成 CRLF；仓库里（写作台从 GitHub 读到的）是 LF，按 LF 测
+  const body = stripFrontMatter(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
   console.log(`\n${name}（${body.split('\n').length} 行）`)
   const { doc, source } = io.parse(body)
   if (!source) fail('分块没对上，没法保留原文')

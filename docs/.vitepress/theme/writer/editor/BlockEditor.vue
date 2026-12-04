@@ -155,6 +155,33 @@ function looksLikeMarkdown(text: string) {
   )
 }
 
+/**
+ * 粘贴事件里拿到的图片是空的（0 字节）时，再直接从剪贴板读一次。
+ * 截图工具刚截完图、或者剪贴板被别的程序占着时，粘贴事件里的图片可能是空的，过一会儿再读就有了。
+ * 浏览器不支持、或者用户没允许读剪贴板时，就用原来那张（之后会提示「剪贴板里的图片是空的」）。
+ */
+async function refetchEmpty(files: File[]): Promise<File[]> {
+  if (!files.some((f) => f.size === 0)) return files
+  const read = navigator.clipboard?.read?.bind(navigator.clipboard)
+  if (!read) return files
+  for (const wait of [0, 300, 800]) {
+    if (wait) await new Promise((r) => setTimeout(r, wait))
+    try {
+      const fresh: File[] = []
+      for (const item of await read()) {
+        const type = item.types.find((t) => t.startsWith('image/'))
+        if (!type) continue
+        const blob = await item.getType(type)
+        if (blob.size) fresh.push(new File([blob], `image.${type.split('/')[1]?.split('+')[0] || 'png'}`, { type }))
+      }
+      if (fresh.length) return fresh
+    } catch {
+      return files
+    }
+  }
+  return files
+}
+
 function handlePaste(view: EditorView, event: ClipboardEvent): boolean {
   const data = event.clipboardData
   if (!data) return false
@@ -162,7 +189,8 @@ function handlePaste(view: EditorView, event: ClipboardEvent): boolean {
   const html = data.getData('text/html')
   if (files.length && (!html || !htmlHasText(html))) {
     event.preventDefault()
-    uploader?.insertFiles(files)
+    if (files.some((f) => f.size === 0)) refetchEmpty(files).then((list) => uploader?.insertFiles(list))
+    else uploader?.insertFiles(files)
     return true
   }
   if (view.state.selection.$from.parent.type.spec.code) return false

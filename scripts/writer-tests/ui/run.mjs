@@ -24,7 +24,10 @@ fs.mkdirSync(OUT, { recursive: true })
 for (const f of fs.readdirSync(OUT)) if (f.endsWith('.png')) fs.rmSync(path.join(OUT, f))
 
 // ---------- 假后端的初始文章：协调者准备的样本 + 几篇专门测界面的 ----------
-const fixture = (name) => fs.readFileSync(path.join(ROOT, 'scripts/writer-fixtures', name), 'utf8')
+// Windows 上 git 检出时可能把换行换成 CRLF；仓库里（写作台从 GitHub 读到的）是 LF，按 LF 测
+const fixture = (name) => fs.readFileSync(path.join(ROOT, 'scripts/writer-fixtures', name), 'utf8').replace(/\r\n/g, '\n')
+// 写作台设置里配的分支（blog.config.ts 的 writer.branch）：main 时发布会更新网站，别的分支是试用
+const CONFIG_BRANCH = /writer:\s*\{[\s\S]*?branch:\s*'([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'blog.config.ts'), 'utf8'))?.[1] ?? 'main'
 const seed = [
   { path: 'docs/posts/hello-world.md', text: fixture('hello-world.md') },
   { path: 'docs/posts/javascript-closure.md', text: fixture('javascript-closure.md') },
@@ -437,7 +440,18 @@ async function main() {
   const dates = await evaluate(`[...document.querySelectorAll('.wr-row__date')].map((e) => e.textContent.trim())`)
   const dated = dates.filter(Boolean)
   check('按发布时间从新到旧，没写时间的排最后', dated.join() === [...dated].sort().reverse().join() && dates.slice(dated.length).every((d) => !d), dates.map((d) => d || '（空）').join(' '))
-  check('试用提示条', (await text('.wr-trial'))?.includes('writer-test'), await text('.wr-trial'))
+  const trialBar = await text('.wr-trial')
+  if (CONFIG_BRANCH === 'main') check('配的是 main 分支：没有试用提示条', !trialBar, trialBar || '没有')
+  else check('试用提示条', trialBar?.includes(CONFIG_BRANCH), trialBar)
+  // 配成试用分支时的样子
+  await setOptions({ branch: 'writer-test' })
+  await navigate(`${BASE}?fake=1#/`)
+  await waitFor(`document.querySelectorAll('.wr-row:not(.is-skeleton)').length >= ${seed.length}`, 30000, '试用分支的文章列表')
+  check('配成试用分支时显示试用提示条', (await text('.wr-trial'))?.includes('writer-test'), await text('.wr-trial'))
+  await shot('list-trial')
+  await setOptions({})
+  await navigate(`${BASE}?fake=1#/`)
+  await waitFor(`document.querySelectorAll('.wr-row:not(.is-skeleton)').length >= ${seed.length}`, 30000, '文章列表')
   check('草稿文章有「草稿」标记', await evaluate(`[...document.querySelectorAll('.wr-row')].some((r) => r.textContent.includes('还没想好的选题') && r.textContent.includes('草稿'))`))
   check('开头信息写错的文章有标记', await evaluate(`[...document.querySelectorAll('.wr-row')].some((r) => r.textContent.includes('broken-front-matter') && r.textContent.includes('开头信息有误'))`))
   await shot('list')
@@ -572,7 +586,11 @@ async function main() {
   await waitFor(`!!document.querySelector('.wr-pub__list')`, 5000, '发布确认框')
   const pubText = await text('.wr-dialog')
   check('Ctrl+Enter 打开发布确认', true)
-  check('确认框列出标题、网址、图片、分支', ['我的第一篇测试文章', 'posts/my-first-test', '图片', 'writer-test'].every((s) => pubText.includes(s)), pubText)
+  check(
+    '确认框列出标题、网址、图片、分支',
+    ['我的第一篇测试文章', 'posts/my-first-test', '图片', `${CONFIG_BRANCH} 分支`, CONFIG_BRANCH === 'main' ? '网站一两分钟内会更新' : '试用中'].every((s) => pubText.includes(s)),
+    pubText
+  )
   await shot('publish-dialog')
   const t0 = Date.now()
   await click('.wr-dialog__foot .wr-btn--primary')

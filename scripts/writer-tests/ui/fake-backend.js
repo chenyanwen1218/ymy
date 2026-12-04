@@ -8,6 +8,7 @@
  * 测试开关：localStorage 的 writer-fake-options（JSON），例如
  *   { "listError": true }  列表读取失败    { "empty": true }  仓库里没有文章
  *   { "deploys": true }    当成提交到 main，会查部署进度    { "deployFail": true }  部署失败
+ *   { "branch": "writer-test" }  当成写作台配的是这个分支（不是 main 时是试用，不会更新网站）
  *   { "delay": 800 }       每个请求多等一会儿（看加载中的样子）
  * 控制台里可以用 window.__WRITER_FAKE_REPO__.simulateRemoteEdit(path, text) 模拟别处改了文章（测冲突）。
  */
@@ -82,7 +83,12 @@
   }
 
   window.__WRITER_FAKE_BACKEND__ = function createFakeBackend(appTarget) {
-    const target = options().deploys ? { ...appTarget, branch: 'main', deploys: true } : appTarget
+    const o = options()
+    const target = o.branch
+      ? { ...appTarget, branch: o.branch, deploys: o.branch === 'main' }
+      : o.deploys
+        ? { ...appTarget, branch: 'main', deploys: true }
+        : appTarget
     const slugOf = (path) => path.replace(/^docs\/posts\//, '').replace(/\.md$/, '')
 
     return {

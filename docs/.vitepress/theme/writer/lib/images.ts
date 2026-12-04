@@ -183,6 +183,10 @@ export async function prepareImage(file: File | Blob): Promise<PendingImage> {
   if (!type.startsWith('image/')) {
     throw new WriterError('invalid', '这个文件不是图片。只能插入 JPG、PNG、GIF、WebP、SVG 这些格式的图片。')
   }
+  if (file.size === 0) {
+    // 截图工具还没把图片放进剪贴板，或者剪贴板被别的程序占着时，浏览器会给一张 0 字节的图
+    throw new WriterError('invalid', '这张图片是空的（0 字节），没法插入。如果是截完图马上粘贴的，可能是截图工具还没把图片放好：稍等一下再粘贴，或者重新截一次图。')
+  }
   if (file.size > MAX_INPUT_BYTES) {
     throw new WriterError('invalid', `图片太大（${mb(file.size)} MB），一张最大 10 MB。请先压缩一下，或者换一张小一点的图。`)
   }
