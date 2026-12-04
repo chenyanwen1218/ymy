@@ -73,6 +73,12 @@ const years = computed(() => {
     padding-inline: 48px;
   }
 }
+/* 手机上看板娘在屏幕底部露出头和肩膀（高 74px）：页脚下面多留出这么高，滚到最底下时页脚的字不被她挡住 */
+@media (max-width: 900px) {
+  html:has(.blog-l2d.is-shown) .blog-footer {
+    padding-bottom: 100px;
+  }
+}
 .blog-footer__inner a:hover {
   text-decoration-color: currentColor;
 }

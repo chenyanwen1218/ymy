@@ -164,7 +164,31 @@ function teardown() {
 }
 
 /* ---------- 点她、说句话、隐藏 ---------- */
+/*
+ * 手机上（屏幕宽度 900px 以下）她平时往下躲，只露出头和肩膀，「说句话」「隐藏」也收着，少挡住页面。
+ * 点她一下：站起来、说句话、露出两个小按钮，过一会儿没再点她就又躲下去。
+ */
+const PEEK_MS = 6000
+const peekOpen = ref(false)
+let peekTimer = 0
+let narrowQuery: MediaQueryList | null = null
+const narrow = ref(false)
+const onNarrow = () => {
+  narrow.value = narrowQuery!.matches
+  if (!narrow.value) closePeek()
+}
+function openPeek() {
+  peekOpen.value = true
+  window.clearTimeout(peekTimer)
+  peekTimer = window.setTimeout(closePeek, PEEK_MS)
+}
+function closePeek() {
+  window.clearTimeout(peekTimer)
+  peekOpen.value = false
+}
+
 function poke() {
+  if (narrow.value) openPeek()
   stage?.tap()
   say(lines.pick(lines.POKE), PRIORITY.poke)
 }
@@ -173,6 +197,7 @@ function poke() {
 const announce = ref('')
 
 function chat() {
+  if (narrow.value) openPeek()
   const text = lines.pick(lines.CHAT)
   say(text, PRIORITY.chat, 5500)
   announce.value = tip.text === text ? text : ''
@@ -288,6 +313,9 @@ onMounted(() => {
   reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
   still.value = reduceQuery.matches
   reduceQuery.addEventListener('change', onReduce)
+  narrowQuery = window.matchMedia('(max-width: 900px)')
+  narrow.value = narrowQuery.matches
+  narrowQuery.addEventListener('change', onNarrow)
   window.addEventListener('pointermove', onPointerMove, { passive: true })
   document.addEventListener('mouseout', onMouseOut, { passive: true })
   // 用捕获：目录、代码块这些里面的滚动也算
@@ -298,6 +326,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   disposed = true
   reduceQuery?.removeEventListener('change', onReduce)
+  narrowQuery?.removeEventListener('change', onNarrow)
+  window.clearTimeout(peekTimer)
   window.removeEventListener('pointermove', onPointerMove)
   document.removeEventListener('mouseout', onMouseOut)
   window.removeEventListener('scroll', onScroll, { capture: true })
@@ -315,7 +345,8 @@ onBeforeUnmount(() => {
       'is-shown': phase === 'shown' && !away,
       'is-still': still,
       'is-yielding': yielding,
-      'is-tools-open': toolsOpen
+      'is-tools-open': toolsOpen,
+      'is-peek-open': peekOpen
     }"
   >
     <p :key="tip.id" class="blog-l2d__tip" :class="{ 'is-on': tip.on }" aria-hidden="true">{{ tip.text }}</p>
@@ -425,6 +456,13 @@ onBeforeUnmount(() => {
     translate: -50% 6px;
   }
 }
+/* 手机上对话框靠右对齐，没有 -50% 的平移，出现时只往上浮一点 */
+@keyframes blog-l2d-pop-m {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
 @keyframes blog-l2d-float {
   50% {
     transform: translateY(-3px);
@@ -497,17 +535,7 @@ onBeforeUnmount(() => {
     --l2d-size: 300px;
   }
 }
-/* 手机（blog.config.ts 里 live2d.mobile 为 true 时才会显示）：小一点；对话框不超出屏幕左边 */
-@media (max-width: 900px) {
-  .blog-l2d {
-    --l2d-size: 170px;
-  }
-  .blog-l2d__tip {
-    max-width: min(200px, calc(100vw - 24px));
-    font-size: 13px;
-  }
-}
-/* 没有鼠标的设备：小按钮一直显示，加大到 44px 好点 */
+/* 没有鼠标的设备：小按钮加大到 44px 好点；电脑屏幕的触屏上一直显示 */
 @media (hover: none) {
   .blog-l2d__tools {
     right: calc(100% + 2px);
@@ -518,6 +546,52 @@ onBeforeUnmount(() => {
   .blog-l2d__tool {
     width: 44px;
     height: 44px;
+  }
+}
+/*
+ * 手机（blog.config.ts 里 live2d.mobile 为 true 时才会显示）：小一点；对话框不超出屏幕左边。
+ * 平时往下躲，只露出头和肩膀（--l2d-peek 是露出来的高度），两个小按钮收着；
+ * 点她以后（is-peek-open）站起来、露出小按钮，过一会儿再躲下去。
+ */
+@media (max-width: 900px) {
+  /* 往右挪一点：首页横幅正中间底下的「向下滚动」箭头不被她挡住；她身体右边离悬浮按钮还有 40px 左右 */
+  .blog-l2d {
+    --l2d-size: 170px;
+    --l2d-peek: 74px;
+    right: 44px;
+  }
+  /* 选择器写得具体一些：减少动态效果时的 .is-still 也不能把她顶回原位。鼠标移到她身上（窄的电脑窗口）也站起来 */
+  .blog-l2d.is-shown:not(.is-peek-open):not(.is-tools-open) {
+    transform: translateY(calc(var(--l2d-size) - var(--l2d-peek)));
+  }
+  /*
+   * 对话框靠右对齐，右边离她的右边 30px，不伸到右边那列悬浮按钮下面（居中的话长一点的话会被按钮挡住几个字）。
+   * 小尖角挪到她头顶的位置：画布宽的一半减去这 30px
+   */
+  .blog-l2d__tip {
+    left: auto;
+    right: 30px;
+    translate: none;
+    min-width: 96px;
+    max-width: min(200px, calc(100vw - 104px));
+    font-size: 13px;
+  }
+  .blog-l2d__tip.is-on {
+    animation: blog-l2d-pop-m 0.35s var(--blog-ease), blog-l2d-float 3.2s ease-in-out 0.35s infinite;
+  }
+  .blog-l2d__tip::after {
+    left: auto;
+    right: calc(var(--l2d-size) / 2 - 30px - 5px);
+    margin: -5px 0 0;
+  }
+  .blog-l2d .blog-l2d__tools {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .blog-l2d.is-peek-open .blog-l2d__tools,
+  .blog-l2d .blog-l2d__tools:focus-within {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 

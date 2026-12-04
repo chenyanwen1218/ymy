@@ -152,8 +152,8 @@ export default defineBlogConfig({
   /* ---------- 看板娘（页面角落的 Live2D 小人） ---------- */
   live2d: {
     enable: true,
-    /** 手机上也显示。手机屏幕小，默认不显示 */
-    mobile: false
+    /** 手机上（屏幕宽度 900px 以下）也显示，会小一点。不想在手机上显示就改成 false */
+    mobile: true
   },
 
   /* ---------- 访问量统计（不蒜子） ---------- */
