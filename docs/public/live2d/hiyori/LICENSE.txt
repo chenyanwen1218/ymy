@@ -1,0 +1,29 @@
+桃濑日和（Hiyori Momose）Live2D 模型
+====================================
+
+来源：Live2D Inc. 的官方示例 Cubism Web Samples
+      https://github.com/Live2D/CubismWebSamples （Samples/Resources/Hiyori）
+版权：© Live2D Inc.
+
+许可：桃濑日和是「Live2D 原创角色」，按下面两份文件使用
+  - 无偿提供素材使用授权协议（Free Material License Agreement）
+    https://www.live2d.com/eula/live2d-free-material-license-agreement_cn.html
+  - Live2D Cubism 素材样本的使用授权要求（Terms of Use for Live2D Cubism Sample Data）
+    https://www.live2d.com/eula/live2d-sample-model-terms_cn.html
+    其中对桃濑日和的个别要求：必须完全保留该角色设计上的所有细节，不得做任何改变。
+  个人、学生以及最近一年销售额不到 1000 万日元的事业者（协议里的「一般用户」「小规模事业者」）
+  可以用于营利或非营利目的；超过这个规模时只能内部使用，需要另外向 Live2D 申请。
+
+本站做的改动（角色设计没有任何改变）：
+  - 贴图从 2048×2048 缩小到 1024×1024，转成 WebP（Hiyori.1024/），减小下载体积
+  - 没有放编辑器用的 Hiyori.cdi3.json 和 Hiyori.userdata3.json（网页上用不到）
+  - Hiyori.model3.json 里改了贴图路径，去掉了上面两个没放的文件的引用
+  其余文件（Hiyori.moc3、Hiyori.physics3.json、Hiyori.pose3.json、motions/）原样复制。
+
+使用本模型的网站需要注明下面这段话（条款里规定的标注，可以写在页脚或关于页）：
+
+  本作品的角色在运用株式会社Live2D的著作物素材样本时依据了株式会社Live2D规定的协议。本作品完全根据制作者的自我裁量制作而成。
+
+  This content uses sample data owned and copyrighted by Live2D Inc. The sample data are utilized
+  in accordance with terms and conditions set by Live2D Inc. This content itself is created at the
+  author's sole discretion.

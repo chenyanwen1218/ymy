@@ -1,0 +1,17 @@
+Live2D 渲染代码（来自 live2d-widgets 1.0.1）
+==========================================
+
+waifu-tips.js 和 chunk/index2.js 是 npm 包 live2d-widgets 1.0.1 的 dist/ 目录里的原文件，原样复制，没有改动。
+  作者：stevenjoezhang
+  源代码：https://github.com/stevenjoezhang/live2d-widget
+          https://www.npmjs.com/package/live2d-widgets/v/1.0.1 （包里的 src/ 目录）
+
+看板娘只用了 chunk/index2.js 里的 Live2D 渲染部分（AppDelegate）；waifu-tips.js 是它要引入的日志模块所在的文件。
+live2d-widgets 自带的提示框、工具栏、一言接口这些没有用，换成了博客主题自己写的
+（docs/.vitepress/theme/components/live2d/）。
+
+许可：
+  - live2d-widgets 自己的代码：GNU General Public License v3.0 或更新的版本，全文见同目录的 LICENSE。
+  - chunk/index2.js 里打包了 Live2D Cubism SDK for Web 5-r.4 的 Framework 和示例代码，
+    版权属于 Live2D Inc.，按 Live2D Open Software License Agreement 授权，不适用 GPL：
+    https://www.live2d.com/eula/live2d-open-software-license-agreement_cn.html
