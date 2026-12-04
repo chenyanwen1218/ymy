@@ -1,0 +1,41 @@
+/* 相册看大图（PhotoSwipe）下面的照片说明，由 lightbox.ts 写进 <style id="album-lightbox-css">。
+ * 底色、按钮、计数这些和即刻共用，在 lightbox.ts 的 SHARED_EXTRA 里。
+ * 说明带着 PhotoSwipe 的 pswp__hide-on-close：轻点照片隐藏按钮时，它跟着一起藏起来 */
+.pswp__album-caption {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(720px, calc(100% - 32px));
+  max-height: 72px;
+  overflow-y: auto;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: rgba(43, 22, 34, 0.72);
+  color: #fff4f8;
+  font-family: var(--blog-font);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pswp__album-caption[hidden] {
+  display: none;
+}
+.pswp__album-date {
+  margin-left: 0.75em;
+  font-size: 13px;
+  color: rgba(255, 244, 248, 0.72);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pswp__album-date:only-child {
+  margin-left: 0;
+}
+@media (max-width: 640px) {
+  .pswp__album-caption {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+}

@@ -1,0 +1,45 @@
+# 示例相册：照片用的是博客自带的横幅和封面，可以删掉（博主模式下打开这个相册，点「删除相册」）。
+# 一个相册一个文件，文件名就是网址名：这个文件对应网站上的 /album/文件名。
+# 在网站上用博主模式新建相册、上传照片、改说明时会自动改写这个文件，也可以手动改。
+# title 相册名；description 一句话介绍；date 相册日期（YYYY-MM-DD，相册首页按它从新到旧排）；
+# cover 封面照片的 id（不写就用第一张）
+# photos 照片，按显示顺序：
+#   id 照片编号；src 大图、thumb 缩略图（docs/public 下面的路径）；
+#   width、height 大图的宽高（像素，排版用，要和图片一致）；caption 说明、date 拍摄日期，这两项可以不写
+
+title: 示例相册
+description: 这是一个示例相册，照片用的是博客自带的横幅和封面，先看看相册长什么样。不需要的话，在博主模式下打开它，点「删除相册」就好。
+date: 2026-12-04
+cover: sakura-girl
+photos:
+  - id: sakura-girl
+    src: /img/albums/sample-album/sakura-girl.webp
+    thumb: /img/albums/sample-album/sakura-girl-thumb.webp
+    width: 1920
+    height: 1080
+    caption: 樱花色的她，是这个博客的横幅
+    date: 2026-12-03
+  - id: bamboo-moon
+    src: /img/albums/sample-album/bamboo-moon.webp
+    thumb: /img/albums/sample-album/bamboo-moon-thumb.webp
+    width: 683
+    height: 1024
+    caption: 竹林里的月亮
+  - id: guqin
+    src: /img/albums/sample-album/guqin.webp
+    thumb: /img/albums/sample-album/guqin-thumb.webp
+    width: 1536
+    height: 1024
+    caption: 月下抚琴，水面上亮着灯
+  - id: moon-swordsman
+    src: /img/albums/sample-album/moon-swordsman.webp
+    thumb: /img/albums/sample-album/moon-swordsman-thumb.webp
+    width: 2048
+    height: 857
+    caption: 以前的横幅：月夜、长发和剑
+    date: 2026-11-30
+  - id: looking-up
+    src: /img/albums/sample-album/looking-up.webp
+    thumb: /img/albums/sample-album/looking-up-thumb.webp
+    width: 768
+    height: 1024
