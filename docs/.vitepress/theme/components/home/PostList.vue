@@ -1,8 +1,9 @@
 <script setup lang="ts">
-/* 首页文章列表：这一页的文章卡片 + 分页；还没有文章时告诉用户怎么写第一篇 */
+/* 首页文章列表：第 1 页最上面一行最新的即刻，然后是这一页的文章卡片 + 分页；还没有文章时告诉用户怎么写第一篇 */
 import Icon from '../Icon.vue'
 import PostCard from './PostCard.vue'
 import Pagination from './Pagination.vue'
+import MomentsTicker from '../moments/MomentsTicker.vue'
 import { useHomePagination } from '../../composables/useBlog'
 
 const { current, total, list } = useHomePagination()
@@ -17,6 +18,8 @@ date: 2026-11-30 10:00:00
 
 <template>
   <div class="home-posts">
+    <MomentsTicker v-if="current === 1" />
+
     <template v-if="list.length">
       <PostCard v-for="(p, i) in list" :key="p.url" :post="p" :reverse="i % 2 === 1" />
     </template>
