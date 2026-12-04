@@ -1,5 +1,5 @@
 ---
-title: JavaScript 闭包学习笔记
+title: JavaScript 闭包学习笔记1
 date: 2026-11-30 14:30:00
 tags: [JavaScript, 前端]
 categories: [学习笔记]
