@@ -1,0 +1,77 @@
+# 心愿清单（网站上的 /wishes 页面）的数据。
+#
+# 每个心愿一段，以「- id:」开头，段和段之间空一行。字段按下面的顺序写，带「可以不写」的不需要时整行删掉：
+#   id         编号：只用小写字母、数字和 -，不能重复。在网页上许愿时会自动生成
+#   title      心愿，一句话
+#   category   分类：place 想去的地方，do 想做的事，buy 想要的东西
+#   note       备注：为什么想做、想和谁一起……（可以不写）
+#   createdAt  许下心愿的日期，例如 2026-03-02
+#   done       做到了没有：false 还没做到，true 已经做到
+#   doneAt     做到的日期（做到了再写）
+#   doneNote   做到之后想说的一句话（可以不写）
+#   link       相关的链接：站内文章写 /posts/文章名，站外写完整网址（可以不写）
+#
+# 下面几个心愿是示例，改成你自己的，或者整段删掉都可以。
+# 在网页上（博主模式）许愿、打勾、修改、删除时，会改这个文件并直接提交到仓库；仓库是公开的，写下的内容谁都能看到。
+
+- id: kyoto-sakura
+  title: 去京都看一次樱花
+  category: place
+  note: 想在哲学之道慢慢走一走，看花瓣一片一片落在水面上。
+  createdAt: 2026-03-02
+  done: false
+
+- id: souffle
+  title: 学会做一次舒芙蕾
+  category: do
+  note: 要那种端上桌还会轻轻抖一抖的。
+  createdAt: 2026-04-18
+  done: true
+  doneAt: 2026-11-20
+  doneNote: 第三次终于没有塌！软乎乎的，像在吃一朵云。
+  link: /posts/hello-world
+
+- id: instax
+  title: 拥有一台拍立得
+  category: buy
+  note: 把普通的日子也拍下来，一张一张贴在墙上。
+  createdAt: 2026-05-06
+  done: true
+  doneAt: 2026-08-15
+  doneNote: 生日那天收到啦，拍的第一张是窗外的晚霞。
+
+- id: sea-sunrise
+  title: 去海边看一次日出
+  category: place
+  createdAt: 2026-06-10
+  done: true
+  doneAt: 2026-09-28
+  doneNote: 凌晨四点出发，太阳跳出海面的那一刻，觉得早起也值得。
+
+- id: harry-potter
+  title: 读完一整套《哈利·波特》
+  category: do
+  note: 小时候只看过电影，这次想从第一本开始慢慢读。
+  createdAt: 2026-07-01
+  done: false
+
+- id: live-show
+  title: 去看一场喜欢的乐队的现场
+  category: do
+  note: 站得离舞台近一点，跟着大家一起唱。
+  createdAt: 2026-09-12
+  done: false
+
+- id: desk-lamp
+  title: 一盏暖黄色的小台灯
+  category: buy
+  note: 晚上写博客的时候，桌上有一圈暖暖的光。
+  createdAt: 2026-10-03
+  done: false
+
+- id: dali-week
+  title: 去大理住上一个星期
+  category: place
+  note: 什么都不做，晒晒太阳、发发呆、看看洱海。
+  createdAt: 2026-11-08
+  done: false
