@@ -10,6 +10,8 @@
 - giscus 评论（评论保存在 GitHub 仓库的 Discussions 里）
 - 音乐播放器（可以放网易云歌单）
 - 访问量统计（不蒜子）
+- 「生活」栏目：即刻（像朋友圈一样的短动态）、相册、心愿清单。在写作台登录过的浏览器打开这几页，页面上就有发布和修改的按钮，改动直接提交到仓库。数据放在 `docs/data/`
+- 看板娘：右下角的 Live2D 角色桃濑日和（Live2D 官方示例模型），屏幕宽度 900px 以下默认不显示，设置在 `live2d`
 - 「AI 手册」栏目：转载的 AI 学习资料，单独成栏，不混进首页和归档（见下面「AI 手册栏目」）
 - 背景连线动画、点击页面冒出文字的特效
 - 「樱花粉」配色：默认浅色（带一点粉的白底、深梅色的字、樱花粉点缀），也可以切换成深莓色的深色模式
@@ -134,6 +136,7 @@ categories: [学习笔记]
 | 文章 | 首页每页显示几篇 `postsPerPage`、默认封面列表 `defaultCovers`、文章版权协议 `copyright` |
 | 评论 | giscus 评论的参数 `comments`，见下面的 “开启评论” |
 | 音乐播放器 | `music`：是否开启 `enable`、网易云歌单 `meting`、自己列的歌曲 `songs`、自动播放 `autoplay`、音量 `volume` |
+| 看板娘 | `live2d`：是否开启 `enable`，手机上也显示 `mobile`。她说的话在 `docs/.vitepress/theme/components/live2d/lines.ts` 里改。用的是 Live2D 官方示例角色，按协议页脚会显示一段标注，开着看板娘时不要删 |
 | 访问量统计 | `busuanzi`：`true` 显示，`false` 关闭 |
 | 特效 | `effects`：首页横幅里飘落的樱花花瓣 `bannerPetals`，全站背景动画 `background`（`'petals'` 零星飘落的花瓣、`'lines'` 连线、`'none'` 关闭），点击冒字 `clickText`、冒出的文字 `clickTexts` |
 

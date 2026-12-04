@@ -34,6 +34,10 @@ const years = computed(() => {
         <span aria-hidden="true">·</span>
         <a :href="link.url('/feed.xml')">RSS 订阅</a>
       </p>
+      <!-- Live2D 的素材协议要求使用官方示例角色的网站写上这段话，看板娘开着就要显示 -->
+      <p v-if="theme.live2d?.enable" class="blog-footer__note">
+        看板娘桃濑日和：本作品的角色在运用株式会社Live2D的著作物素材样本时依据了株式会社Live2D规定的协议。本作品完全根据制作者的自我裁量制作而成。
+      </p>
     </div>
   </footer>
 </template>
@@ -55,6 +59,19 @@ const years = computed(() => {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--blog-on-image) 40%, transparent);
   text-underline-offset: 3px;
+}
+.blog-footer__note {
+  max-width: 42em;
+  margin: 6px auto 0;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* 手机上两边多留一些：右下角的悬浮按钮和左下角的音乐播放器会盖在页脚上，这段字比较长，会伸到它们下面 */
+@media (max-width: 640px) {
+  .blog-footer__note {
+    padding-inline: 48px;
+  }
 }
 .blog-footer__inner a:hover {
   text-decoration-color: currentColor;
