@@ -6,12 +6,12 @@
  * 3. 每批提交成功，这几页的草稿就删掉，页面上马上换成发布后的样子（网站还没更新时用浏览器里的文件显示）。
  * 新的页插在它前面那一页的后面；发布到一半出错时，已经发布的不会撤回，剩下的草稿还在，可以再发一次。
  */
-import type { InkImageResolver } from '../../../ink/types'
+import type { InkImageResolver, InkLink } from '../../../ink/types'
 import { inkRepoPath } from '../../../ink/types'
 import { exportInk, type InkExport } from '../../../ink/core/export'
 import type { FileAddition } from '../../../writer/types'
 import { WriterError } from '../../../writer/types'
-import { isOwnFile, nowStamp, pageFilePath, pageFiles, today, type Notebook, type NotebookPage } from '../notebook'
+import { cleanPageLinks, isOwnFile, nowStamp, pageFilePath, pageFiles, today, type Notebook, type NotebookPage } from '../notebook'
 import { planBatches } from '../pages'
 import { localFiles } from '../store'
 import { deleteDrafts, deleteImages, getImage, listDrafts, listImages, type PageDraft } from './drafts'
@@ -35,6 +35,9 @@ interface Prepared {
   width: number
   height: number
   out: InkExport
+  /** 页上能点的区域和背景图的名字，写进 YAML */
+  links: InkLink[]
+  background: string
   /** 这一页里第一次用到的待上传图片 */
   images: { src: string; blob: Blob }[]
   bytes: number
@@ -126,7 +129,10 @@ export async function publishDrafts(
         if (blob) images.push({ src, blob })
       }
       const bytes = textBytes(out.json) + textBytes(out.svg) + out.preview.blob.size + out.thumb.blob.size + images.reduce((s, x) => s + x.blob.size, 0)
-      prepared.push({ draft, n, width: Math.round(doc.width), height: Math.round(doc.height), out, images, bytes })
+      const width = Math.round(doc.width)
+      const height = Math.round(doc.height)
+      const links = cleanPageLinks(doc.links, width, height)
+      prepared.push({ draft, n, width, height, out, links, background: doc.paper.image ?? '', images, bytes })
     }
   } catch (e) {
     return { published, error: e instanceof WriterError ? e : new WriterError('unknown', `导出手写页时出错了：${(e as Error)?.message ?? e}`) }
@@ -145,7 +151,7 @@ export async function publishDrafts(
         const stamp = nowStamp()
         const additions: FileAddition[] = []
         const deletions: string[] = []
-        for (const { draft, width, height, out, images } of batch) {
+        for (const { draft, width, height, out, links, background, images } of batch) {
           const id = draft.pageId
           const entry: NotebookPage = {
             id,
@@ -157,6 +163,8 @@ export async function publishDrafts(
             thumb: pageFilePath(slug, id, 'thumb', out.thumb.ext),
             updated: stamp
           }
+          if (background) entry.background = background
+          if (links.length) entry.links = links
           const i = nb.pages.findIndex((p) => p.id === id)
           if (i >= 0) {
             // 换了图片格式（例如上次在电脑上发布是 .webp，这次在 iPad 上是 .jpg）：旧的那个文件删掉

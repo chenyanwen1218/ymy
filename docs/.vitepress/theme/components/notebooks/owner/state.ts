@@ -11,6 +11,7 @@ import type { useOwner } from '../../../composables/useOwner'
 import { draftKey, draftPages, localFiles, type PageView } from '../store'
 import { versioned, type Notebook } from '../notebook'
 import { deleteDrafts, listDrafts, putDraft, putDrafts, type PageDraft } from './drafts'
+import { hasBackground } from '../../../ink/pdf/backgrounds'
 
 /** 要在编辑器里打开的页；null 是编辑器关着 */
 export const editorRequest = ref<{ slug: string; pageId: string } | null>(null)
@@ -60,7 +61,8 @@ export function showDraft(d: PageDraft, doc?: InkDoc) {
     height: parsed?.height ?? prev?.height ?? 1414,
     preview: prev?.preview ?? '',
     empty: parsed ? parsed.items.length === 0 : false,
-    updatedAt: d.updatedAt
+    updatedAt: d.updatedAt,
+    ...(parsed?.paper.image ? { background: parsed.paper.image } : prev?.background ? { background: prev.background } : {})
   })
 }
 
@@ -87,7 +89,8 @@ export function renderPreview(d: PageDraft, resolveImage: InkImageResolver) {
     .then(async () => {
       const doc = safeParse(d)
       if (!doc || !draftPages.has(d.key)) return
-      const raster = await renderRaster(doc, { width: Math.min(1200, doc.width), resolveImage })
+      // 草稿的预览图只在博主自己的浏览器里显示，带上背景图（导入的 PDF 页面），看得出是哪一页
+      const raster = await renderRaster(doc, { width: Math.min(1200, doc.width), resolveImage, withBackground: true })
       const info = draftPages.get(d.key)
       // 画的时候又改过（或者已经发布、放弃了）：这张用不上了
       if (!info || info.updatedAt !== d.updatedAt) return
@@ -113,10 +116,15 @@ export async function loadDrafts(slug?: string, resolveImage?: InkImageResolver)
   return list
 }
 
+/** 新加的页的 seq 从几开始（比这本里现有的草稿都大） */
+export function draftSeqStart(slug: string): number {
+  const seqs = [...draftPages.values()].filter((d) => d.slug === slug).map((d) => d.seq)
+  return seqs.length ? Math.max(...seqs) + 1 : 0
+}
+
 /** 加一页：用笔记本的纸和大小，排在 after 后面（'' 是最前面）。返回新页的 id */
 export async function addPage(nb: Notebook, after: string, resolveImage: InkImageResolver): Promise<string> {
   const pageId = randomInkId()
-  const seqs = [...draftPages.values()].filter((d) => d.slug === nb.slug).map((d) => d.seq)
   const now = Date.now()
   const doc = createDoc(nb.size, nb.paper)
   const draft: PageDraft = {
@@ -126,7 +134,7 @@ export async function addPage(nb: Notebook, after: string, resolveImage: InkImag
     json: JSON.stringify(doc),
     isNew: true,
     after,
-    seq: seqs.length ? Math.max(...seqs) + 1 : 0,
+    seq: draftSeqStart(nb.slug),
     base: '',
     createdAt: now,
     updatedAt: now
@@ -159,6 +167,27 @@ export async function reanchorDrafts(slug: string, order: string[], published: S
 export async function discardDrafts(keys: string[]) {
   await deleteDrafts(keys)
   for (const k of keys) hideDraft(k)
+}
+
+/* ---------- 背景图（导入的 PDF 页面）在不在这台设备上 ---------- */
+
+/** 'local:<名字>' → 这台设备上有没有这张图（还没查过的不在里面） */
+export const backgroundHere = reactive(new Map<string, boolean>())
+
+/** 一页的背景图：有草稿看草稿的，没有看网站上的 */
+export function backgroundOf(p: PageView): string {
+  return p.draft ? (p.draft.background ?? '') : (p.page?.background ?? '')
+}
+
+/** 查一下这些背景图在不在这台设备上，结果放进 backgroundHere */
+export async function checkBackgrounds(srcs: string[]) {
+  for (const src of new Set(srcs.filter(Boolean))) {
+    try {
+      backgroundHere.set(src, await hasBackground(src))
+    } catch {
+      /* 查不了：先不显示提示 */
+    }
+  }
 }
 
 /** 当前显示顺序里的页 id */

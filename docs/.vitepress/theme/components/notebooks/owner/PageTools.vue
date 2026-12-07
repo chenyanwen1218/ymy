@@ -2,18 +2,23 @@
 /*
  * 每一页下面的博主工具：「写这一页」（打开全屏的手写编辑器）、往前挪、往后挪、放弃修改、删掉这一页。
  * 网站上的页挪动、删掉马上提交；还没发布的新页只在这台设备上，挪动、删掉不用提交。
+ * 导入 PDF 的页标着「背景在这台设备上」；背景图不在这台设备上时（换了设备、浏览器清掉了）提示一下，可以重新导入 PDF 补上。
  */
-import { computed, nextTick, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref } from 'vue'
 import PenLine from 'lucide-vue-next/dist/esm/icons/pen-line.js'
 import ArrowUp from 'lucide-vue-next/dist/esm/icons/arrow-up.js'
 import ArrowDown from 'lucide-vue-next/dist/esm/icons/arrow-down.js'
 import Undo2 from 'lucide-vue-next/dist/esm/icons/undo-2.js'
 import Trash2 from 'lucide-vue-next/dist/esm/icons/trash-2.js'
 import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
+import HardDrive from 'lucide-vue-next/dist/esm/icons/hard-drive.js'
+import ImageOff from 'lucide-vue-next/dist/esm/icons/image-off.js'
 import NbDialog from './NbDialog.vue'
 import { installOwnerStyles } from './styles'
 import { afterCommitHint, deletePage, reorderPages } from './actions'
-import { busy, discardDrafts, openEditor, reanchorDrafts } from './state'
+import { backgroundHere, backgroundOf, busy, discardDrafts, openEditor, reanchorDrafts } from './state'
+import { cleanupBackgrounds } from './pdf'
+import { createImageResolver } from './images'
 import { showToast } from './toast'
 import type { Notebook } from '../notebook'
 import { draftKey, type PageView } from '../store'
@@ -23,6 +28,8 @@ import { useOwner } from '../../../composables/useOwner'
 
 installOwnerStyles()
 
+const ImportPdfDialog = defineAsyncComponent(() => import('./ImportPdfDialog.vue'))
+
 const props = defineProps<{ notebook: Notebook; pages: PageView[]; view: PageView }>()
 const owner = useOwner()
 
@@ -30,6 +37,13 @@ const index = computed(() => props.pages.findIndex((p) => p.id === props.view.id
 const isFirst = computed(() => index.value <= 0)
 const isLast = computed(() => index.value >= props.pages.length - 1)
 const moving = ref<'up' | 'down' | null>(null)
+
+/* ---------- 背景图（导入的 PDF 页面） ---------- */
+const background = computed(() => backgroundOf(props.view))
+/** true 在这台设备上，false 不在，undefined 还没查 */
+const backgroundState = computed(() => (background.value ? backgroundHere.get(background.value) : undefined))
+const restoring = ref(false)
+const resolveImage = createImageResolver(owner)
 
 function write() {
   openEditor(props.notebook.slug, props.view.id)
@@ -86,9 +100,12 @@ async function remove() {
     const order = props.pages.map((p) => p.id).filter((id) => id !== view.id)
     const published = new Set(notebook.pages.map((p) => p.id))
     if (view.page) await deletePage(owner, notebook, view.id)
+    const bg = background.value
     if (view.draft) await discardDrafts([draftKey(notebook.slug, view.id)])
     published.delete(view.id)
     await reanchorDrafts(notebook.slug, order, published)
+    // 背景图没有别的页再用了，就从这台设备上删掉
+    if (bg) cleanupBackgrounds(owner, [bg])
     confirm.value = null
     showToast(view.page ? `第 ${view.n} 页删掉了。${afterCommitHint(owner)}` : '这一页删掉了。')
   } catch (e) {
@@ -111,6 +128,15 @@ async function discard() {
 </script>
 
 <template>
+  <span v-if="background && backgroundState === true" class="nb-bgchip" title="这页的 PDF 背景只存在这台设备上，不会发布到网站">
+    <HardDrive :size="13" aria-hidden="true" />
+    <span>背景在这台设备上</span>
+  </span>
+  <div v-if="background && backgroundState === false" class="nb-bgmiss" role="note">
+    <ImageOff :size="15" aria-hidden="true" />
+    <span>这页的背景只存在导入它的设备上</span>
+    <button type="button" class="ao-link-btn" :disabled="busy" @click="restoring = true">重新导入 PDF 补上背景</button>
+  </div>
   <div class="nb-tools">
     <button type="button" class="blog-btn ao-btn nb-tools__write" @click="write">
       <PenLine :size="16" aria-hidden="true" />
@@ -173,6 +199,8 @@ async function discard() {
       </button>
     </template>
   </NbDialog>
+
+  <ImportPdfDialog v-if="restoring" restore :notebook="notebook" :pages="pages" :resolve-image="resolveImage" @close="restoring = false" />
 
   <NbDialog v-if="confirm === 'discard'" title="放弃修改" @close="confirm = null">
     <p class="ao-text">放弃第 {{ view.n }} 页在这台设备上没发布的修改吗？这一页会回到网站上的样子，放弃以后找不回来。</p>

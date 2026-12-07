@@ -19,6 +19,8 @@ export interface DraftInfo {
   preview: string
   /** 一笔都没有 */
   empty: boolean
+  /** 背景图 'local:<名字>'（导入 PDF 的页） */
+  background?: string
   updatedAt: number
 }
 

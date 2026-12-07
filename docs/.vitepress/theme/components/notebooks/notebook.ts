@@ -6,7 +6,8 @@
  * <页 id>.json 能接着改的原始数据，<页 id>.svg 网站上显示的，<页 id>.webp 整页的位图，<页 id>-thumb.webp 缩略图。
  * iPad 上的 Safari 存不了 WebP，位图是 .jpg；文件地址都写在 YAML 里，以那里为准。
  */
-import { INK_NOTEBOOKS, PAGE_SIZES, type PageSizeKind, type Paper, type PaperKind } from '../../ink/types'
+import { INK_NOTEBOOKS, PAGE_SIZES, isLocalBackground, type InkLink, type PageSizeKind, type Paper, type PaperKind } from '../../ink/types'
+import { normalizeDoc } from '../../ink/core/doc'
 
 /** 封面花纹：纯色、圆点、条纹、格子、樱花 */
 export type CoverStyle = 'plain' | 'dots' | 'stripes' | 'gingham' | 'sakura'
@@ -30,6 +31,16 @@ export interface NotebookPage {
   thumb: string
   /** 这一页最后发布的时间 'YYYY-MM-DD HH:mm:ss'（本地时间） */
   updated: string
+  /**
+   * 页面上能点的区域（导入的 PDF 里的页签、目录），和 InkDoc.links 一样；page 是这本里另一页的 id。
+   * 写进 YAML，访客不用下载每一页的 JSON 就能点着跳页
+   */
+  links?: InkLink[]
+  /**
+   * 这一页的背景图 'local:<名字>'（导入 PDF 时的那一页）。图本身只在导入它的设备上，不发布；
+   * 这里只记个名字，博主的设备据此知道哪些页有背景、删页时哪些背景图还有人用
+   */
+  background?: string
 }
 
 export interface Notebook {
@@ -237,6 +248,24 @@ function safePath(value: unknown): string {
   return /^\/(?!\/)[^\s"'<>\\]*$/.test(s) && !s.includes('..') ? s : ''
 }
 
+/**
+ * 页面上能点的区域：借 normalizeDoc 的检查（位置、网址只认 http/https、最多 300 块），
+ * 再把数字留 1 位小数，YAML 短一些
+ */
+export function cleanPageLinks(raw: unknown, width: number, height: number): InkLink[] {
+  if (!Array.isArray(raw) || !raw.length) return []
+  let links: InkLink[] = []
+  try {
+    links = normalizeDoc({ version: 1, width, height, paper: {}, items: [], links: raw }).links ?? []
+  } catch {
+    return []
+  }
+  const r = (v: number) => Math.round(v * 10) / 10
+  return links
+    .filter((l) => !l.page || PAGE_ID_RE.test(l.page))
+    .map((l) => ({ x: r(l.x), y: r(l.y), width: Math.max(0.1, r(l.width)), height: Math.max(0.1, r(l.height)), ...(l.page ? { page: l.page } : { url: l.url }) }))
+}
+
 function positive(value: unknown): number {
   const n = Math.round(Number(value))
   return Number.isFinite(n) && n > 0 && n <= 10000 ? n : 0
@@ -274,7 +303,7 @@ export function normalizeNotebook(raw: unknown, slug: string, warn: (msg: string
     const height = positive(p.height)
     if (!width || !height) warn(`第 ${i + 1} 页没写 width、height，按 A4 竖版处理`)
     const preview = safePath(p.preview)
-    pages.push({
+    const page: NotebookPage = {
       id,
       width: width || PAGE_SIZES['a4-portrait'].width,
       height: height || PAGE_SIZES['a4-portrait'].height,
@@ -283,7 +312,11 @@ export function normalizeNotebook(raw: unknown, slug: string, warn: (msg: string
       preview: preview || svg,
       thumb: safePath(p.thumb) || preview || svg,
       updated: normalizeStamp(p.updated)
-    })
+    }
+    const links = cleanPageLinks(p.links, page.width, page.height)
+    if (links.length) page.links = links
+    if (isLocalBackground(p.background)) page.background = p.background
+    pages.push(page)
   })
 
   const created = normalizeDate(o.created)

@@ -2,7 +2,7 @@
  * 笔记本数据文件（YAML）的读和写。构建时在 Node 里用；浏览器里只有博主改笔记本时才按需下载（yaml 这个库不小）。
  * 写回去时保留文件开头的注释，字段按固定顺序写，方便手动改。
  */
-import { parse, stringify } from 'yaml'
+import { Document, isMap, isSeq, parse, visit } from 'yaml'
 import { normalizeNotebook, type Notebook } from './notebook'
 
 /** 新建笔记本时写在文件开头的说明 */
@@ -13,7 +13,9 @@ export const DEFAULT_HEADER = `# 一本手写笔记本一个文件，文件名�
 # paper 新加的页用的纸：kind（blank 空白、lined 横线、grid 方格、dotted 点阵）和 color 纸的颜色
 # size 新加的页的大小（a4-portrait A4 竖版、a4-landscape A4 横版、wide 16:9 宽屏）；example: true 是示例笔记本，可以删掉
 # pages 每一页，按显示顺序：id 页的编号；width、height 页面大小；
-#   json 能接着改的原始数据、svg 网站上显示的、preview 整页的位图、thumb 缩略图（docs/public 下面的路径）；updated 这一页最后发布的时间`
+#   json 能接着改的原始数据、svg 网站上显示的、preview 整页的位图、thumb 缩略图（docs/public 下面的路径）；updated 这一页最后发布的时间；
+#   导入 PDF 的页还有：background 背景图的名字（local:...，图只存在导入它的设备上，不发布）；
+#   links 页上能点的区域（页签、目录），每块一行：x、y、width、height 位置（页面单位），page 跳到哪一页（页 id）或 url 打开的网址`
 
 /** 解析一个笔记本文件。YAML 写错了会抛出错误（message 是 yaml 库的英文说明） */
 export function parseNotebookYaml(text: string, slug: string, warn?: (msg: string) => void): Notebook {
@@ -44,10 +46,19 @@ export function notebookToYaml(nb: Notebook, header: string = DEFAULT_HEADER): s
       svg: p.svg,
       preview: p.preview,
       thumb: p.thumb,
-      updated: p.updated
+      updated: p.updated,
+      ...(p.background ? { background: p.background } : {}),
+      ...(p.links?.length ? { links: p.links.map((l) => ({ x: l.x, y: l.y, width: l.width, height: l.height, ...(l.page ? { page: l.page } : { url: l.url }) })) } : {})
     }))
   }
-  const body = stringify(data, { lineWidth: 0 })
+  const doc = new Document(data)
+  // 能点的区域一块写一行（{ x: 1, y: 2, ... }），一页几十块时文件不会太长
+  visit(doc, {
+    Pair(_, pair) {
+      if ((pair.key as { value?: unknown })?.value === 'links' && isSeq(pair.value)) for (const it of pair.value.items) if (isMap(it)) it.flow = true
+    }
+  })
+  const body = doc.toString({ lineWidth: 0 })
   const head = header.trim()
   return head ? `${head}\n\n${body}` : body
 }

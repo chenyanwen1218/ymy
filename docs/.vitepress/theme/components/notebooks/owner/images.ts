@@ -1,11 +1,14 @@
 /*
  * 手写页里的图片：写的时候插进来的先存在浏览器里（drafts.ts 的 images 表），发布时跟着页一起提交到 /ink/images/。
  * 找一张图片的顺序：浏览器里待发布的 → 网站上的 → 仓库里的（刚发布、网站还没更新时只有仓库里有）。
+ * 背景图（导入的 PDF 页面，'local:<名字>'）只在这台设备上找（ink/pdf/backgrounds.ts），找不到就是 null，不去网上找。
  */
 import { withBase } from 'vitepress'
 import type { InkImageResolver, InkImageStore } from '../../../ink/types'
 import { INK_IMAGES, inkRepoPath } from '../../../ink/types'
 import { isInkImageSrc, randomInkId } from '../../../ink/core/doc'
+import { isLocalBackground } from '../../../ink/types'
+import { getBackground } from '../../../ink/pdf/backgrounds'
 import type { useOwner } from '../../../composables/useOwner'
 import { getImage, putImage } from './drafts'
 
@@ -48,6 +51,8 @@ export function createImageResolver(owner: Owner): InkImageResolver {
     return null
   }
   return (src) => {
+    // 背景图：只在这台设备上（每次都问一下，重新导入补上以后马上就有）
+    if (isLocalBackground(src)) return getBackground(src).catch(() => null)
     // 只认手写页能用的图片地址（/ink/images/<名字>.webp 这样的），别的地址不去下载
     if (!isInkImageSrc(src)) return Promise.resolve(null)
     let got = cache.get(src)

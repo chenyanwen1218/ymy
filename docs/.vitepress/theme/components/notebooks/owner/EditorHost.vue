@@ -6,9 +6,9 @@
  * 每改一笔，停下来半秒就存进浏览器（drafts.ts），换页、关掉、切到别的应用时马上存；
  * 改回和网站上一模一样时删掉草稿。打开一页的顺序：浏览器里的草稿 → 这个标签页里刚发布的 → 仓库里的 → 网站上的。
  * 开着编辑器时按手机、平板的返回键只关掉编辑器，不离开这一页。
+ * 导入 PDF 的页上有页签（能点的区域）：用手指点一下，先存好这一页，再跳到它指的那一页，和在页面列表里点一样。
  */
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { withBase } from 'vitepress'
 import ChevronLeft from 'lucide-vue-next/dist/esm/icons/chevron-left.js'
 import ChevronRight from 'lucide-vue-next/dist/esm/icons/chevron-right.js'
 import FilePlus from 'lucide-vue-next/dist/esm/icons/file-plus.js'
@@ -18,25 +18,27 @@ import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
 import CircleAlert from 'lucide-vue-next/dist/esm/icons/circle-alert.js'
 import X from 'lucide-vue-next/dist/esm/icons/x.js'
 import type { InkDoc, InkImageResolver } from '../../../ink/types'
-import { inkRepoPath } from '../../../ink/types'
 import { normalizeDoc } from '../../../ink/core/doc'
 import { installOwnerStyles } from './styles'
 import { deleteDrafts, getDraft, putDraft, type PageDraft } from './drafts'
 import { storeImage } from './images'
 import {
   addPage,
+  backgroundHere,
+  backgroundOf,
   canonical,
+  checkBackgrounds,
   editorRequest,
   hideDraft,
   parseDraft,
   publishedPages,
   publishRequest,
   renderPreview,
-  sessionDocs,
   showDraft
 } from './state'
 import { showToast } from './toast'
-import { versioned, type Notebook, type NotebookPage } from '../notebook'
+import { loadPublishedJson as loadJson } from './pdf'
+import type { Notebook, NotebookPage } from '../notebook'
 import { draftKey, draftPages, fileUrl, type PageView } from '../store'
 import { errorText } from '../../../writer/composables/utils'
 import { useOwner } from '../../../composables/useOwner'
@@ -96,19 +98,8 @@ function publishedPage(id: string): NotebookPage | null {
   return props.notebook.pages.find((p) => p.id === id) ?? null
 }
 
-async function loadPublishedJson(p: NotebookPage): Promise<string> {
-  const mine = sessionDocs.get(p.json)
-  if (mine) return mine
-  try {
-    const file = await owner.readFile(inkRepoPath(p.json))
-    if (file) return file.text
-  } catch {
-    /* 连不上仓库：用网站上的 */
-  }
-  const res = await fetch(withBase(versioned(p.json, p.updated)))
-  if (!res.ok) throw new Error(`这一页的文件没找到（${res.status}），刷新页面再试试。`)
-  return res.text()
-}
+/** 网站上这一页的 JSON：这个标签页里刚发布的 → 仓库里的 → 网站上的 */
+const loadPublishedJson = (p: NotebookPage) => loadJson(owner, p)
 
 async function loadPage(id: string): Promise<boolean> {
   loading.value = true
@@ -271,6 +262,19 @@ watch(
   }
 )
 
+/* ---------- 点了页上能点的区域（页签、目录） ---------- */
+function onLink(link: { page?: string; url?: string }) {
+  if (link.page) {
+    if (props.pages.some((p) => p.id === link.page)) go(link.page)
+    else showToast('这个页签指的那一页已经不在这本里了。')
+    return
+  }
+  const url = link.url ?? ''
+  // 只开 http、https 的网址，先问一下，免得写字时手指碰到就跳走
+  if (/^https?:///i.test(url) && window.confirm(`在新标签页里打开这个网址吗？
+${url}`)) window.open(url, '_blank', 'noopener,noreferrer')
+}
+
 /* ---------- 页面列表 ---------- */
 const listOpen = ref(false)
 const listToggle = ref<HTMLButtonElement | null>(null)
@@ -279,6 +283,7 @@ const listPanel = ref<HTMLElement | null>(null)
 async function toggleList() {
   listOpen.value = !listOpen.value
   if (!listOpen.value) return
+  checkBackgrounds(props.pages.map(backgroundOf))
   await nextTick()
   listPanel.value?.querySelector<HTMLElement>('[aria-current="true"]')?.focus()
 }
@@ -311,7 +316,9 @@ async function dropIfEmptyNew(id: string) {
   const d = await getDraft(key).catch(() => undefined)
   if (!d?.isNew) return false
   try {
-    if (parseDraft(d).items.length) return false
+    const page = parseDraft(d)
+    // 导入 PDF 的页一笔没写也要留着（它有背景图和页签）
+    if (page.items.length || page.paper.image || page.links?.length) return false
   } catch {
     return false
   }
@@ -416,6 +423,7 @@ onBeforeUnmount(() => {
     :title="title"
     @update:model-value="onChange"
     @close="close"
+    @link="onLink"
   >
     <template #bar-end>
       <div class="nb-ebar">
@@ -483,6 +491,9 @@ onBeforeUnmount(() => {
               </span>
               <span class="nb-plist__label">第 {{ p.n }} 页</span>
               <span v-if="p.draft" class="nb-plist__badge">{{ p.page ? '改过' : '新的' }}</span>
+              <span v-if="backgroundOf(p)" class="nb-plist__bg" :class="{ 'is-missing': backgroundHere.get(backgroundOf(p)) === false }">
+                {{ backgroundHere.get(backgroundOf(p)) === false ? '背景不在这台设备上' : '背景在这台设备上' }}
+              </span>
             </button>
           </li>
         </ol>

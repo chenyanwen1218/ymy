@@ -508,3 +508,80 @@
     transition: none;
   }
 }
+
+/* ---------- 导入 PDF 的页：背景图在不在这台设备上 ---------- */
+.nb-bgchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blog-text-3) 12%, transparent);
+  color: var(--blog-text-2);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.nb-bgmiss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  flex: 1 1 100%;
+  order: 1;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #e0a33a 14%, transparent);
+  color: var(--blog-text-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.nb-bgmiss svg {
+  flex: none;
+  color: #b7791f;
+}
+.nb-bgmiss .ao-link-btn {
+  min-height: 36px;
+  color: var(--blog-accent);
+}
+.nb-pdf__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.nb-pdf__where {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--blog-accent-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.nb-pdf__where dt {
+  color: var(--blog-text-3);
+}
+.nb-pdf__where dd {
+  margin: 0;
+  color: var(--blog-text);
+}
+/* 编辑器的页面列表（固定的浅色面板） */
+.nb-plist__bg {
+  position: absolute;
+  left: 10px;
+  bottom: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(64, 35, 52, 0.72);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.nb-plist__bg.is-missing {
+  background: #b7791f;
+}

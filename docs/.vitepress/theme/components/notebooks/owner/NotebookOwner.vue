@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /*
- * 一本笔记本页面上的博主工具：「加一页」「改信息」「删除笔记本」，没发布的页的提示条（继续写、发布、全部放弃），
+ * 一本笔记本页面上的博主工具：「加一页」「导入 PDF」「导出 PDF」「改信息」「删除笔记本」，没发布的页的提示条（继续写、发布、全部放弃），
  * 以及发布弹窗和全屏的手写编辑器（点某一页的「写这一页」时打开）。
  * 草稿存在这台设备的浏览器里，打开页面时读出来，没发布的页在下面的列表里显示草稿的样子。
  */
@@ -14,16 +14,19 @@ import Undo2 from 'lucide-vue-next/dist/esm/icons/undo-2.js'
 import Check from 'lucide-vue-next/dist/esm/icons/check.js'
 import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
 import CircleAlert from 'lucide-vue-next/dist/esm/icons/circle-alert.js'
+import FileUp from 'lucide-vue-next/dist/esm/icons/file-up.js'
+import FileDown from 'lucide-vue-next/dist/esm/icons/file-down.js'
 import NbDialog from './NbDialog.vue'
 import NotebookForm from './NotebookForm.vue'
 import PublishDialog from './PublishDialog.vue'
 import { installOwnerStyles } from './styles'
 import { afterCommitHint, deleteNotebook, updateNotebook, type NotebookInput } from './actions'
 import { clone, readLatest } from './actions'
-import { addPage, busy, discardDrafts, editorRequest, loadDrafts, openEditor, publishRequest, rememberDeployed, showRepoFiles } from './state'
+import { addPage, backgroundOf, busy, checkBackgrounds, discardDrafts, editorRequest, loadDrafts, openEditor, publishRequest, rememberDeployed, showRepoFiles } from './state'
 import { createImageResolver } from './images'
 import { listDrafts, storageMode } from './drafts'
 import { cleanupImages } from './publish'
+import { cleanupBackgrounds } from './pdf'
 import { showToast } from './toast'
 import type { Notebook } from '../notebook'
 import { deletedNotebooks, sessionNotebooks, type PageView } from '../store'
@@ -34,6 +37,8 @@ installOwnerStyles()
 
 // 编辑器的代码不小，点「写这一页」时才下载
 const EditorHost = defineAsyncComponent(() => import('./EditorHost.vue'))
+const ImportPdfDialog = defineAsyncComponent(() => import('./ImportPdfDialog.vue'))
+const ExportPdfDialog = defineAsyncComponent(() => import('./ExportPdfDialog.vue'))
 
 /** built：网站构建时的这一本（它列出的页，文件网站上已经有了） */
 const props = defineProps<{ notebook: Notebook; built: Notebook | null; pages: PageView[] }>()
@@ -69,6 +74,24 @@ async function syncFromRepo() {
     }
     /* 其他情况（连不上）：按网站上的显示 */
   }
+}
+
+// 导入 PDF 的页：查一下背景图在不在这台设备上（不在的页下面有提示）
+watch(
+  () => props.pages.map(backgroundOf).join(','),
+  () => checkBackgrounds(props.pages.map(backgroundOf)),
+  { immediate: true }
+)
+
+/* ---------- 导入、导出 PDF ---------- */
+const importing = ref(false)
+const exporting = ref(false)
+
+/** 导入好了：滚到导入的第一页 */
+function afterImport(firstPage: string) {
+  const n = props.pages.find((p) => p.id === firstPage)?.n
+  const el = n ? document.getElementById(`page-${n}`) : null
+  el?.scrollIntoView({ block: 'start' })
 }
 
 // 删页、调顺序以后从仓库读来的数据里可能有网站上还没有的页（别的设备刚发布的）：它们的文件也从仓库读
@@ -173,8 +196,10 @@ async function removeNotebook() {
     const { title, slug } = props.notebook
     await deleteNotebook(owner, props.notebook)
     const mine = await listDrafts(slug)
+    const backgrounds = props.pages.map(backgroundOf)
     await discardDrafts(mine.map((d) => d.key))
     cleanupImages()
+    cleanupBackgrounds(owner, backgrounds)
     confirmDelete.value = false
     showToast(`笔记本「${title}」删掉了。${afterCommitHint(owner)}`)
   } catch (e) {
@@ -191,8 +216,10 @@ const confirmDiscard = ref(false)
 async function discardAll() {
   try {
     const mine = await listDrafts(props.notebook.slug)
+    const backgrounds = props.pages.map(backgroundOf)
     await discardDrafts(mine.map((d) => d.key))
     cleanupImages()
+    cleanupBackgrounds(owner, backgrounds)
     confirmDiscard.value = false
     showToast('没发布的修改都放弃了，页面回到网站上的样子。')
   } catch (e) {
@@ -208,6 +235,14 @@ const editorOpen = computed(() => editorRequest.value?.slug === props.notebook.s
     <button type="button" class="blog-btn ao-btn" :disabled="adding" @click="addAtEnd">
       <component :is="adding ? LoaderCircle : FilePlus" :class="{ 'ao-spin': adding }" :size="16" aria-hidden="true" />
       <span>加一页</span>
+    </button>
+    <button type="button" class="blog-btn is-ghost ao-btn" :disabled="busy" @click="importing = true">
+      <FileUp :size="16" aria-hidden="true" />
+      <span>导入 PDF</span>
+    </button>
+    <button type="button" class="blog-btn is-ghost ao-btn" :disabled="busy || !pages.length" @click="exporting = true">
+      <FileDown :size="16" aria-hidden="true" />
+      <span>导出 PDF</span>
     </button>
     <button type="button" class="blog-btn is-ghost ao-btn" :disabled="busy" @click="startEdit">
       <Settings2 :size="16" aria-hidden="true" />
@@ -292,6 +327,9 @@ const editorOpen = computed(() => editorRequest.value?.slug === props.notebook.s
       </button>
     </template>
   </NbDialog>
+
+  <ImportPdfDialog v-if="importing" :notebook="notebook" :pages="pages" :resolve-image="resolveImage" @imported="afterImport" @close="importing = false" />
+  <ExportPdfDialog v-if="exporting" :notebook="notebook" :pages="pages" :resolve-image="resolveImage" @close="exporting = false" />
 
   <PublishDialog v-if="publishRequest === notebook.slug" :notebook="notebook" :pages="pages" :resolve-image="resolveImage" @close="publishRequest = null" />
 

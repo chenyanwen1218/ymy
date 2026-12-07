@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /*
  * 一本手写笔记本 /notebooks/<网址名>：名字、介绍、日期，下面一页接一页往下排，旁边（手机和平板上是上面）是页面目录，
- * 点缩略图跳到那一页。每一页用 InkViewer 显示：滚到附近才加载，胶带点一下揭开。
+ * 点缩略图跳到那一页。每一页用 InkViewer 显示：滚到附近才加载，胶带点一下揭开；
+ * 导入 PDF 的页上有页签（YAML 里的 links），点一下跳到它指的那一页，网址在新标签页里打开。
  * 数据由 docs/notebooks/[slug].paths.ts 放在这个页面的 params.notebook 里。
  * 博主模式下可以加页、写页、调顺序、删页、改信息、发布（owner/ 里的组件，只在博主的浏览器里才下载）；
  * 这台设备上没发布的页显示草稿的样子，标着「没发布」。
@@ -59,14 +60,47 @@ const list = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
 function jump(e: MouseEvent, n: number) {
+  if (document.getElementById(`page-${n}`)) e.preventDefault()
+  scrollToPage(n)
+}
+
+function scrollToPage(n: number) {
   const el = document.getElementById(`page-${n}`)
   if (!el) return
-  e.preventDefault()
   el.scrollIntoView({ behavior: prefersReducedMotion.value ? 'auto' : 'smooth', block: 'start' })
   history.replaceState(history.state, '', `#page-${n}`)
   current.value = n
   // 读屏软件和键盘：焦点移到那一页上
   el.focus({ preventScroll: true })
+}
+
+/* ---------- 页上能点的区域（导入的 PDF 里的页签） ---------- */
+
+/** 给 InkViewer 的能点的区域：跳页的写上「跳到第 N 页」，指向这本里没有的页的不要 */
+function linksOf(p: PageView) {
+  const list = p.page?.links
+  if (!list?.length) return undefined
+  const numbers = new Map(pages.value.map((x) => [x.id, x.n]))
+  const out = []
+  for (const l of list) {
+    const box = { x: l.x, y: l.y, width: l.width, height: l.height }
+    if (l.page) {
+      const n = numbers.get(l.page)
+      if (n) out.push({ ...box, page: l.page, label: `跳到第 ${n} 页` })
+    } else if (l.url) {
+      out.push({ ...box, url: l.url, label: '打开链接' })
+    }
+  }
+  return out.length ? out : undefined
+}
+
+function onLink(link: { page?: string; url?: string }) {
+  if (link.page) {
+    const n = pages.value.find((x) => x.id === link.page)?.n
+    if (n) scrollToPage(n)
+  } else if (link.url && /^https?:///i.test(link.url)) {
+    window.open(link.url, '_blank', 'noopener,noreferrer')
+  }
 }
 
 /** 目录里正在看的那一页滚到看得见的地方（只滚目录本身，不动整个页面） */
@@ -187,6 +221,8 @@ onBeforeUnmount(() => observer?.disconnect())
                 :width="p.page.width"
                 :height="p.page.height"
                 :alt="alt(p)"
+                :links="linksOf(p)"
+                @link="onLink"
               />
             </div>
             <div class="nb-page__foot">
