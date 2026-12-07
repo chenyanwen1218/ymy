@@ -24,7 +24,9 @@ import {
   TextQuote,
   Type,
 } from 'lucide-vue-next'
+import PenLine from 'lucide-vue-next/dist/esm/icons/pen-line.js'
 import SlashMenu from './SlashMenu.vue'
+import { canDraw, startDrawing } from './ink.ts'
 import { CALLOUT_META } from './callouts.ts'
 import {
   insertAtomBlock,
@@ -176,6 +178,37 @@ function buildItems(hooks: SlashHooks): SlashItem[] {
       },
     },
     {
+      // 全屏画一页手写，画完像图片一样插进来（见 ink.ts）
+      id: 'ink',
+      label: '手写',
+      hint: '',
+      icon: PenLine,
+      group: '插入',
+      keywords: [
+        '手写',
+        'shouxie',
+        'sx',
+        '手绘',
+        'shouhui',
+        'sh',
+        '画图',
+        'huatu',
+        'ht',
+        '画',
+        'hua',
+        '涂鸦',
+        'tuya',
+        'draw',
+        'drawing',
+        'ink',
+        'pencil',
+        'pen',
+        'handwriting',
+        'sketch',
+      ],
+      run: (e, r) => startDrawing(e, r),
+    },
+    {
       id: 'mathBlock',
       label: '公式',
       hint: '$$',
@@ -246,7 +279,9 @@ function allowAt({ state, range }: { state: Editor['state']; range: Range }) {
 
 export function createSlashExtension(hooks: SlashHooks, container: () => HTMLElement | null) {
   const allItems = buildItems(hooks)
-  const visibleItems = () => allItems.filter((i) => i.id !== 'image' || hooks.canUpload())
+  // 「手写」和「图片」一样要能插图，还要在写作台的编辑页里（有地方存待上传的手写页）
+  const visibleItems = () =>
+    allItems.filter((i) => (i.id !== 'image' && i.id !== 'ink') || (hooks.canUpload() && (i.id !== 'ink' || canDraw())))
 
   const render = () => {
     let renderer: VueRenderer | null = null
