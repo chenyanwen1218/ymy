@@ -479,10 +479,14 @@ function openPreview() {
 // ---------- 快捷键、离开页面 ----------
 
 function onKeydown(e: KeyboardEvent) {
-  // 手写编辑器开着（盖满了屏幕）：快捷键都交给它，不然发布框会在它后面打开、看不见
-  if (inkEditing.value) return
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
   const key = e.key.toLowerCase()
+  // 手写编辑器开着（盖满了屏幕）：快捷键都交给它，不然发布框会在它后面打开、看不见。
+  // Ctrl+S 还是拦下来，不弹出浏览器的「保存网页」
+  if (inkEditing.value) {
+    if (key === 's') e.preventDefault()
+    return
+  }
   if (key === 's') {
     // 编辑页里 Ctrl+S 总是拦下来，不弹出浏览器的「保存网页」
     e.preventDefault()
