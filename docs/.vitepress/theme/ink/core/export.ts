@@ -79,10 +79,18 @@ async function blobToImage(blob: Blob): Promise<CanvasImageSource> {
   }
 }
 
-/** 把这一页用到的图片都加载好，给 drawDoc 用（键是 ImageItem.src）。加载不了的跳过（画成灰框） */
-export async function loadInkImages(doc: InkDoc, resolveImage: InkImageResolver): Promise<Map<string, CanvasImageSource>> {
+/**
+ * 把这一页用到的图片都加载好，给 drawDoc 用（键是 ImageItem.src）。加载不了的跳过（画成灰框）。
+ * background 为 true 时，背景图（Paper.image，键是 local:<名字>）也加载；默认不加载，免得发布用的图里带上它
+ */
+export async function loadInkImages(
+  doc: InkDoc,
+  resolveImage: InkImageResolver,
+  opts: { background?: boolean } = {}
+): Promise<Map<string, CanvasImageSource>> {
   const map = new Map<string, CanvasImageSource>()
   const srcs = [...new Set(doc.items.filter((it) => it.type === 'image').map((it) => (it as { src: string }).src))]
+  if (opts.background && doc.paper.image) srcs.push(doc.paper.image)
   await Promise.all(
     srcs.map(async (src) => {
       try {
@@ -139,18 +147,24 @@ export function canEncodeWebp(): Promise<boolean> {
 /** 整页画成位图，宽 width 像素（高按比例），胶带盖着 */
 export async function renderRaster(
   doc: InkDoc,
-  opts: { width: number; resolveImage?: InkImageResolver; images?: Map<string, CanvasImageSource> }
+  opts: {
+    width: number
+    resolveImage?: InkImageResolver
+    images?: Map<string, CanvasImageSource>
+    /** 把背景图（导入的 PDF 页面）也画进去。只有导出 PDF 这类留在自己设备上的用法才传 true；发布用的位图不要 */
+    withBackground?: boolean
+  }
 ): Promise<InkRaster> {
   // 高按没取整的宽算，长边正好是要的数（例如竖版 A4 的预览图高正好 1600）
   const w = Math.max(1, Math.round(opts.width))
   const h = Math.max(1, Math.round((doc.height / doc.width) * opts.width))
-  const images = opts.images ?? (opts.resolveImage ? await loadInkImages(doc, opts.resolveImage) : new Map())
+  const images = opts.images ?? (opts.resolveImage ? await loadInkImages(doc, opts.resolveImage, { background: opts.withBackground }) : new Map())
   const canvas = canvasOf(w, h)
   try {
     const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
     if (!ctx) throw new Error('浏览器画不了图（canvas 不能用）。')
     // 取整以后横竖的比例差一点点，按大的那个画，纸铺满整张图（JPEG 边上不会有黑线）
-    drawDoc(ctx, doc, { scale: Math.max(w / doc.width, h / doc.height), images, tapeOpacity: 1 })
+    drawDoc(ctx, doc, { scale: Math.max(w / doc.width, h / doc.height), images, tapeOpacity: 1, background: !!opts.withBackground })
     if (await canEncodeWebp()) {
       const webp = await encode(canvas, 'image/webp', 0.86)
       if (webp?.type === 'image/webp') return { blob: webp, ext: 'webp', width: w, height: h }

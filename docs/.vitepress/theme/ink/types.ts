@@ -31,8 +31,23 @@ export type PaperKind = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell'
 
 export interface Paper {
   kind: PaperKind
-  /** 纸的颜色，'#rrggbb' */
+  /** 纸的颜色，'#rrggbb'。有背景图时，背景图看不到的地方（和没发布的背景）就是这个颜色，导入时取 PDF 页面的主色 */
   color: string
+  /**
+   * 背景图：导入的 PDF 页面。写成 'local:<名字>'（名字是小写字母、数字和短横线，最长 64 个字），
+   * 图存在导入它的那台设备的浏览器里（ink/pdf/backgrounds.ts），不发布到网站。
+   * 发布出去的 SVG、位图和缩略图里都没有它，访客看到的是笔迹铺在 color 这种颜色的纸上；
+   * 别的设备打开这一页也找不到图，同样只显示 color。导出 PDF 时才把它画进去。
+   * 有背景图时 kind 一般是 'blank'。
+   */
+  image?: string
+}
+
+/** 背景图地址的写法：local:<名字> */
+export const LOCAL_BACKGROUND = /^local:[a-z0-9][a-z0-9-]{0,63}$/
+
+export function isLocalBackground(src: unknown): src is string {
+  return typeof src === 'string' && LOCAL_BACKGROUND.test(src)
 }
 
 /** 钢笔、圆珠笔、毛笔都有压感；荧光笔是半透明的，画在其他笔迹下面 */
@@ -129,6 +144,21 @@ export interface InkDoc {
   height: number
   paper: Paper
   items: InkItem[]
+  /** 这一页上能点的地方（PDF 里的页签、目录）；点一下跳到笔记本里的另一页，或者打开网址。不画出来，只是一块块看不见的区域 */
+  links?: InkLink[]
+}
+
+/**
+ * 页面上一块能点的区域（页面单位，左上角为原点）。
+ * page：跳到同一本笔记本里的哪一页（那一页的 id）；url：打开的网址（只认 http、https）。两个只写一个
+ */
+export interface InkLink {
+  x: number
+  y: number
+  width: number
+  height: number
+  page?: string
+  url?: string
 }
 
 /** 把图片地址（ImageItem.src）变成能显示的东西：Blob，或者能直接给 <img> 用的地址；找不到返回 null */

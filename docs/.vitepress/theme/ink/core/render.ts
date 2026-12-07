@@ -21,6 +21,11 @@ export interface DrawOptions {
   tapeOpacity?: number
   /** 画不画纸，默认画 */
   paper?: boolean
+  /**
+   * 画不画背景图（导入的 PDF 页面，Paper.image）：默认画（编辑器、导出 PDF 要）。
+   * 发布出去的位图（预览、缩略图）一律传 false；背景图只留在这台设备上。图不在 images 里时也不画
+   */
+  background?: boolean
 }
 
 /** 文字框用的字体（导出的 SVG 在 <img> 里显示时用不了网页字体，只能用系统字体） */
@@ -772,8 +777,26 @@ export function drawItems(ctx: Ctx2D, items: InkItem[], opts: DrawOptions) {
 
 /** 画整页：纸 + 所有东西。画布左上角就是页面左上角 */
 export function drawDoc(ctx: Ctx2D, doc: InkDoc, opts: DrawOptions) {
-  if (opts.paper !== false) drawPaper(ctx, doc, opts.scale)
+  if (opts.paper !== false) {
+    drawPaper(ctx, doc, opts.scale)
+    if (opts.background !== false) drawPaperImage(ctx, doc, opts.scale, opts.images)
+  }
   drawItems(ctx, doc.items, opts)
+}
+
+/**
+ * 画背景图（Paper.image）：铺满整页，画在纸上、笔迹下面。images 里按地址（local:<名字>）找，没有就不画（只剩纸的颜色）。
+ * 编辑器自己分层画纸的话，在画完纸以后调它
+ */
+export function drawPaperImage(ctx: Ctx2D, doc: InkDoc, scale: number, images?: Map<string, CanvasImageSource>) {
+  const src = doc.paper.image
+  const img = src ? images?.get(src) : undefined
+  if (!img) return
+  ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img, 0, 0, doc.width * scale, doc.height * scale)
+  ctx.restore()
 }
 
 /* ---------- SVG ---------- */

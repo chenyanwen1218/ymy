@@ -15,7 +15,9 @@ import {
   type ShapeItem,
   type StrokeItem,
   type TapeItem,
-  type TextItem
+  type TextItem,
+  type InkLink,
+  isLocalBackground
 } from '../types'
 
 /** 默认的纸：白色方格 */
@@ -25,6 +27,12 @@ export const DEFAULT_PAPER: Paper = { kind: 'grid', color: '#ffffff' }
 export function createDoc(size: PageSizeKind = 'a4-portrait', paper: Partial<Paper> = {}): InkDoc {
   const { width, height } = PAGE_SIZES[size]
   return { version: 1, width, height, paper: { ...DEFAULT_PAPER, ...paper }, items: [] }
+}
+
+/** 新建一页空白的手写，大小自己定（导入 PDF 时按每一页的比例建）。宽高限制在 INK_LIMITS 里 */
+export function createPageDoc(width: number, height: number, paper: Partial<Paper> = {}): InkDoc {
+  const clamp = (v: number) => Math.min(INK_LIMITS.pageMax, Math.max(INK_LIMITS.pageMin, Math.round(v)))
+  return { version: 1, width: clamp(width), height: clamp(height), paper: { ...DEFAULT_PAPER, ...paper }, items: [] }
 }
 
 /** 8 位小写字母和数字，第一位是字母，例如 k3j9x2ab（笔迹、图片、手写页的名字都用它） */
@@ -63,6 +71,10 @@ export const INK_LIMITS = {
   textLength: 5000,
   /** 坐标离页面原点不超过多远（页面单位） */
   coord: 100000,
+  /** 一页上最多多少块能点的区域 */
+  links: 300,
+  /** 能点的网址最长多少个字 */
+  urlLength: 500,
   /** 页面的宽、高 */
   pageMin: 100,
   pageMax: 10000
@@ -134,6 +146,8 @@ export function normalizeDoc(raw: unknown): InkDoc {
     kind: PAPER_KINDS.includes(rp.kind as PaperKind) ? (rp.kind as PaperKind) : DEFAULT_PAPER.kind,
     color: isColor(rp.color) ? rp.color : DEFAULT_PAPER.color
   }
+  // 背景图只认 local:<名字>（别的写法，例如网址，一律不要）
+  if (isLocalBackground(rp.image)) paper.image = rp.image
   const items: InkItem[] = []
   const ids = new Set<string>()
   let totalPoints = 0
@@ -154,7 +168,30 @@ export function normalizeDoc(raw: unknown): InkDoc {
     ids.add(item.id)
     items.push(item)
   }
-  return { version: 1, width: r.width, height: r.height, paper, items }
+  const out: InkDoc = { version: 1, width: r.width, height: r.height, paper, items }
+  const links = cleanLinks(r.links, r.width, r.height)
+  if (links.length) out.links = links
+  return out
+}
+
+/** 页面上能点的区域：位置要在页面附近，跳转的页写页的 id，网址只认 http、https；不对的去掉，多的截掉 */
+function cleanLinks(raw: unknown, pageW: number, pageH: number): InkLink[] {
+  if (!Array.isArray(raw)) return []
+  const out: InkLink[] = []
+  for (const l of raw) {
+    if (out.length >= INK_LIMITS.links) break
+    if (!l || typeof l !== 'object') continue
+    const r = l as Record<string, unknown>
+    const w = positive(r.width, pageW * 2)
+    const h = positive(r.height, pageH * 2)
+    if (!isCoord(r.x) || !isCoord(r.y) || w === null || h === null) continue
+    const link: InkLink = { x: r.x, y: r.y, width: w, height: h }
+    if (typeof r.page === 'string' && ID.test(r.page)) link.page = r.page
+    else if (typeof r.url === 'string' && r.url.length <= INK_LIMITS.urlLength && /^https?:\/\/[^\s"'<>]+$/i.test(r.url)) link.url = r.url
+    else continue
+    out.push(link)
+  }
+  return out
 }
 
 /** 检查一样东西，认得出就返回干净的新对象（id 先原样带上，外面再检查） */
