@@ -671,7 +671,8 @@ function svgShape(it: ShapeItem): string {
 function svgImage(it: ImageItem): string {
   const cx = it.x + it.width / 2
   const cy = it.y + it.height / 2
-  const transform = it.rotation ? ` transform="rotate(${n1(it.rotation)} ${n1(cx)} ${n1(cy)})"` : ''
+  // 角度保留 2 位小数：大图片转过以后，边上也和 canvas 上画的对得上
+  const transform = it.rotation ? ` transform="rotate(${n2(it.rotation)} ${n1(cx)} ${n1(cy)})"` : ''
   const box = `x="${n1(it.x)}" y="${n1(it.y)}" width="${n1(it.width)}" height="${n1(it.height)}"`
   // 只写网站里的图片地址（/ink/images/...），别的地址不写进去，换成灰框
   if (!isInkImageSrc(it.src)) return `<rect ${box} fill="#78788c" fill-opacity=".15"${transform}/>`
