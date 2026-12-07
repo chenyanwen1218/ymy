@@ -4,6 +4,7 @@
  * - 双指缩放、单指拖动；电脑上滚轮（触控板双指捏合）缩放、按住拖动；双击（双点）在原大和放大之间切换
  * - 键盘：+ / - 缩放，0 恢复，方向键移动，Esc 关掉；Tab 只在这一层里转
  * - 胶带照样点一下揭开、再点一下盖上（和文章里那一份同步）
+ * - 能点的区域（links）照样能点：发出 link，InkViewer 先关掉全屏再交给宿主。和胶带叠着时点的是胶带
  * 放大靠改 SVG 的 viewBox：浏览器每次都按屏幕大小重新画，放多大都是清楚的，也不用画整页那么大的图。
  * SVG 还没加载出来（或者加载失败）时先用位图看。
  */
@@ -14,6 +15,7 @@ import Minus from 'lucide-vue-next/dist/esm/icons/minus.js'
 import Plus from 'lucide-vue-next/dist/esm/icons/plus.js'
 import X from 'lucide-vue-next/dist/esm/icons/x.js'
 import { applyTapes, instanceOf, tapeAt, type InkSvg } from './svg'
+import { expandHitBoxes, hitBoxIndex, linkLabel, MIN_HIT, percentBox, safeLinkUrl, type ViewerLink } from './links'
 import './tapes.css'
 
 const props = defineProps<{
@@ -26,13 +28,16 @@ const props = defineProps<{
   label: string
   tapes: string[]
   revealed: string[]
+  /** 能点的区域（页面单位，InkViewer 已经挑过能用的） */
+  links?: ViewerLink[]
 }>()
-const emit = defineEmits<{ toggle: [id: string]; all: []; close: [] }>()
+const emit = defineEmits<{ toggle: [id: string]; all: []; close: []; link: [target: { page?: string; url?: string }] }>()
 
 const root = ref<HTMLElement>()
 const stage = ref<HTMLElement>()
 const host = ref<HTMLElement>()
 const sheet = ref<HTMLElement>()
+const linkLayer = ref<HTMLElement>()
 const closeBtn = ref<HTMLButtonElement>()
 const percent = ref(100)
 const atMin = ref(true)
@@ -94,12 +99,13 @@ function draw() {
   frame = 0
   if (!svgEl) return
   svgEl.setAttribute('viewBox', `${r3(-x / s)} ${r3(-y / s)} ${r3(sw / s)} ${r3(sh / s)}`)
-  const el = sheet.value
-  if (el) {
+  for (const el of [sheet.value, linkLayer.value]) {
+    if (!el) continue
     el.style.transform = `translate(${x}px, ${y}px)`
     el.style.width = `${W * s}px`
     el.style.height = `${H * s}px`
   }
+  scaleTick.value = s
   percent.value = Math.round((s / fit) * 100)
   atMin.value = s <= fit * 1.001
   atMax.value = s >= fit * MAX * 0.999
@@ -282,6 +288,13 @@ function onTap(e: PointerEvent, p: Pt) {
     emit('toggle', id)
     return
   }
+  // 能点的区域：按坐标算（舞台抓着指针，按钮自己收不到点击）
+  const hit = hitBoxIndex(linkBoxes.value, (p.x - x) / s, (p.y - y) / s)
+  if (hit >= 0) {
+    lastTap = null
+    openLink(linkList.value[hit])
+    return
+  }
   const now = performance.now()
   if (lastTap && now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) {
     lastTap = null
@@ -322,6 +335,30 @@ function onWheel(e: WheelEvent) {
   const k = e.ctrlKey ? 0.01 : 0.0018
   const p = local(e)
   zoomAt(Math.exp(-e.deltaY * unit * k), p.x, p.y)
+}
+
+/* ---------- 能点的区域 ---------- */
+
+/** 放大倍数变了就跟着变（触屏上能点的地方至少 44 像素，按现在的大小换算） */
+const scaleTick = ref(1)
+const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+const linkList = computed(() => props.links ?? [])
+const linkBoxes = computed(() => {
+  const list = linkList.value
+  if (!list.length) return []
+  const pw = props.width || 1
+  const ph = props.height || 1
+  return coarse ? expandHitBoxes(list, MIN_HIT / scaleTick.value, pw, ph) : list
+})
+const linkItems = computed(() => linkList.value.map((l, i) => ({ link: l, label: linkLabel(l), style: percentBox(linkBoxes.value[i], props.width || 1, props.height || 1) })))
+
+function openLink(l: ViewerLink | undefined) {
+  if (!l) return
+  if (typeof l.page === 'string' && l.page) emit('link', { page: l.page })
+  else {
+    const url = safeLinkUrl(l.url)
+    if (url) emit('link', { url })
+  }
 }
 
 /* ---------- 键盘 ---------- */
@@ -462,6 +499,18 @@ onBeforeUnmount(() => {
     >
       <div ref="sheet" class="ink-zoom__sheet" aria-hidden="true" />
       <div ref="host" class="ink-zoom__host" />
+      <!-- 能点的区域：手指、鼠标点按坐标算（见 onTap），这些按钮给键盘和读屏软件用 -->
+      <div v-if="linkItems.length" ref="linkLayer" class="ink-zoom__links">
+        <button
+          v-for="(it, i) in linkItems"
+          :key="i"
+          type="button"
+          class="ink-zoom__link"
+          :style="it.style"
+          :aria-label="it.label"
+          @click="openLink(it.link)"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -513,6 +562,27 @@ onBeforeUnmount(() => {
 .ink-zoom__host {
   position: absolute;
   inset: 0;
+}
+.ink-zoom__links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.ink-zoom__link {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  pointer-events: none;
+}
+.ink-zoom__link:focus-visible {
+  outline: 2px solid var(--blog-accent, #a43163);
+  outline-offset: 1px;
+  background: rgba(224, 80, 138, 0.1);
 }
 .ink-zoom__host :deep(svg) {
   display: block;

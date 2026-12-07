@@ -11,6 +11,7 @@ import { hitTest, transformItem, translate } from '../core/geometry'
 import { isDarkColor, layerOf, paperFill, TEXT_LINE_HEIGHT } from '../core/render'
 import { HIGHLIGHTER_OPACITY, strokePathData } from '../core/stroke'
 import { createHistory } from './history'
+import { linkIndexAt, linkTarget, type LinkTarget } from './links'
 import { BaseLayer, LiveLayer, boundsFor, paintItem, strokePath, type Scene } from './layers'
 import { prepareImage } from './image'
 import {
@@ -39,6 +40,8 @@ export interface EditorHooks {
   closePopups(): boolean
   resolveImage: InkImageResolver
   storeImage: InkImageStore
+  /** 手指点了一下页面上能点的区域（InkDoc.links） */
+  link(target: LinkTarget): void
 }
 
 /** 正在编辑的文字框（页面单位） */
@@ -131,9 +134,21 @@ export class EditorController {
     viewTick: 0,
     toast: '',
     busy: false,
-    /** 现在的纸（纸的菜单里显示选中了哪个） */
-    paper: { kind: 'grid', color: '#ffffff' } as Paper
+    /** 现在的纸（纸的菜单里显示选中了哪个；有背景图时 image 有值） */
+    paper: { kind: 'grid', color: '#ffffff' } as Paper,
+    /** 这一页有几块能点的区域（纸的菜单里有的话才显示「显示可点的区域」） */
+    linkCount: 0,
+    /** 用虚线框标出能点的区域（只在这次编辑里，默认不标） */
+    showLinks: false,
+    /** 刚点了的那块区域闪一下（页面单位）；n 每次加一，同一块连点也重新闪 */
+    flash: null as { x: number; y: number; width: number; height: number; n: number } | null
   })
+
+  /** 换一页就加一：背景图加载回来时看看还是不是那一页 */
+  pageSeq = 0
+  /** 这一页已经说过「背景图不在这台设备上」了 */
+  bgNoticed = false
+  flashTimer = 0
 
   constructor(input: InkDoc, hooks: EditorHooks) {
     const doc = rawDoc(input)
@@ -141,6 +156,7 @@ export class EditorController {
     this.hooks = hooks
     this.scene = { doc, items: doc.items, skip: new Set(), reveal: new Set(), images: this.images }
     this.ui.paper = { ...doc.paper }
+    this.ui.linkCount = doc.links?.length ?? 0
   }
 
   /* ---------- 挂上、卸下 ---------- */
@@ -176,6 +192,7 @@ export class EditorController {
     if (this.raf) cancelAnimationFrame(this.raf)
     clearTimeout(this.wheelTimer)
     clearTimeout(this.toastTimer)
+    clearTimeout(this.flashTimer)
     if (this.op?.kind === 'stroke') clearTimeout(this.op.holdTimer)
     // Safari 不会马上放掉画布占的内存，把大小设成 0 它才放
     for (const c of [this.base?.canvas, this.live?.canvas]) {
@@ -526,7 +543,7 @@ export class EditorController {
     if (prev.width !== next.width || prev.height !== next.height) {
       this.measure()
       this.fit()
-    } else if (dirty === 'full' || prev.paper.kind !== next.paper.kind || prev.paper.color !== next.paper.color) {
+    } else if (dirty === 'full' || prev.paper.kind !== next.paper.kind || prev.paper.color !== next.paper.color || prev.paper.image !== next.paper.image) {
       this.needFull = true
       this.schedule()
     } else if (dirty !== 'none') {
@@ -534,6 +551,7 @@ export class EditorController {
     }
     if (this.sheet && prev.paper.color !== next.paper.color) this.sheet.style.background = paperFill(next.paper)
     if (prev.paper !== next.paper) this.ui.paper = { ...next.paper }
+    if (prev.links !== next.links) this.ui.linkCount = next.links?.length ?? 0
     if (isDarkColor(paperFill(prev.paper)) !== isDarkColor(paperFill(next.paper))) this.adaptInkToPaper(next.paper)
     this.ensureImages()
     if (this.sel) this.pruneSelection()
@@ -587,9 +605,13 @@ export class EditorController {
     this.ui.sel = null
     this.ui.paste = null
     this.history.reset()
-    // 别的页用不到的图片先放掉（剪贴板里的留着）
+    this.pageSeq++
+    this.bgNoticed = false
+    this.ui.flash = null
+    // 别的页用不到的图片先放掉（剪贴板里的留着；新的一页的背景图也留着）
     const keep = new Set<string>()
     for (const it of [...doc.items, ...getClipboard()]) if (it.type === 'image') keep.add(it.src)
+    if (doc.paper.image) keep.add(doc.paper.image)
     for (const src of [...this.images.keys()]) if (!keep.has(src)) this.images.delete(src)
     this.loadingImages.clear()
     const prev = this.doc
@@ -598,6 +620,7 @@ export class EditorController {
     this.scene.items = doc.items
     if (this.sheet) this.sheet.style.background = paperFill(doc.paper)
     this.ui.paper = { ...doc.paper }
+    this.ui.linkCount = doc.links?.length ?? 0
     this.adaptInkToPaper(doc.paper)
     if (prev.width !== doc.width || prev.height !== doc.height) this.measure()
     this.fit()
@@ -635,14 +658,82 @@ export class EditorController {
     if (fromGesture) this.toast('重做了一步')
   }
 
+  /** 换纸（纸的菜单里点了样式或者颜色）。有背景图的话一起去掉（撤销能拿回来） */
   setPaper(patch: Partial<Paper>) {
-    const paper = { ...this.doc.paper, ...patch }
-    if (paper.kind === this.doc.paper.kind && paper.color === this.doc.paper.color) return
+    const cur = this.doc.paper
+    const { image: _drop, ...paper } = { ...cur, ...patch }
+    if (!cur.image && paper.kind === cur.kind && paper.color === cur.color) return
     this.commit({ ...this.doc, paper }, 'full')
+    if (cur.image) this.toast('换了纸，去掉了背景图')
+  }
+
+  /** 去掉背景图，纸的样式和颜色不变 */
+  removeBackground() {
+    const cur = this.doc.paper
+    if (!cur.image) return
+    const { image: _drop, ...paper } = cur
+    this.commit({ ...this.doc, paper }, 'full')
+    this.toast('去掉了背景图，撤销可以拿回来')
+  }
+
+  /**
+   * 背景图（Paper.image，local:<名字>）还没加载的，去加载：好了整页重画；
+   * 这台设备上找不到（或者太慢、出错）就只显示纸的颜色，每一页提醒一次。不等它，先画别的
+   */
+  ensureBackground() {
+    const src = this.doc.paper.image
+    if (!src || this.images.has(src) || this.loadingImages.has(src)) return
+    this.loadingImages.add(src)
+    const seq = this.pageSeq
+    loadInkImages({ ...this.doc, items: [] }, this.hooks.resolveImage, { background: true })
+      .catch(() => new Map<string, CanvasImageSource>())
+      .then((map) => {
+        if (this.destroyed) return
+        const img = map.get(src)
+        if (img) {
+          this.images.set(src, img)
+          if (this.doc.paper.image === src) {
+            this.needFull = true
+            this.schedule()
+          }
+        } else if (seq === this.pageSeq && this.doc.paper.image === src && !this.bgNoticed) {
+          // 失败的留在 loadingImages 里，这一页不再反复去找；换页时清掉，下次再试
+          this.bgNoticed = true
+          this.toast('这页的背景图不在这台设备上', 3200)
+        }
+      })
+  }
+
+  /* ---------- 能点的区域 ---------- */
+
+  /**
+   * 手指点在 (sx, sy)（画板坐标）：点中了能点的区域就发给宿主，返回 true。
+   * 正在画、正在拖、正在写字时不算
+   */
+  tapLink(sx: number, sy: number): boolean {
+    const links = this.doc.links
+    if (!links?.length || this.op || this.ui.text) return false
+    const [px, py] = this.toPage(sx, sy)
+    const i = linkIndexAt(links, px, py, 6 / this.view.zoom)
+    if (i < 0) return false
+    const target = linkTarget(links[i])
+    if (!target) return false
+    this.flashLink(links[i])
+    this.hooks.link(target)
+    return true
+  }
+
+  /** 点中的那块闪一下（不想看动画的人不闪） */
+  flashLink(r: { x: number; y: number; width: number; height: number }) {
+    if (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    this.ui.flash = { x: r.x, y: r.y, width: r.width, height: r.height, n: (this.ui.flash?.n ?? 0) + 1 }
+    clearTimeout(this.flashTimer)
+    this.flashTimer = window.setTimeout(() => (this.ui.flash = null), 250)
   }
 
   /** 图片还没加载的，去加载（加载好了重画那一块） */
   ensureImages() {
+    this.ensureBackground()
     const missing = this.doc.items.filter(
       (it): it is ImageItem => it.type === 'image' && !this.images.has(it.src) && !this.loadingImages.has(it.src)
     )
@@ -959,7 +1050,9 @@ export function rawDoc(doc: InkDoc): InkDoc {
   }
   const paper = toRaw(d.paper)
   if (paper !== d.paper) changed = true
-  return changed ? { ...d, paper, items: list } : d
+  const links = d.links && toRaw(d.links)
+  if (links !== d.links) changed = true
+  return changed ? { ...d, paper, items: list, ...(links ? { links } : {}) } : d
 }
 
 /** 笔迹的点 [x, y, 压力, ...] 的范围 */

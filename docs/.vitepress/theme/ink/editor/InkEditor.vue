@@ -10,11 +10,19 @@
  *     :store-image="storeImage"     // 插入图片时保存它，返回 ImageItem.src
  *     title="第 3 页"               // 顶部中间显示的标题
  *     @close="..."                  // 点了左上角「完成」，或者在电脑上按 Esc：宿主关掉编辑器、保存
+ *     @link="onLink"                // 手指点了页面上能点的区域（InkDoc.links，导入 PDF 时的页签、目录）：
+ *                                   // 参数 { page?: string; url?: string }，只有一个有值。编辑器自己不跳，宿主决定
+ *                                   // （例如 page 是笔记本里另一页的 id 就翻过去；url 只会是 http、https）。
+ *                                   // 只有手指点一下才算：笔和鼠标点下去是在写字，不会跳；拖动、正在写字、套索选着东西时也不算
  *   >
  *     <template #bar-end>宿主自己的按钮（例如翻页、加一页、发布），放在顶栏最右边</template>
  *   </InkEditor>
  *
  * 编辑器铺满整个屏幕，盖在网页最上面（z-index 1000），打开期间网页本身不滚动。
+ * 背景图：doc.paper.image 是 'local:<名字>' 时，编辑器用 resolveImage('local:<名字>') 去拿图，铺在纸上、笔迹下面；
+ * 拿不到就只显示纸的颜色，提醒一次「这页的背景图不在这台设备上」。在纸的菜单里换纸会去掉背景图（能撤销）。
+ * doc.links 编辑器只读不改，发出去的每一份 doc 都原样带着。
+ *
  * 打开时把 inkEditing（composables/useUi.ts）设为 true，关掉时设回 false。
  *
  * 里面怎么分的：controller.ts 管这一页的内容、视图、撤销和重画；input.ts 管笔、手指、鼠标、键盘；
@@ -45,6 +53,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [doc: InkDoc]
   close: []
+  link: [target: { page?: string; url?: string }]
 }>()
 
 installInkEditorStyles()
@@ -72,7 +81,8 @@ const ctl = markRaw(
       return true
     },
     resolveImage: (src) => props.resolveImage(src),
-    storeImage: (blob, info) => props.storeImage(blob, info)
+    storeImage: (blob, info) => props.storeImage(blob, info),
+    link: (target) => emit('link', target)
   })
 )
 const ui = ctl.ui
@@ -194,6 +204,26 @@ function onHandleUp(e: PointerEvent) {
   textDrag = null
   textarea.value?.focus({ preventScroll: true })
 }
+
+/* ---------- 能点的区域 ---------- */
+
+/** 页面单位的方框 → 画板上的位置（跟着缩放、拖动走） */
+function screenBoxStyle(r: { x: number; y: number; width: number; height: number }) {
+  const b = ctl.toScreenRect(r)
+  return { left: `${b.x}px`, top: `${b.y}px`, width: `${b.width}px`, height: `${b.height}px` }
+}
+
+/** 打开了「显示可点的区域」时画虚线框的那些 */
+const linkBoxes = computed(() => {
+  if (!ui.showLinks || !ui.linkCount) return []
+  void ui.viewTick
+  return (ctl.doc.links ?? []).filter((l) => l.width > 0 && l.height > 0).map(screenBoxStyle)
+})
+const flashStyle = computed(() => {
+  if (!ui.flash) return {}
+  void ui.viewTick
+  return screenBoxStyle(ui.flash)
+})
 
 /* ---------- 粘贴菜单 ---------- */
 
@@ -449,6 +479,9 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="ink-overlay">
+        <!-- 能点的区域：打开「显示可点的区域」时的虚线框，点中时闪一下（都不挡手指） -->
+        <div v-for="(st, i) in linkBoxes" :key="`l${i}`" class="ink-link-box" :style="st" aria-hidden="true" />
+        <div v-if="ui.flash" :key="`f${ui.flash.n}`" class="ink-link-flash" :style="flashStyle" aria-hidden="true" />
         <!-- 正在编辑的文字框：虚线框、挪位置的把手、改宽度的把手 -->
         <div v-if="ui.text" class="ink-text-frame ink-text-ui" :style="frameStyle">
           <button
@@ -572,6 +605,27 @@ onBeforeUnmount(() => {
           <span>{{ c.name }}</span>
         </button>
       </div>
+      <template v-if="ui.paper.image || ui.linkCount">
+        <div class="ink-pop__title">导入的页面</div>
+        <div class="ink-pop__list">
+          <button v-if="ui.paper.image" type="button" class="ink-btn ink-btn--row" title="去掉背景图，只留纸" @click="ctl.removeBackground(), closePop()">
+            <component :is="icons.eraser" :size="18" aria-hidden="true" />
+            <span>去掉背景图</span>
+          </button>
+          <button
+            v-if="ui.linkCount"
+            type="button"
+            class="ink-btn ink-btn--row"
+            role="switch"
+            :aria-checked="ui.showLinks"
+            title="用虚线框标出手指点一下能跳转的地方"
+            @click="ui.showLinks = !ui.showLinks"
+          >
+            <span class="ink-switch" :class="{ 'is-on': ui.showLinks }" aria-hidden="true" />
+            <span>显示可点的区域</span>
+          </button>
+        </div>
+      </template>
     </InkPopover>
 
     <div class="ink-toast" :class="{ 'is-shown': !!ui.toast }" role="status" aria-live="polite">{{ ui.toast }}</div>

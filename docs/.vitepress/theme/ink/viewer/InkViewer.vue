@@ -7,6 +7,10 @@
  *     preview="/ink/drawings/k3j9x2ab.jpg"   // 位图，SVG 加载出来之前（或加载失败时）先显示它
  *     :width="1414" :height="1000"           // 页面大小（页面单位），用来先占好位置，不跳
  *     alt="手写：闭包的笔记"
+ *     :links="doc.links"                     // 可以不给。页面上能点的区域（导入 PDF 时的页签、目录），页面单位（和 width、height 一样）：
+ *                                            // { x, y, width, height, page?, url?, label? }[]，label 是读屏软件念的名字（不写是「打开链接」）
+ *     @link="onLink"                         // 点了其中一块：参数 { page?, url? }。这里自己不跳，宿主决定怎么跳；
+ *                                            // url 只会是 http、https（别的写法当成没有）
  *   />
  *
  * svg、preview 可以是网站上的路径（/ 开头，不带网站前缀，可以带 ?v= 之类的参数，这里加上前缀），
@@ -17,6 +21,8 @@
  *   SVG 取不到或者不对，就一直显示位图
  * - 胶带点一下（或者 Tab 过去按回车、空格）揭开，再点一下盖回去；有胶带时下面有「全部揭开 / 全部盖上」
  * - 「放大」全屏看：双指缩放、拖动，电脑上滚轮缩放、按住拖动，Esc 或右上角关掉；胶带在那里也能点
+ * - 能点的区域是叠在页面上的透明按钮（Tab 能走到，有焦点框）；触屏上太小的页签能点的地方撑到 44×44。
+ *   和胶带叠在一起时点的是胶带。全屏里也能点，跳到别的页之前先关掉全屏
  * - 纸在深色模式下也是浅色的（是纸），四周一圈淡淡的边和阴影，放在深色底上也清楚
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
@@ -26,6 +32,7 @@ import EyeOff from 'lucide-vue-next/dist/esm/icons/eye-off.js'
 import Maximize2 from 'lucide-vue-next/dist/esm/icons/maximize-2.js'
 import { applyTapes, instanceOf, loadInkSvg, preloadImages, tapeAt, type InkSvg } from './svg'
 import { bindBackButton } from './history'
+import { expandHitBoxes, linkLabel, MIN_HIT, percentBox, safeLinkUrl, validBox, type ViewerLink } from './links'
 import InkZoom from './InkZoom.vue'
 import './tapes.css'
 
@@ -35,7 +42,9 @@ const props = defineProps<{
   width: number
   height: number
   alt?: string
+  links?: ViewerLink[]
 }>()
+const emit = defineEmits<{ link: [target: { page?: string; url?: string }] }>()
 
 /** 按返回键关全屏时要用（见 history.ts）；不在 VitePress 的页面里（例如测试页）就没有 */
 let router: Router | undefined
@@ -132,6 +141,60 @@ function onKeydown(e: KeyboardEvent) {
   if (!e.repeat) toggle(id)
 }
 
+/* ---------- 能点的区域 ---------- */
+
+/** 能用的那些：方框对、有地方可去（page，或者 http、https 的网址） */
+const usableLinks = computed(() =>
+  (props.links ?? []).filter((l) => l && validBox(l) && ((typeof l.page === 'string' && l.page) || safeLinkUrl(l.url)))
+)
+
+/** 页面现在显示多宽（CSS 像素）；触屏上把 44 像素换算成页面单位要用 */
+const pageWidthPx = ref(0)
+const coarse = ref(false)
+let pageObserver: ResizeObserver | null = null
+let coarseQuery: MediaQueryList | null = null
+const onCoarse = () => (coarse.value = !!coarseQuery?.matches)
+
+/** 每一块放在页面上的位置（百分比）；触屏上太小的撑大一些 */
+const linkItems = computed(() => {
+  const list = usableLinks.value
+  if (!list.length) return []
+  const W = props.width
+  const H = props.height
+  const min = coarse.value && pageWidthPx.value > 0 ? (MIN_HIT * W) / pageWidthPx.value : 0
+  const boxes = min ? expandHitBoxes(list, min, W, H) : list
+  return list.map((l, i) => ({ link: l, label: linkLabel(l), style: percentBox(boxes[i], W, H) }))
+})
+
+function linkTargetOf(l: ViewerLink): { page?: string; url?: string } | null {
+  if (typeof l.page === 'string' && l.page) return { page: l.page }
+  const url = safeLinkUrl(l.url)
+  return url ? { url } : null
+}
+
+/** 点了一块：下面正好有胶带就揭开胶带（胶带在上面），不然发给宿主 */
+function onLinkClick(l: ViewerLink, e: MouseEvent) {
+  // 键盘按的（回车、空格）没有坐标，直接算点了链接
+  if (e.detail !== 0) {
+    const under = document.elementsFromPoint?.(e.clientX, e.clientY) ?? []
+    for (const el of under) {
+      const id = host.value?.contains(el) ? tapeAt(el) : null
+      if (id) {
+        toggle(id)
+        return
+      }
+    }
+  }
+  const target = linkTargetOf(l)
+  if (target) emit('link', target)
+}
+
+/** 全屏里点了一块：先关全屏，再发给宿主（宿主翻页时全屏已经不在了） */
+function onZoomLink(target: { page?: string; url?: string }) {
+  closeZoom()
+  nextTick(() => emit('link', target))
+}
+
 /* ---------- 全屏 ---------- */
 
 let unbindBack: ((goBack?: boolean) => void) | null = null
@@ -169,12 +232,26 @@ watch(
 )
 watch(label, (text) => host.value?.firstElementChild?.setAttribute('aria-label', text))
 
-onMounted(watchVisible)
+onMounted(() => {
+  watchVisible()
+  if (typeof matchMedia !== 'undefined') {
+    coarseQuery = matchMedia('(pointer: coarse)')
+    onCoarse()
+    coarseQuery.addEventListener?.('change', onCoarse)
+  }
+  const page = root.value?.querySelector<HTMLElement>('.ink-viewer__page')
+  if (page && typeof ResizeObserver !== 'undefined') {
+    pageObserver = new ResizeObserver((entries) => (pageWidthPx.value = entries[0]?.contentRect.width ?? 0))
+    pageObserver.observe(page)
+  } else if (page) pageWidthPx.value = page.getBoundingClientRect().width
+})
 
 onBeforeUnmount(() => {
   disposed = true
   observer?.disconnect()
   observer = null
+  pageObserver?.disconnect()
+  coarseQuery?.removeEventListener?.('change', onCoarse)
   // 页面正在换走：只解除返回键的监听，不再退一步
   unbindBack?.(false)
   unbindBack = null
@@ -196,6 +273,18 @@ onBeforeUnmount(() => {
           decoding="async"
         />
         <div ref="host" class="ink-viewer__svg" :class="{ 'is-on': inlined }" @click="onClick" @keydown="onKeydown" />
+        <div v-if="linkItems.length" class="ink-viewer__links">
+          <button
+            v-for="(it, i) in linkItems"
+            :key="i"
+            type="button"
+            class="ink-viewer__link"
+            :style="it.style"
+            :aria-label="it.label"
+            :title="it.label"
+            @click="onLinkClick(it.link, $event)"
+          />
+        </div>
       </div>
       <div class="ink-viewer__bar">
         <button v-if="tapes.length" type="button" class="ink-viewer__btn" :class="{ 'is-on': allOpen }" @click="toggleAll">
@@ -217,7 +306,9 @@ onBeforeUnmount(() => {
         :label="label"
         :tapes="tapes"
         :revealed="revealed"
+        :links="usableLinks"
         @toggle="toggle"
+        @link="onZoomLink"
         @all="toggleAll"
         @close="closeZoom"
       />
@@ -272,6 +363,36 @@ onBeforeUnmount(() => {
 }
 .ink-viewer__svg:not(.is-on) {
   pointer-events: none;
+}
+/* 能点的区域：透明的按钮叠在 SVG 上面（页面外面的按钮不受影响） */
+.ink-viewer__links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ink-viewer__link {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-viewer__link:hover {
+  background: rgba(224, 80, 138, 0.08);
+}
+.ink-viewer__link:active {
+  background: rgba(224, 80, 138, 0.18);
+}
+.ink-viewer__link:focus-visible {
+  outline: 2px solid var(--blog-accent, #a43163);
+  outline-offset: 1px;
+  background: rgba(224, 80, 138, 0.1);
 }
 .ink-viewer__svg :deep(svg) {
   display: block;

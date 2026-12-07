@@ -9,6 +9,7 @@ import { eraseFromStroke, hitTest, itemsInLasso, rotateAround, scaleAround, tran
 import { recognizeShape } from '../core/recognize'
 import type { EditorController } from './controller'
 import { boundsFor } from './layers'
+import { TAP_SLOP } from './links'
 import { clipboardCount, cornerPoint, hitHandle, oppositeCorner, transformBox, type Box, type Handle } from './selection'
 import { currentColor, currentSize, type ToolKey } from './tools'
 import { circleHitsRect, clamp, now, r1, r2, union, type Rect } from './util'
@@ -141,8 +142,8 @@ export interface Gesture {
 export const HOLD_MS = 450
 /** 停住时允许晃动多少（屏幕像素） */
 export const HOLD_SLOP = 3
-/** 动了多少就不算「点一下」（屏幕像素） */
-export const TAP_SLOP = 8
+/** 动了多少就不算「点一下」（屏幕像素）：和手指点能点的区域用同一个数（links.ts） */
+export { TAP_SLOP }
 /** 两个点离多近就不记（屏幕像素） */
 const MIN_STEP = 0.6
 /** 记下的点之间至少隔多远（页面单位）：再密画出来也看不出区别，只会让文件变大 */
@@ -644,13 +645,26 @@ export function fingerTap(c: EditorController, sx: number, sy: number) {
     return
   }
   const tool = c.settings.tool
-  if (tool === 'text') return textTap(c, sx, sy)
+  if (tool === 'text') {
+    // 点中文字框是改它；点在能点的区域上是跳过去；别的地方新建文字框
+    const [px, py] = c.toPage(sx, sy)
+    if (!c.topItemAt(px, py, 6 / c.view.zoom, (it) => it.type === 'text') && c.tapLink(sx, sy)) return
+    return textTap(c, sx, sy)
+  }
   if (tool === 'lasso') {
-    c.deselect()
+    // 选着东西时点一下只是取消选中，不跳走
+    if (c.sel || c.ui.paste) {
+      c.deselect()
+      c.ui.paste = null
+      return lassoTap(c, sx, sy)
+    }
+    const [px, py] = c.toPage(sx, sy)
+    if (!c.topItemAt(px, py, 8 / c.view.zoom, () => true) && c.tapLink(sx, sy)) return
     return lassoTap(c, sx, sy)
   }
   c.ui.paste = null
-  tapeTap(c, sx, sy)
+  // 胶带在上面：点中胶带是揭开它，不跳走
+  if (!tapeTap(c, sx, sy)) c.tapLink(sx, sy)
 }
 
 /** 用文字工具点一下：点中文字框就接着改，点在空白处新建一个 */

@@ -9,12 +9,11 @@
  */
 import type { EditorController } from './controller'
 import { beginPan, beginToolOp, endOp, fingerTap, moveOp, TAP_SLOP, type Gesture } from './ops'
+import { isTap } from './links'
 import { clipboardCount, hitHandle } from './selection'
 import { clamp, now } from './util'
 import { sameView, zoomAt } from './view'
 
-/** 点一下最长多久（毫秒） */
-const TAP_MS = 320
 /** 抬笔后这么短的时间里落下的触摸当成手掌（毫秒） */
 const AFTER_PEN_MS = 150
 /** 接触面比这个大的当成手掌（CSS 像素，浏览器给了接触面大小才有用） */
@@ -302,7 +301,8 @@ function touchUp(c: EditorController, e: PointerEvent, cancelled: boolean) {
   }
   if (!c.touches.size) {
     c.gesture = null
-    const tap = !cancelled && !g.moved && now() - g.t0 < TAP_MS
+    // 挪了超过 TAP_SLOP 就是拖（g.moved），时间长了是按住：都不算点一下（见 links.ts 的 isTap）
+    const tap = isTap(g.moved ? Infinity : 0, now() - g.t0, cancelled)
     if (tap) {
       // 点的时候手指抖了一点点、页面跟着动了：放回去
       if (!sameView(c.view, g.startView)) c.setView(g.startView, false)

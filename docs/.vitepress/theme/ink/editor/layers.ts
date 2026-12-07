@@ -8,7 +8,7 @@
  * 东西改的时候都是换成新对象，旧对象不会再变，所以用 WeakMap 按对象缓存，不用操心过期。
  */
 import type { InkDoc, InkItem, StrokeItem } from '../types'
-import { drawPaper, drawItem, sortByLayer } from '../core/render'
+import { drawPaper, drawPaperImage, drawItem, sortByLayer } from '../core/render'
 import { strokePathData } from '../core/stroke'
 import { itemBounds } from '../core/geometry'
 import type { View } from './view'
@@ -202,6 +202,8 @@ export class BaseLayer {
     }
     ctx.setTransform(1, 0, 0, 1, tx, ty)
     drawPaper(ctx, scene.doc, s)
+    // 导入的 PDF 页面（背景图）铺在纸上、笔迹下面；还没加载好（或者这台设备上没有）就只有纸
+    drawPaperImage(ctx, scene.doc, s, scene.images)
     for (const it of sortedItems(scene.items)) {
       if (scene.skip.has(it.id)) continue
       if (!overlaps(boundsFor(it), area)) continue
