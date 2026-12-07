@@ -10,7 +10,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBlogConfig, link } from '../composables/useBlog'
-import { prefersReducedMotion } from '../composables/useUi'
+import { inkEditing, prefersReducedMotion } from '../composables/useUi'
 
 const theme = useBlogConfig()
 const mediaStyle = computed(() => (theme.value.bannerPosition ? { objectPosition: theme.value.bannerPosition } : undefined))
@@ -47,9 +47,11 @@ function updateVideo() {
 function syncPlayback() {
   const v = videoEl.value
   if (!v) return
-  if (document.hidden) v.pause()
+  // 手写编辑器开着时也暂停：它盖满了屏幕，背景看不见，把算力留给写字
+  if (document.hidden || inkEditing.value) v.pause()
   else v.play().catch(() => {})
 }
+watch(inkEditing, syncPlayback)
 watch(videoEl, (v) => {
   if (!v) return
   v.muted = true

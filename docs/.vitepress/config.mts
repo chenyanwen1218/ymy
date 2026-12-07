@@ -78,8 +78,9 @@ export default defineConfig<ThemeConfig>({
     if (p?.num) pageData.title = `第 ${p.num} 页`
     else if (p?.name && pageData.relativePath.startsWith('tags/')) pageData.title = `标签：${p.name}`
     else if (p?.name && pageData.relativePath.startsWith('categories/')) pageData.title = `分类：${p.name}`
-    // 单个相册页：横幅和浏览器标签页上显示相册的名字
+    // 单个相册页、单本笔记本：横幅和浏览器标签页上显示它的名字（[slug].paths.ts 在 params 里给 title）
     else if (p?.title && pageData.relativePath.startsWith('album/')) pageData.title = String(p.title)
+    else if (p?.title && pageData.relativePath.startsWith('notebooks/')) pageData.title = String(p.title)
   },
   themeConfig: {
     ...blog,

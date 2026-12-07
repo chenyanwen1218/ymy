@@ -223,6 +223,8 @@ export type PageKind =
   | 'album'
   | 'album-detail'
   | 'wishes'
+  | 'notebooks'
+  | 'notebook'
   | 'handbook'
   | 'handbook-article'
   | 'writer'

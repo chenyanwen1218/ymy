@@ -10,7 +10,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { useData } from 'vitepress'
 import Icon from '../Icon.vue'
-import { readMode } from '../../composables/useUi'
+import { inkEditing, readMode } from '../../composables/useUi'
 import type { ThemeConfig } from '../../types'
 
 /** 下载失败（网络抖动）时 3 秒后再试一次；还不行就不显示，只在控制台提示一次 */
@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
   <Live2dCharacter
     v-if="loaded && !hidden"
     :summoned="summoned"
-    :away="!fits || readMode"
+    :away="!fits || readMode || inkEditing"
     @hide="onHide"
     @hidden="onHidden"
   />

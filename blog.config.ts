@@ -60,7 +60,8 @@ export default defineBlogConfig({
       children: [
         { text: '归档', link: '/archives', icon: 'archive' },
         { text: '标签', link: '/tags', icon: 'tags' },
-        { text: '分类', link: '/categories', icon: 'folder' }
+        { text: '分类', link: '/categories', icon: 'folder' },
+        { text: '手写笔记', link: '/notebooks', icon: 'notebook-pen' }
       ]
     },
     {

@@ -26,6 +26,8 @@ const LIST_LAYOUTS = new Set([
   'album',
   'album-detail',
   'wishes',
+  'notebooks',
+  'notebook',
   'handbook',
   'writer'
 ])
