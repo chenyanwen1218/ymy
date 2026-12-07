@@ -24,8 +24,11 @@ test('示例笔记本的 YAML 读得出来，写回去一模一样', () => {
   assert.equal(nb.title, '示例笔记本')
   assert.equal(nb.example, true)
   assert.equal(nb.pages.length, 2)
-  assert.equal(nb.pages[0].svg, '/ink/notebooks/sample-notebook/k7q2m9xa.svg')
-  assert.equal(nb.pages[0].updated, '2026-12-07 10:30:00')
+  // 页的顺序是博主在 iPad 上调过的，会变：不看排第几，只看这两页都在、各自的文件和时间对得上
+  const byId = new Map(nb.pages.map((p) => [p.id, p]))
+  assert.equal(byId.get('k7q2m9xa')?.svg, '/ink/notebooks/sample-notebook/k7q2m9xa.svg')
+  assert.equal(byId.get('k7q2m9xa')?.updated, '2026-12-07 10:30:00')
+  assert.ok(byId.get('p3v8n1tc'), '另一页还在')
   // 写回去：开头的说明保留，内容不变
   assert.equal(yamlMod.notebookToYaml(nb, yamlMod.leadingComment(text)), text)
 })
