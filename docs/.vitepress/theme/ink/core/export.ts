@@ -182,6 +182,44 @@ export async function renderRaster(
   }
 }
 
+/**
+ * 整页画成 JPEG（导出 PDF 用：PDF 里只能直接放 JPEG），宽 width 像素（高按比例），胶带盖着。
+ * 和 renderRaster 画法一样，只是不管浏览器能不能存 WebP，总是给 JPEG
+ */
+export async function renderJpeg(
+  doc: InkDoc,
+  opts: {
+    width: number
+    resolveImage?: InkImageResolver
+    images?: Map<string, CanvasImageSource>
+    /** 把背景图（导入的 PDF 页面）也画进去 */
+    withBackground?: boolean
+    /** JPEG 的质量 0 ~ 1，默认 0.88 */
+    quality?: number
+  }
+): Promise<Blob> {
+  const w = Math.max(1, Math.round(opts.width))
+  const h = Math.max(1, Math.round((doc.height / doc.width) * opts.width))
+  const own = !opts.images && !!opts.resolveImage
+  const images = opts.images ?? (opts.resolveImage ? await loadInkImages(doc, opts.resolveImage, { background: opts.withBackground }) : new Map())
+  const canvas = canvasOf(w, h)
+  try {
+    // 不透明的画布：先铺白，纸再盖上去，JPEG 不会有黑底
+    const ctx = canvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null
+    if (!ctx) throw new Error('浏览器画不了图（canvas 不能用）。')
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, w, h)
+    drawDoc(ctx, doc, { scale: Math.max(w / doc.width, h / doc.height), images, tapeOpacity: 1, background: !!opts.withBackground })
+    const jpg = await encode(canvas, 'image/jpeg', opts.quality ?? 0.88)
+    if (!jpg || jpg.type !== 'image/jpeg') throw new Error('浏览器没能把这一页存成 JPEG（可能是页面太大、内存不够）。')
+    return jpg
+  } finally {
+    canvas.width = 0
+    canvas.height = 0
+    if (own) for (const img of images.values()) if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) img.close()
+  }
+}
+
 /** 导出发布要用的全部文件 */
 export async function exportInk(
   doc: InkDoc,
