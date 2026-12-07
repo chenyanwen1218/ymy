@@ -11,7 +11,7 @@ import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
 import CircleCheck from 'lucide-vue-next/dist/esm/icons/circle-check.js'
 import NbDialog from './NbDialog.vue'
 import type { InkImageResolver } from '../../../ink/types'
-import { hasBackground, putBackground } from '../../../ink/pdf/backgrounds'
+import { backgroundsPersistent, hasBackground, putBackground } from '../../../ink/pdf/backgrounds'
 import type { ImportedPdf } from '../../../ink/pdf/import'
 import type { Notebook } from '../notebook'
 import type { PageView } from '../store'
@@ -36,6 +36,8 @@ const step = ref<'read' | 'save'>('read')
 const input = ref<HTMLInputElement | null>(null)
 let abort: AbortController | null = null
 let firstPage = ''
+/** 浏览器存不了背景图（IndexedDB 打不开，只放在内存里） */
+const notPersistent = ref(false)
 
 const working = computed(() => phase.value === 'working')
 const percent = computed(() => (total.value ? Math.round((done.value / total.value) * 100) : 0))
@@ -83,6 +85,7 @@ async function onPick() {
     if (signal.aborted) throw new DOMException('取消了', 'AbortError')
     step.value = 'save'
     message.value = props.restore ? await restoreBackgrounds(pdf) : await addPages(pdf)
+    notPersistent.value = !(await backgroundsPersistent().catch(() => true))
     phase.value = 'done'
   } catch (e) {
     if ((e as Error)?.name === 'AbortError') {
@@ -197,6 +200,7 @@ onBeforeUnmount(() => {
         </dl>
       </template>
       <p class="ao-note ao-gap">PDF 里的画只存在这台设备上，不会发布到网站；发布出去的是你写的字，铺在一张颜色相近的纸上。</p>
+      <p class="ao-note">Safari 很久（7 天左右）不打开这个网站，可能会清掉这些背景，清掉了可以重新导入同一个 PDF 补上。</p>
     </template>
 
     <div v-else-if="working" class="nb-publish__progress">
@@ -210,10 +214,13 @@ onBeforeUnmount(() => {
       <p class="ao-note">页多的 PDF 要一会儿，导入的时候别关掉这个页面。</p>
     </div>
 
-    <p v-else-if="phase === 'done'" class="ao-status nb-publish__done" role="status">
-      <CircleCheck :size="18" aria-hidden="true" />
-      <span>{{ message }}</span>
-    </p>
+    <template v-else-if="phase === 'done'">
+      <p class="ao-status nb-publish__done" role="status">
+        <CircleCheck :size="18" aria-hidden="true" />
+        <span>{{ message }}</span>
+      </p>
+      <p v-if="notPersistent" class="ao-error ao-gap" role="alert">这个浏览器存不了背景图（可能开着无痕模式），刷新页面后导入的背景会没掉。</p>
+    </template>
 
     <p v-else class="ao-error" role="alert">{{ message }}</p>
 
