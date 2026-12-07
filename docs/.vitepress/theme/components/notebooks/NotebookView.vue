@@ -176,7 +176,8 @@ onBeforeUnmount(() => observer?.disconnect())
             tabindex="-1"
             :aria-label="`第 ${p.n} 页`"
           >
-            <div class="nb-page__sheet" :style="{ aspectRatio: ratio(p) }">
+            <!-- 草稿的图先占好位置；网站上的页由 InkViewer 按 width、height 自己占位置 -->
+            <div class="nb-page__sheet" :style="p.draft || !p.page ? { aspectRatio: ratio(p) } : undefined">
               <img v-if="p.draft?.preview" class="nb-page__draft" :src="p.draft.preview" :alt="`${alt(p)}，还没发布`" />
               <span v-else-if="p.draft && !p.page" class="nb-page__placeholder">{{ p.draft.empty ? '空白的一页' : '正在画草稿…' }}</span>
               <InkViewer
@@ -354,11 +355,12 @@ onBeforeUnmount(() => observer?.disconnect())
   background: #fffefc;
   box-shadow: 0 0 0 1px var(--blog-border), 0 2px 6px var(--blog-shadow-color), 0 12px 28px var(--blog-shadow-color);
 }
+/* 只定宽度，别的（显示方式、怎么占位置）交给 InkViewer 自己 */
 .nb-page__sheet > :deep(*) {
-  display: block;
   width: 100%;
 }
 .nb-page__draft {
+  display: block;
   height: 100%;
   object-fit: contain;
 }

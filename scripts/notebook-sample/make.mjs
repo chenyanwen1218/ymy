@@ -66,7 +66,11 @@ fs.mkdirSync(outDir, { recursive: true })
 for (const page of pages) {
   const result = await evaluate(`(async () => {
     const { exportInk } = await import(${JSON.stringify(sitePath + '.vitepress/theme/ink/core/export.ts')})
-    const doc = ${JSON.stringify(page.doc)}
+    const { normalizeDoc } = await import(${JSON.stringify(sitePath + '.vitepress/theme/ink/core/doc.ts')})
+    // 和网站读仓库里的文件一样先检查一遍：有东西被去掉说明示例写得不对
+    const raw = ${JSON.stringify(page.doc)}
+    const doc = normalizeDoc(raw)
+    if (doc.items.length !== raw.items.length) throw new Error('第 ${page.n} 页有 ' + (raw.items.length - doc.items.length) + ' 样东西没通过检查')
     const out = await exportInk(doc, { resolveImage: async () => null, title: ${JSON.stringify(page.title)} })
     const b64 = async (blob) => {
       const bytes = new Uint8Array(await blob.arrayBuffer())

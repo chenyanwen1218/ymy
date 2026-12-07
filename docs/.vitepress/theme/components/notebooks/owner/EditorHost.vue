@@ -405,6 +405,8 @@ onBeforeUnmount(() => {
     </div>
   </Teleport>
 
+  <!-- 放到 <body> 下面：铺满屏幕的编辑器不受笔记本卡片的样式影响 -->
+  <Teleport to="body">
   <InkEditor
     v-if="doc && !loadError"
     :model-value="doc"
@@ -456,6 +458,7 @@ onBeforeUnmount(() => {
       </div>
     </template>
   </InkEditor>
+  </Teleport>
 
   <Teleport to="body">
     <div v-if="listOpen" class="nb-plist-mask" @pointerdown.self="closeList()">

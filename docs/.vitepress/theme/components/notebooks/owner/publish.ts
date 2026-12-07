@@ -12,17 +12,12 @@ import { exportInk, type InkExport } from '../../../ink/core/export'
 import type { FileAddition } from '../../../writer/types'
 import { WriterError } from '../../../writer/types'
 import { isOwnFile, nowStamp, pageFilePath, pageFiles, today, type Notebook, type NotebookPage } from '../notebook'
+import { planBatches } from '../pages'
 import { localFiles } from '../store'
 import { deleteDrafts, deleteImages, getImage, listDrafts, listImages, type PageDraft } from './drafts'
 import { imagesOf } from './images'
 import { hideDraft, parseDraft, publishedPages, sessionDocs } from './state'
 import { readLatest, retryOnConflict, save, type Owner } from './actions'
-
-/**
- * 一次提交最多带这么多字节（一页手写导出来一般几百 KB）。GitHub 的提交接口用 base64 传，会多三分之一；
- * 一次提交最多等两分钟，8 MB 在上行只有 1 Mbps 的慢网络下也传得完。页多时分成几次提交。
- */
-export const BATCH_BYTES = 8 * 1024 * 1024
 
 export interface PublishProgress {
   phase: 'export' | 'upload'
@@ -65,24 +60,6 @@ export async function findStale(owner: Owner, current: Notebook, drafts: PageDra
 
 const textBytes = (s: string) => new Blob([s]).size
 
-/** 按顺序分批，每批加起来不超过 BATCH_BYTES（一页就超过的单独一批） */
-function planBatches<T extends { bytes: number }>(items: T[]): T[][] {
-  const batches: T[][] = []
-  let cur: T[] = []
-  let bytes = 0
-  for (const it of items) {
-    if (cur.length && bytes + it.bytes > BATCH_BYTES) {
-      batches.push(cur)
-      cur = []
-      bytes = 0
-    }
-    cur.push(it)
-    bytes += it.bytes
-  }
-  if (cur.length) batches.push(cur)
-  return batches
-}
-
 /** 把页插到网站上的页里：插在它前面那一页（order 里排在它前面、已经在网站上的最近一页）的后面 */
 function insertPage(pages: NotebookPage[], entry: NotebookPage, order: string[]) {
   const at = order.indexOf(entry.id)
@@ -116,6 +93,7 @@ export interface PublishResult {
 /**
  * 发布这些草稿。order 是现在的显示顺序（页 id），用来算页码和新页插在哪里。
  * 返回发布好的页（总是按顺序的前面几页）；中途出错时 error 是出错的原因。
+ * opts.batchBytes：每次提交最多带多少字节，默认 BATCH_BYTES（测试分批时调小）。
  */
 export async function publishDrafts(
   owner: Owner,
@@ -123,7 +101,8 @@ export async function publishDrafts(
   drafts: PageDraft[],
   order: string[],
   resolveImage: InkImageResolver,
-  onProgress: (p: PublishProgress) => void
+  onProgress: (p: PublishProgress) => void,
+  opts: { batchBytes?: number } = {}
 ): Promise<PublishResult> {
   const slug = current.slug
   const sorted = [...drafts].sort((a, b) => order.indexOf(a.pageId) - order.indexOf(b.pageId))
@@ -154,7 +133,7 @@ export async function publishDrafts(
   }
 
   // 2. 分批提交
-  const batches = planBatches(prepared)
+  const batches = planBatches(prepared, opts.batchBytes)
   for (let b = 0; b < batches.length; b++) {
     const batch = batches[b]
     onProgress({ phase: 'upload', done: b + 1, total: batches.length, pages: batch.map((x) => x.n) })

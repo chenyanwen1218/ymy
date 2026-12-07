@@ -40,6 +40,13 @@ const items = computed(() =>
 )
 const working = computed(() => phase.value === 'checking' || phase.value === 'working')
 
+/** 本地测试分批提交：模拟仓库模式下地址带 ?nbbatch=字节数 时，每批只带这么多（模拟仓库只有 5 MB，传不了真的 8 MB） */
+function testBatchBytes(): number | undefined {
+  if (owner.mode.value !== 'mock') return undefined
+  const n = Number(new URLSearchParams(location.search).get('nbbatch'))
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
 const percent = computed(() => {
   const p = progress.value
   if (!p) return 0
@@ -89,7 +96,9 @@ async function run() {
   busy.value = true
   progress.value = null
   const list = drafts.value
-  const result = await publishDrafts(owner, props.notebook, list, order.value, props.resolveImage, (p) => (progress.value = p))
+  const result = await publishDrafts(owner, props.notebook, list, order.value, props.resolveImage, (p) => (progress.value = p), {
+    batchBytes: testBatchBytes()
+  })
   busy.value = false
   const done = result.published.length
   if (result.error) {

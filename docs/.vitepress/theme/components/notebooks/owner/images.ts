@@ -5,18 +5,16 @@
 import { withBase } from 'vitepress'
 import type { InkImageResolver, InkImageStore } from '../../../ink/types'
 import { INK_IMAGES, inkRepoPath } from '../../../ink/types'
-import { randomInkId } from '../../../ink/core/doc'
+import { isInkImageSrc, randomInkId } from '../../../ink/core/doc'
 import type { useOwner } from '../../../composables/useOwner'
 import { getImage, putImage } from './drafts'
 
 type Owner = ReturnType<typeof useOwner>
 
-const IMAGE_SRC_RE = /^\/ink\/images\/[a-z0-9]+\.(webp|jpg|png)$/
-
 /** 找过的图片记下来，同一张不重复下载 */
 const cache = new Map<string, Promise<Blob | null>>()
 
-const MIME: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' }
+const MIME: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }
 
 /**
  * 下载一张图片。fromRepo：仓库的 raw 地址，那里的图片不一定带着图片的类型，按扩展名补上；
@@ -50,7 +48,8 @@ export function createImageResolver(owner: Owner): InkImageResolver {
     return null
   }
   return (src) => {
-    if (!IMAGE_SRC_RE.test(src)) return Promise.resolve(null)
+    // 只认手写页能用的图片地址（/ink/images/<名字>.webp 这样的），别的地址不去下载
+    if (!isInkImageSrc(src)) return Promise.resolve(null)
     let got = cache.get(src)
     if (!got) {
       got = find(src)
@@ -73,7 +72,7 @@ export const storeImage: InkImageStore = async (blob) => {
   return src
 }
 
-/** 一页用到的图片地址 */
+/** 一页用到的图片地址（只要手写页能用的，发布时只提交这些） */
 export function imagesOf(doc: { items: { type: string; src?: string }[] }): string[] {
-  return [...new Set(doc.items.filter((it) => it.type === 'image' && typeof it.src === 'string').map((it) => it.src as string))]
+  return [...new Set(doc.items.filter((it) => it.type === 'image' && isInkImageSrc(it.src)).map((it) => it.src as string))]
 }
