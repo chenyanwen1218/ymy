@@ -4,6 +4,7 @@ import { Content } from 'vitepress'
 import Icon from '../Icon.vue'
 import { link, useCurrentPost } from '../../composables/useBlog'
 import { useImageZoom } from '../../composables/useImageZoom'
+import { useInkFigures } from '../../composables/useInkFigures'
 import PostCopyright from './PostCopyright.vue'
 import PostNav from './PostNav.vue'
 import RelatedPosts from './RelatedPosts.vue'
@@ -11,8 +12,10 @@ import PostComments from './PostComments.vue'
 
 const post = useCurrentPost()
 
-// 只给文章正文里的图片加放大，选择器和 TocCard 读标题用的是同一张卡片
-useImageZoom('.blog-post-article .vp-doc img')
+// 只给文章正文里的图片加放大，选择器和 TocCard 读标题用的是同一张卡片。
+// 手写页（/ink/drawings/ 下的位图）不加：它们会换成手写展示，有自己的全屏放大
+useImageZoom('.blog-post-article .vp-doc img:not([src*="/ink/drawings/"])')
+useInkFigures()
 </script>
 
 <template>
