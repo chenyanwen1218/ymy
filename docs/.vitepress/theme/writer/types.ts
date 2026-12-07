@@ -82,6 +82,12 @@ export interface PendingImage {
   /** 写进文章里的地址，例如 /img/uploads/2026/12/abc.webp */
   src: string
   createdAt: number
+  /**
+   * 和这张图片一起上传的文件：发布时只要这张图片还在文章里，就连同它们一起提交（它们自己不会出现在文章里）。
+   * 文章里插的手写页用它：图片是整页的位图 docs/public/ink/drawings/<名字>.<扩展名>，
+   * 一起上传的有 <名字>.json（接着改用）、<名字>.svg（网站上显示用），还有手写页里插的、还没上传的图片（docs/public/ink/images/…）
+   */
+  companions?: { repoPath: string; blob: Blob }[]
 }
 
 /** 一次提交里新增或修改的文件 */

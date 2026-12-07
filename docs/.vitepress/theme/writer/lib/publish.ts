@@ -6,6 +6,7 @@ import type { CommitResult, FileAddition, LocalDraft, WriterBackend, WriterTarge
 import { WriterError } from '../types'
 import { POSTS_DIR } from '../constants'
 import { deleteDraft, deleteImages, getDraft, getImage } from './drafts'
+import { drawingFiles, drawingRefs, isDrawingImageId } from './drawings'
 import { serializePost } from './frontmatter'
 import { SLUG_PATTERN, pathToSlug, slugToPath } from './paths'
 
@@ -23,7 +24,10 @@ function checkPostPath(path: string): void {
   if (!ok) throw new WriterError('invalid', `文章路径不对：${path}。只能发布 ${POSTS_DIR} 文件夹里的 .md 文件。`)
 }
 
-/** 稿子里还用到的图片（正文、封面或其他字段里出现了它的地址），删掉了的不上传 */
+/**
+ * 稿子里还用到的图片（正文、封面或其他字段里出现了它的地址），删掉了的不上传。
+ * 图片带着一起上传的文件（手写页的 JSON、SVG 和里面插的图片）跟着它一起提交
+ */
 async function usedImages(draft: LocalDraft, text: string): Promise<FileAddition[]> {
   const out: FileAddition[] = []
   const seen = new Set<string>()
@@ -32,17 +36,42 @@ async function usedImages(draft: LocalDraft, text: string): Promise<FileAddition
     if (!img || seen.has(img.repoPath) || !text.includes(img.src)) continue
     seen.add(img.repoPath)
     out.push({ path: img.repoPath, content: img.blob })
+    for (const c of img.companions ?? []) {
+      if (seen.has(c.repoPath)) continue
+      seen.add(c.repoPath)
+      out.push({ path: c.repoPath, content: c.blob })
+    }
   }
   return out
 }
 
-/** 发布成功后清掉本地的稿子和图片。提交已经成功了，这里出错也不影响结果 */
+/**
+ * 原来的文章里有、现在没有了的手写页（删掉了，或者重新画过换了名字）：删掉它在仓库里的 JSON、SVG 和位图。
+ * 只删仓库里确实有的（提交里删一个不存在的文件会整个失败）；这次要上传的不删。
+ * 手写页里插的图片不删：新画的那一页可能还用着。
+ * 每次插入的手写页名字都不一样，正常只有这一篇文章用它；复制到别的文章里的不会被发现，删了那边就显示不出来
+ */
+async function staleDrawingFiles(backend: WriterBackend, original: string, text: string, adding: Set<string>): Promise<string[]> {
+  const still = new Set(drawingRefs(text).map((r) => r.id))
+  const paths = [...new Set(drawingRefs(original).filter((r) => !still.has(r.id)).flatMap(drawingFiles))].filter((p) => !adding.has(p))
+  const exists = await Promise.all(paths.map((p) => backend.readFile(p).then((f) => !!f, () => false)))
+  return paths.filter((_, i) => exists[i])
+}
+
+/**
+ * 发布成功后清掉本地的稿子和图片。提交已经成功了，这里出错也不影响结果。
+ * 本机记着的这篇稿子的手写页也一起删掉：用到的刚上传了，没用到的（插进去又删掉、重新画过被换掉的）不要了
+ */
 async function cleanup(draft: LocalDraft): Promise<void> {
+  let saved: string[] = []
+  try {
+    saved = ((await getDraft(draft.key))?.imageIds ?? []).filter(isDrawingImageId)
+  } catch {}
   try {
     await deleteDraft(draft.key)
   } catch {}
   try {
-    await deleteImages(draft.imageIds ?? [])
+    await deleteImages([...new Set([...(draft.imageIds ?? []), ...saved])])
   } catch {}
 }
 
@@ -99,10 +128,12 @@ export async function publishDraft(backend: WriterBackend, draft: LocalDraft): P
   }
 
   const text = serializePost(draft.post, original)
-  const images = await usedImages(draft, text)
+  const additions: FileAddition[] = [{ path, content: text }, ...(await usedImages(draft, text))]
+  const deletions = original === undefined ? [] : await staleDrawingFiles(backend, original, text, new Set(additions.map((a) => a.path)))
   const result = await backend.commit({
     message: `${isNew ? '发布文章' : '更新文章'}：${title || pathToSlug(path)}`,
-    additions: [{ path, content: text }, ...images],
+    additions,
+    ...(deletions.length ? { deletions } : {}),
     expectedHeadOid: head
   })
   await cleanup(draft)
