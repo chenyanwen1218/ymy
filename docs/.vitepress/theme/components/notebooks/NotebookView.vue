@@ -98,7 +98,7 @@ function onLink(link: { page?: string; url?: string }) {
   if (link.page) {
     const n = pages.value.find((x) => x.id === link.page)?.n
     if (n) scrollToPage(n)
-  } else if (link.url && /^https?:///i.test(link.url)) {
+  } else if (link.url && /^https?:\/\//i.test(link.url)) {
     window.open(link.url, '_blank', 'noopener,noreferrer')
   }
 }

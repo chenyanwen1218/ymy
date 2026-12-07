@@ -111,6 +111,8 @@ async function saveBackgrounds(list: { key: string; page: ImportedPdf['pages'][n
 async function addPages(pdf: ImportedPdf): Promise<string> {
   if (!pdf.pages.length) throw new Error('这个 PDF 里一页都没有。')
   const slug = props.notebook.slug
+  // 存草稿以前记下来：存好以后 pages 里就有新页了
+  const from = props.pages.length + 1
   const plan = planImport(slug, pdf.pages, {
     after: props.pages.at(-1)?.id ?? '',
     seqStart: draftSeqStart(slug),
@@ -123,7 +125,6 @@ async function addPages(pdf: ImportedPdf): Promise<string> {
   for (const d of plan.drafts) renderPreview(d, props.resolveImage)
   await checkBackgrounds(plan.backgrounds.map((b) => backgroundSrc(b.key)))
   firstPage = plan.drafts[0].pageId
-  const from = lastN.value + 1
   return `导入了 ${plan.drafts.length} 页，用了 ${plan.backgrounds.length} 张背景图，排在第 ${from} ~ ${from + plan.drafts.length - 1} 页。现在只在这台设备上，写好以后点「发布」。`
 }
 

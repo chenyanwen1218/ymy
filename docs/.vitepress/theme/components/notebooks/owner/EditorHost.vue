@@ -271,8 +271,7 @@ function onLink(link: { page?: string; url?: string }) {
   }
   const url = link.url ?? ''
   // 只开 http、https 的网址，先问一下，免得写字时手指碰到就跳走
-  if (/^https?:///i.test(url) && window.confirm(`在新标签页里打开这个网址吗？
-${url}`)) window.open(url, '_blank', 'noopener,noreferrer')
+  if (/^https?:\/\//i.test(url) && window.confirm(`在新标签页里打开这个网址吗？\n${url}`)) window.open(url, '_blank', 'noopener,noreferrer')
 }
 
 /* ---------- 页面列表 ---------- */
