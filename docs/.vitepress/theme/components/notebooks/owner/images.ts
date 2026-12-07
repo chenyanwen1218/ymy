@@ -1,0 +1,79 @@
+/*
+ * 手写页里的图片：写的时候插进来的先存在浏览器里（drafts.ts 的 images 表），发布时跟着页一起提交到 /ink/images/。
+ * 找一张图片的顺序：浏览器里待发布的 → 网站上的 → 仓库里的（刚发布、网站还没更新时只有仓库里有）。
+ */
+import { withBase } from 'vitepress'
+import type { InkImageResolver, InkImageStore } from '../../../ink/types'
+import { INK_IMAGES, inkRepoPath } from '../../../ink/types'
+import { randomInkId } from '../../../ink/core/doc'
+import type { useOwner } from '../../../composables/useOwner'
+import { getImage, putImage } from './drafts'
+
+type Owner = ReturnType<typeof useOwner>
+
+const IMAGE_SRC_RE = /^\/ink\/images\/[a-z0-9]+\.(webp|jpg|png)$/
+
+/** 找过的图片记下来，同一张不重复下载 */
+const cache = new Map<string, Promise<Blob | null>>()
+
+const MIME: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' }
+
+/**
+ * 下载一张图片。fromRepo：仓库的 raw 地址，那里的图片不一定带着图片的类型，按扩展名补上；
+ * 网站上的地址找不到文件时，本地预览服务器可能返回网页，所以只认图片。
+ */
+async function fetchImage(url: string, src: string, fromRepo = false): Promise<Blob | null> {
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const blob = await res.blob()
+    if (blob.type.startsWith('image/')) return blob
+    if (!fromRepo || !blob.size || blob.type.includes('html')) return null
+    return new Blob([blob], { type: MIME[src.split('.').pop() ?? ''] ?? 'image/webp' })
+  } catch {
+    return null
+  }
+}
+
+export function createImageResolver(owner: Owner): InkImageResolver {
+  async function find(src: string): Promise<Blob | null> {
+    const pending = await getImage(src).catch(() => undefined)
+    if (pending) return pending
+    const site = await fetchImage(withBase(src), src)
+    if (site) return site
+    try {
+      const url = (await owner.backend()).rawUrl(inkRepoPath(src))
+      if (url) return await fetchImage(url, src, true)
+    } catch {
+      /* 连不上仓库：先画一个灰框 */
+    }
+    return null
+  }
+  return (src) => {
+    if (!IMAGE_SRC_RE.test(src)) return Promise.resolve(null)
+    let got = cache.get(src)
+    if (!got) {
+      got = find(src)
+      cache.set(src, got)
+      // 没找到的下次再找（可能是网络抖了一下）
+      got.then((b) => {
+        if (!b && cache.get(src) === got) cache.delete(src)
+      })
+    }
+    return got
+  }
+}
+
+/** 插入图片：编辑器已经压缩好了，这里起个名字存进浏览器，等发布 */
+export const storeImage: InkImageStore = async (blob) => {
+  const ext = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/png' ? 'png' : 'webp'
+  const src = `${INK_IMAGES}/${randomInkId()}.${ext}`
+  await putImage(src, blob)
+  cache.set(src, Promise.resolve(blob))
+  return src
+}
+
+/** 一页用到的图片地址 */
+export function imagesOf(doc: { items: { type: string; src?: string }[] }): string[] {
+  return [...new Set(doc.items.filter((it) => it.type === 'image' && typeof it.src === 'string').map((it) => it.src as string))]
+}
