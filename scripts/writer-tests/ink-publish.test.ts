@@ -257,6 +257,34 @@ test('删掉手写页：只删原来文章里有、现在没有的；还在用�
   assert.ok(await backend.readFile('docs/public/ink/drawings/keep0001.webp'))
 })
 
+test('手写页复制到了别的文章里：这篇删掉它时，那边还用着，文件不删', async () => {
+  const { backend, commits } = spy(mock.createMockBackend(target, seed))
+  const ink = drawing('copy0001')
+  await drafts.putImage(ink)
+  await publish.publishDraft(backend, await newDraft(drafts, 'ink-orig', `![手写](${ink.src})`, [ink.id]))
+  // 另一篇文章里贴了同一张手写页的地址
+  await backend.commit({
+    message: '另一篇文章',
+    additions: [{ path: 'docs/posts/ink-copy.md', content: `---\ntitle: 复制过去的\ndate: 2026-12-07 10:00:00\n---\n\n![手写](${ink.src})\n` }]
+  })
+  const draft = await editDraft(backend, 'docs/posts/ink-orig.md', (b) => b.replace(`![手写](${ink.src})`, '这页不要了'))
+  await publish.publishDraft(backend, draft)
+  assert.equal(commits.at(-1)!.deletions, undefined, '别的文章还在用，不删')
+  for (const ext of ['json', 'svg', 'webp']) assert.ok(await backend.readFile(`docs/public/ink/drawings/copy0001.${ext}`))
+})
+
+test('查不了别的文章（网络不好）：这次先不删旧的手写页，文章照常发布', async () => {
+  const { backend, commits } = spy(mock.createMockBackend(target, seed))
+  const ink = drawing('flaky001')
+  await drafts.putImage(ink)
+  await publish.publishDraft(backend, await newDraft(drafts, 'ink-flaky', `![手写](${ink.src})`, [ink.id]))
+  const draft = await editDraft(backend, 'docs/posts/ink-flaky.md', (b) => b.replace(`![手写](${ink.src})`, '删掉了'))
+  const broken = { ...backend, listPosts: async () => Promise.reject(new Error('断网')) }
+  await publish.publishDraft(broken, draft)
+  assert.equal(commits.at(-1)!.deletions, undefined)
+  assert.match((await backend.readFile('docs/posts/ink-flaky.md'))!.text, /删掉了/)
+})
+
 test('没动手写页的更新：不删任何文件，和以前一样', async () => {
   const { backend, commits } = spy(mock.createMockBackend(target, seed))
   const ink = drawing('stay0001')

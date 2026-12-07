@@ -349,6 +349,8 @@ onBeforeUnmount(() => observer?.disconnect())
   outline-offset: 4px;
 }
 .nb-page__sheet {
+  /* 这一页已经有纸的框了：手写页铺满纸宽，不按屏幕高度缩小（竖版的页才不会比纸窄一截） */
+  --ink-width: 100%;
   position: relative;
   overflow: hidden;
   border-radius: 6px;

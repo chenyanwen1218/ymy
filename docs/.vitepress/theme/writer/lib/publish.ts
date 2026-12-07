@@ -49,11 +49,28 @@ async function usedImages(draft: LocalDraft, text: string): Promise<FileAddition
  * 原来的文章里有、现在没有了的手写页（删掉了，或者重新画过换了名字）：删掉它在仓库里的 JSON、SVG 和位图。
  * 只删仓库里确实有的（提交里删一个不存在的文件会整个失败）；这次要上传的不删。
  * 手写页里插的图片不删：新画的那一页可能还用着。
- * 每次插入的手写页名字都不一样，正常只有这一篇文章用它；复制到别的文章里的不会被发现，删了那边就显示不出来
+ * 每次插入的手写页名字都不一样，正常只有这一篇文章用它；但复制到别的文章里的也可能有，
+ * 所以删之前把别的文章都查一遍，还有文章用着的不删。查不了（网络不好）就这次先不删：多留几个文件没关系，删错了那边就显示不出来
  */
-async function staleDrawingFiles(backend: WriterBackend, original: string, text: string, adding: Set<string>): Promise<string[]> {
+async function staleDrawingFiles(
+  backend: WriterBackend,
+  path: string,
+  original: string,
+  text: string,
+  adding: Set<string>
+): Promise<string[]> {
   const still = new Set(drawingRefs(text).map((r) => r.id))
-  const paths = [...new Set(drawingRefs(original).filter((r) => !still.has(r.id)).flatMap(drawingFiles))].filter((p) => !adding.has(p))
+  let gone = drawingRefs(original).filter((r) => !still.has(r.id))
+  if (!gone.length) return []
+  try {
+    const usedElsewhere = new Set(
+      (await backend.listPosts()).filter((p) => p.path !== path).flatMap((p) => drawingRefs(p.text).map((r) => r.id))
+    )
+    gone = gone.filter((r) => !usedElsewhere.has(r.id))
+  } catch {
+    return []
+  }
+  const paths = [...new Set(gone.flatMap(drawingFiles))].filter((p) => !adding.has(p))
   const exists = await Promise.all(paths.map((p) => backend.readFile(p).then((f) => !!f, () => false)))
   return paths.filter((_, i) => exists[i])
 }
@@ -129,7 +146,7 @@ export async function publishDraft(backend: WriterBackend, draft: LocalDraft): P
 
   const text = serializePost(draft.post, original)
   const additions: FileAddition[] = [{ path, content: text }, ...(await usedImages(draft, text))]
-  const deletions = original === undefined ? [] : await staleDrawingFiles(backend, original, text, new Set(additions.map((a) => a.path)))
+  const deletions = original === undefined ? [] : await staleDrawingFiles(backend, path, original, text, new Set(additions.map((a) => a.path)))
   const result = await backend.commit({
     message: `${isNew ? '发布文章' : '更新文章'}：${title || pathToSlug(path)}`,
     additions,
