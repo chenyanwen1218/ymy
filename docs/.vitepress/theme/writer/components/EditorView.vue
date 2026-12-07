@@ -31,6 +31,7 @@ import { usePendingImages } from '../composables/usePendingImages'
 import { invalidatePosts, knownCategories, knownTags, loadPosts, postIndex } from '../composables/usePostIndex'
 import { announcePublished } from '../composables/useDeployWatch'
 import { showToast } from '../composables/useToast'
+import { inkEditing } from '../../composables/useUi'
 import { defaultSlug, draftSnapshot, errorCode, errorText, friendlyTime, plainCopy } from '../composables/utils'
 import EditorTopBar from './EditorTopBar.vue'
 import type { SaveStatus } from './EditorTopBar.vue'
@@ -478,6 +479,8 @@ function openPreview() {
 // ---------- 快捷键、离开页面 ----------
 
 function onKeydown(e: KeyboardEvent) {
+  // 手写编辑器开着（盖满了屏幕）：快捷键都交给它，不然发布框会在它后面打开、看不见
+  if (inkEditing.value) return
   if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
   const key = e.key.toLowerCase()
   if (key === 's') {

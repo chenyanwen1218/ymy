@@ -391,6 +391,16 @@ onMounted(() => {
   if (typeof localStorage !== 'undefined' && localStorage.getItem('ink-debug')) (window as unknown as { __ink: unknown }).__ink = ctl
 })
 
+/**
+ * 宿主要关掉编辑器之前（例如按了返回键，要判断画没画东西）先调一下：
+ * 正在输入的文字框、没画完的一笔马上存进这一页（发出 update:modelValue），宿主拿到的就是最新的内容
+ */
+function flush() {
+  ctl.commitText()
+  ctl.finishOp()
+}
+defineExpose({ flush })
+
 onBeforeUnmount(() => {
   // 宿主没点「完成」就直接关掉了编辑器（例如换了网页）：没写完的文字、没画完的一笔也存下来
   ctl.commitText()

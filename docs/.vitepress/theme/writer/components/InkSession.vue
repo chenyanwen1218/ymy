@@ -57,6 +57,8 @@ const phase = ref<Phase>(props.mode === 'new' ? 'shape' : 'loading')
 const doc = shallowRef<InkDoc | null>(null)
 const errorMsg = ref('')
 const pageKey = ref(props.src ?? 'new')
+/** 手写编辑器本身：按返回键时先让它把正在输入的文字存好 */
+const editorRef = ref<InstanceType<typeof InkEditor> | null>(null)
 /** 接着改时原来的内容，没改就不用重新导出 */
 let originalJson = ''
 
@@ -252,6 +254,8 @@ watch(
 /** 按了返回键：没画东西（或者没改）就直接关掉；画了的先问一句 */
 function onBack() {
   if (phase.value !== 'draw') return
+  // 正在输入的文字框先存进这一页，不然只打了字、没画别的时，会当成没改直接关掉，字就丢了
+  editorRef.value?.flush()
   if (!changed.value || window.confirm(props.mode === 'edit' ? '不保存这次的修改，直接关掉手写吗？' : '不要这一页手写了吗？画的内容不会保存。')) {
     emit('done', null)
     return
@@ -325,6 +329,7 @@ onBeforeUnmount(() => {
     <Teleport to="body">
       <InkEditor
         v-if="phase === 'draw' && doc"
+        ref="editorRef"
         v-model="doc"
         :page-key="pageKey"
         :resolve-image="resolveImage"
