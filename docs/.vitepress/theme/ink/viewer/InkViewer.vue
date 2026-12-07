@@ -32,6 +32,7 @@ import EyeOff from 'lucide-vue-next/dist/esm/icons/eye-off.js'
 import Maximize2 from 'lucide-vue-next/dist/esm/icons/maximize-2.js'
 import { applyTapes, instanceOf, loadInkSvg, preloadImages, tapeAt, type InkSvg } from './svg'
 import { bindBackButton } from './history'
+import { ensureFontsInSvg } from '../fonts'
 import { expandHitBoxes, linkLabel, MIN_HIT, percentBox, safeLinkUrl, validBox, type ViewerLink } from './links'
 import InkZoom from './InkZoom.vue'
 import './tapes.css'
@@ -91,6 +92,8 @@ async function load() {
     revealed.value = revealed.value.filter((id) => parsed.tapes.includes(id))
     applyTapes(el, new Set(revealed.value))
     host.value.replaceChildren(el)
+    // 文字框用了网页字体（手写、毛笔、行书、圆润）的话，把它们的 CSS 写进页面，浏览器按需下载用到的字
+    ensureFontsInSvg(el)
     source.value = parsed
     tapes.value = parsed.tapes
     inlined.value = true

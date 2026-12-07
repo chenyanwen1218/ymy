@@ -9,6 +9,7 @@
  */
 import type { InkDoc, InkImageResolver } from '../types'
 import { drawDoc, renderSvg } from './render'
+import { ensureFontsForDoc } from '../fonts'
 
 export interface InkRaster {
   blob: Blob
@@ -155,6 +156,8 @@ export async function renderRaster(
     withBackground?: boolean
   }
 ): Promise<InkRaster> {
+  // 文字框用了网页字体的话，先等它下载好：canvas 不会等字体，没好就画出来的是后备字体
+  await ensureFontsForDoc(doc)
   // 高按没取整的宽算，长边正好是要的数（例如竖版 A4 的预览图高正好 1600）
   const w = Math.max(1, Math.round(opts.width))
   const h = Math.max(1, Math.round((doc.height / doc.width) * opts.width))
@@ -198,6 +201,8 @@ export async function renderJpeg(
     quality?: number
   }
 ): Promise<Blob> {
+  // 文字框用了网页字体的话，先等它下载好：canvas 不会等字体，没好就画出来的是后备字体
+  await ensureFontsForDoc(doc)
   const w = Math.max(1, Math.round(opts.width))
   const h = Math.max(1, Math.round((doc.height / doc.width) * opts.width))
   const own = !opts.images && !!opts.resolveImage
@@ -225,6 +230,8 @@ export async function exportInk(
   doc: InkDoc,
   opts: { resolveImage: InkImageResolver; title?: string; previewMax?: number; thumbWidth?: number }
 ): Promise<InkExport> {
+  // 文字框用了网页字体的话，先等它下载好：canvas 不会等字体，没好就画出来的是后备字体
+  await ensureFontsForDoc(doc)
   const images = await loadInkImages(doc, opts.resolveImage)
   const max = opts.previewMax ?? 1600
   const previewWidth = doc.width >= doc.height ? max : (max * doc.width) / doc.height

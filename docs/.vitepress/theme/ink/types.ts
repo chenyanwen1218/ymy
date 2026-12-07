@@ -112,7 +112,12 @@ export interface TextItem {
   color: string
   /** 字号（页面单位） */
   fontSize: number
+  /** 字体，不写就是黑体。有哪些见 core/font-table.ts */
+  font?: InkFontId
 }
+
+/** 文字框能选的字体：黑体、楷体、手写、毛笔、行书、圆润 */
+export type InkFontId = 'sans' | 'kai' | 'longcang' | 'mashan' | 'xing' | 'kuaile'
 
 /** 胶带：一条带子，盖住下面的内容，访客点一下揭开，再点一下盖回去 */
 export interface TapeItem {

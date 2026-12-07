@@ -60,6 +60,18 @@ export default defineConfig<ThemeConfig>({
   vite: {
     plugins: [
       {
+        // 手写文字框用的几套字体（@fontsource）：每个字体块都附带一份 .woff 备用格式，现在的浏览器都认 woff2，
+        // 把备用的去掉，构建出来的文件少一半（见 theme/ink/fonts.ts）
+        name: 'blog:fontsource-woff2-only',
+        enforce: 'pre',
+        transform(code, id) {
+          const file = id.split(String.fromCharCode(92)).join('/').split('?')[0]
+          if (file.includes('/@fontsource/') && file.endsWith('/400.css')) {
+            return code.replace(/,\s*url\([^)]+\.woff\)\s*format\('woff'\)/g, '')
+          }
+        }
+      },
+      {
         // 霞鹜文楷的字体文件按字拆成了很多小块，样式里没写 font-display。
         // 加上 swap：字体还没下载完时先用系统字体显示标题，下载完再换，标题不会空白一下
         name: 'blog:font-display-swap',

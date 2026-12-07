@@ -3,6 +3,7 @@
  * Node 端和浏览器端都能用（不碰 window、document）。
  * 接口由协调者定，「手写核心」模块可以改实现，不要改函数名和参数。
  */
+import { isInkFontId } from './font-table'
 import {
   PAGE_SIZES,
   type ImageItem,
@@ -233,6 +234,8 @@ function cleanItem(raw: unknown): InkItem | null {
       const fontSize = positive(it.fontSize, 400)
       if (typeof it.text !== 'string' || !isColor(it.color) || !isCoord(it.x) || !isCoord(it.y) || width === null || fontSize === null) return null
       const out: TextItem = { type: 'text', id, x: it.x, y: it.y, width, text: cleanText(it.text), color: it.color, fontSize: Math.max(2, fontSize) }
+      // 字体只认名单里的（黑体是默认的，不写）
+      if (isInkFontId(it.font) && it.font !== 'sans') out.font = it.font
       return out
     }
     case 'tape': {

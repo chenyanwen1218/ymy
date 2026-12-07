@@ -7,6 +7,7 @@
 import type { ImageItem, InkDoc, InkItem, Paper, ShapeItem, StrokeItem, TapeItem, TextItem } from '../types'
 import { HIGHLIGHTER_OPACITY, PathWriter, strokePathData, tenthsToString } from './stroke'
 import { isInkImageSrc } from './doc'
+import { INK_SANS, fontEpoch, fontStackOf, isInkFontId } from './font-table'
 
 export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
@@ -29,7 +30,7 @@ export interface DrawOptions {
 }
 
 /** 文字框用的字体（导出的 SVG 在 <img> 里显示时用不了网页字体，只能用系统字体） */
-export const INK_FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif'
+export const INK_FONT = INK_SANS
 /** 文字的行高是字号的几倍 */
 export const TEXT_LINE_HEIGHT = 1.4
 /** 一行里基线的位置：行的上边往下 (行高 - 字号) / 2 + 字号 × 这个数（中文字的字身框大约在基线上面 0.88 个字号） */
@@ -133,7 +134,7 @@ const esc = (s: string) =>
 type Measure = (text: string, fontSize: number) => number
 
 let measureCtx: Ctx2D | null | undefined
-function defaultMeasure(): Measure {
+function defaultMeasure(stack: string = INK_FONT): Measure {
   if (measureCtx === undefined) {
     measureCtx = null
     try {
@@ -146,7 +147,7 @@ function defaultMeasure(): Measure {
   const ctx = measureCtx
   if (ctx) {
     return (text, size) => {
-      ctx.font = `${size}px ${INK_FONT}`
+      ctx.font = `${size}px ${stack}`
       return ctx.measureText(text).width
     }
   }
@@ -191,14 +192,15 @@ export interface TextLayout {
 const layoutCache = new WeakMap<object, { key: string; layout: TextLayout }>()
 
 /** 文字框排好版的样子。canvas 和 SVG 都按这个画；同一个对象排一次就缓存（不要改返回的对象） */
-export function layoutText(it: Pick<TextItem, 'x' | 'y' | 'width' | 'text' | 'fontSize'>, measure?: Measure): TextLayout {
-  const key = `${it.x}|${it.y}|${it.width}|${it.fontSize}|${it.text}`
+export function layoutText(it: Pick<TextItem, 'x' | 'y' | 'width' | 'text' | 'fontSize' | 'font'>, measure?: Measure): TextLayout {
+  // 字体下载好以后（fontEpoch 变了）要重新排：没下载好时按后备字体量出来的行宽不对
+  const key = `${it.x}|${it.y}|${it.width}|${it.fontSize}|${it.font ?? ''}|${fontEpoch()}|${it.text}`
   const c = measure ? undefined : layoutCache.get(it)
   if (c && c.key === key) return c.layout
   const fs = it.fontSize
   const lh = fs * TEXT_LINE_HEIGHT
   const top = (lh - fs) / 2 + fs * TEXT_BASELINE
-  const texts = wrapText(it.text, it.width, fs, measure ?? defaultMeasure())
+  const texts = wrapText(it.text, it.width, fs, measure ?? defaultMeasure(fontStackOf(it.font)))
   const layout: TextLayout = {
     lines: texts.map((text, i) => ({ text, x: it.x, y: it.y + i * lh + top })),
     height: Math.max(1, texts.length) * lh
@@ -719,7 +721,7 @@ function paintText(ctx: Ctx2D, it: TextItem, alpha: number) {
   const layout = layoutText(it)
   ctx.globalAlpha = alpha
   ctx.fillStyle = safeColor(it.color, '#000000')
-  ctx.font = `${it.fontSize}px ${INK_FONT}`
+  ctx.font = `${it.fontSize}px ${fontStackOf(it.font)}`
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   for (const line of layout.lines) if (line.text) ctx.fillText(line.text, line.x, line.y)
@@ -844,7 +846,9 @@ function svgText(it: TextItem): string {
     .map((l) => `<tspan x="${n1(l.x)}" y="${n1(l.y)}">${esc(l.text)}</tspan>`)
     .join('')
   if (!spans) return ''
-  return `<text font-size="${n2(it.fontSize)}" fill="${safeColor(it.color, '#000000')}" xml:space="preserve">${spans}</text>`
+  // 黑体是整张 SVG 的默认字体，不用再写；别的字体写上名字，再加 data-font 让网页知道要下载哪套字体
+  const font = it.font && it.font !== 'sans' && isInkFontId(it.font) ? ` font-family="${esc(fontStackOf(it.font))}" data-font="${it.font}"` : ''
+  return `<text font-size="${n2(it.fontSize)}"${font} fill="${safeColor(it.color, '#000000')}" xml:space="preserve">${spans}</text>`
 }
 
 function svgTape(it: TapeItem): string {
