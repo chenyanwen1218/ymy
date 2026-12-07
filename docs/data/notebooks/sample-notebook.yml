@@ -20,14 +20,6 @@ created: 2026-12-07
 updated: 2026-12-07
 example: true
 pages:
-  - id: k7q2m9xa
-    width: 1000
-    height: 1414
-    json: /ink/notebooks/sample-notebook/k7q2m9xa.json
-    svg: /ink/notebooks/sample-notebook/k7q2m9xa.svg
-    preview: /ink/notebooks/sample-notebook/k7q2m9xa.webp
-    thumb: /ink/notebooks/sample-notebook/k7q2m9xa-thumb.webp
-    updated: 2026-12-07 10:30:00
   - id: p3v8n1tc
     width: 1000
     height: 1414
@@ -35,4 +27,12 @@ pages:
     svg: /ink/notebooks/sample-notebook/p3v8n1tc.svg
     preview: /ink/notebooks/sample-notebook/p3v8n1tc.webp
     thumb: /ink/notebooks/sample-notebook/p3v8n1tc-thumb.webp
+    updated: 2026-12-07 10:30:00
+  - id: k7q2m9xa
+    width: 1000
+    height: 1414
+    json: /ink/notebooks/sample-notebook/k7q2m9xa.json
+    svg: /ink/notebooks/sample-notebook/k7q2m9xa.svg
+    preview: /ink/notebooks/sample-notebook/k7q2m9xa.webp
+    thumb: /ink/notebooks/sample-notebook/k7q2m9xa-thumb.webp
     updated: 2026-12-07 10:30:00
