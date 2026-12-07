@@ -5,8 +5,11 @@
  * 第二行：工具（笔、荧光笔、橡皮、套索、形状、胶带、文字），后面是这个工具的颜色和三档粗细。
  * 手机上屏幕窄：第一行只留完成、撤销、重做、标题和宿主的按钮，其余的放到第二行最后，第二行左右滑动。
  * 再点一下已经选中的笔、胶带，弹出换笔、换花纹的小菜单。
+ * 颜色：顶栏上是鲜艳的那一排（深色纸上是亮的版本），最后一个「+」打开「更多颜色」（柔和色、自己调）；
+ * 现在用的颜色不在这一排里时，「+」上显示它。文字工具还有「字体」按钮。
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { fontInfoOf } from '../core/font-table'
 import type { EditorController } from './controller'
 import { icons } from './icons'
 import { clipboardCount } from './selection'
@@ -43,10 +46,34 @@ const TOOLS: ToolId[] = ['pen', 'highlighter', 'eraser', 'lasso', 'shape', 'tape
 const HAS_MENU: Partial<Record<ToolId, string>> = { pen: '换笔', tape: '换花纹' }
 
 const key = computed(() => toolKey(settings))
-const palette = computed(() => (key.value && key.value !== 'eraser' ? paletteOf(key.value) : []))
+/**
+ * 竖着的 iPad、手机上顶栏放不下 8 个颜色加粗细：笔只放 6 个（橙、金黄在「+」里），荧光笔、胶带也只放 6 个
+ */
+const compact = ref(false)
+let compactQuery: MediaQueryList | null = null
+const onCompact = () => (compact.value = !!compactQuery?.matches)
+onMounted(() => {
+  compactQuery = window.matchMedia('(max-width: 999px)')
+  onCompact()
+  compactQuery.addEventListener?.('change', onCompact)
+})
+onBeforeUnmount(() => compactQuery?.removeEventListener?.('change', onCompact))
+
+const palette = computed(() => {
+  void ui.paper.color
+  const k = key.value
+  if (!k || k === 'eraser') return []
+  const row = paletteOf(k, props.ctl.darkPaper)[0]
+  if (!compact.value) return row
+  const pen = k !== 'highlighter' && k !== 'tape'
+  return row.filter((_, i) => (pen ? i !== 3 && i !== 4 : i < 6))
+})
 const sizes = computed(() => (key.value ? SIZES[key.value] : null))
 const activeColor = computed(() => (key.value ? settings.memory[key.value].color : ''))
 const activeSize = computed(() => (key.value ? settings.memory[key.value].size : 1))
+/** 现在的颜色不在顶栏那一排里（柔和色、自己调的、以前存的） */
+const offRow = computed(() => !!activeColor.value && !palette.value.some((sw) => sw.color === activeColor.value.toLowerCase()))
+const textFont = computed(() => fontInfoOf(ui.text?.font ?? settings.font))
 
 function toolIcon(id: ToolId) {
   if (id === 'pen') return icons[settings.pen]
@@ -239,7 +266,49 @@ function openPaper(e: MouseEvent) {
       >
         <span class="ink-swatch__dot" :style="{ background: sw.color }" />
       </button>
+      <button
+        type="button"
+        class="ink-swatch ink-swatch--add"
+        :class="{ 'is-open': pop === 'color' }"
+        role="radio"
+        :aria-checked="offRow"
+        aria-haspopup="dialog"
+        :aria-expanded="pop === 'color'"
+        :aria-label="offRow ? `更多颜色（现在是 ${activeColor}）` : '更多颜色：柔和色、自己调颜色'"
+        title="更多颜色"
+        data-ink-pop-anchor
+        @pointerdown.prevent
+        @mousedown.prevent
+        @click="emit('popover', 'color', $event.currentTarget as HTMLElement)"
+      >
+        <span v-if="offRow" class="ink-swatch__dot is-custom" :style="{ background: activeColor }" />
+        <span v-else class="ink-swatch__dot is-rainbow"><span aria-hidden="true">+</span></span>
+      </button>
     </div>
+
+    <!-- 文字：字体 -->
+    <template v-if="key === 'text'">
+      <span class="ink-sep" aria-hidden="true" />
+      <button
+        type="button"
+        class="ink-btn ink-btn--label ink-fontbtn"
+        :class="{ 'is-open': pop === 'font' }"
+        aria-haspopup="dialog"
+        :aria-expanded="pop === 'font'"
+        :aria-label="`字体：${textFont.name}`"
+        :aria-busy="!!ui.fontLoading"
+        title="换字体"
+        data-ink-pop-anchor
+        data-ink-keep-text
+        @pointerdown.prevent
+        @mousedown.prevent
+        @click="emit('popover', 'font', $event.currentTarget as HTMLElement)"
+      >
+        <span class="ink-fontbtn__sample" :style="{ fontFamily: textFont.stack }" aria-hidden="true">字</span>
+        <span>{{ ui.fontLoading ? '正在下载字体…' : textFont.name }}</span>
+        <component :is="icons.more" :size="12" :stroke-width="3" aria-hidden="true" />
+      </button>
+    </template>
 
     <!-- 粗细 -->
     <template v-if="sizes">

@@ -4,15 +4,29 @@
  * 界面（InkEditor.vue 和它的子组件）只负责按钮，按了以后调这里的方法。
  */
 import { isProxy, reactive, toRaw } from 'vue'
-import type { ImageItem, InkDoc, InkImageResolver, InkImageStore, InkItem, Paper, TextItem } from '../types'
+import type { ImageItem, InkDoc, InkFontId, InkImageResolver, InkImageStore, InkItem, Paper, TextItem } from '../types'
 import { randomInkId } from '../core/doc'
 import { loadInkImages } from '../core/export'
 import { hitTest, transformItem, translate } from '../core/geometry'
 import { isDarkColor, layerOf, paperFill, TEXT_LINE_HEIGHT } from '../core/render'
 import { HIGHLIGHTER_OPACITY, strokePathData } from '../core/stroke'
+import { ensureFont, fontsUsedBy } from '../fonts'
 import { createHistory } from './history'
 import { linkIndexAt, linkTarget, type LinkTarget } from './links'
-import { BaseLayer, LiveLayer, boundsFor, paintItem, strokePath, type Scene } from './layers'
+import { BaseLayer, LiveLayer, boundsFor, paintItem, resetBoundsCache, strokePath, type Scene } from './layers'
+import { adaptToPaper } from './palette'
+import {
+  applyImagePreset,
+  imageWidthPct,
+  isStretched,
+  resizeImageToPct,
+  restoreAspect,
+  rotateImage90,
+  straighten,
+  TEXT_SIZE_MAX,
+  TEXT_SIZE_MIN,
+  type ImagePresetId
+} from './sizing'
 import { prepareImage } from './image'
 import {
   boxFromRect,
@@ -25,10 +39,11 @@ import {
   transformBox,
   type Box
 } from './selection'
-import { currentColor, currentSize, INK_COLORS, useInkSettings, type InkSettings, type ToolId } from './tools'
+import { currentColor, currentSize, useInkSettings, type InkSettings, type ToolId } from './tools'
 import { clamp, expand, intersect, now, overlaps, r1, rectOfPoints, union, type Rect } from './util'
 import { clampView, fitView, sameView, screenToPage, type View } from './view'
 import type { Op, Gesture } from './ops'
+import type { Guides } from './sizing'
 
 export interface EditorHooks {
   emit(doc: InkDoc): void
@@ -54,6 +69,8 @@ export interface TextEdit {
   fontSize: number
   color: string
   text: string
+  /** 字体，不写是黑体 */
+  font?: InkFontId
 }
 
 export interface SelectionUi {
@@ -64,12 +81,16 @@ export interface SelectionUi {
   palette: 'ink' | 'highlighter' | 'tape' | null
   /** 正在拖动（拖的时候不显示菜单） */
   dragging: boolean
+  /**
+   * 只选中了一张图片、或者选中的都是文字框：菜单里多一块调大小（文字还有字体）。
+   * 图片：宽是页面宽度的百分之几、转了多少度、是不是被拉变形了；文字：第一个文字框的字号和字体
+   */
+  single: { type: 'image'; pct: number; rotation: number; stretched: boolean } | { type: 'text'; fontSize: number; font: InkFontId } | null
 }
 
-const ACCENT = '#d0457e'
-/** 墨黑、月白（tools.ts 里笔的第一个和最后一个颜色） */
-const INK_BLACK = INK_COLORS[0].color
-const INK_WHITE = INK_COLORS[INK_COLORS.length - 1].color
+const ACCENT = '#e0357c'
+/** 吸附线的颜色 */
+const GUIDE = '#ff4f9a'
 
 export class EditorController {
   settings: InkSettings = useInkSettings()
@@ -141,7 +162,11 @@ export class EditorController {
     /** 用虚线框标出能点的区域（只在这次编辑里，默认不标） */
     showLinks: false,
     /** 刚点了的那块区域闪一下（页面单位）；n 每次加一，同一块连点也重新闪 */
-    flash: null as { x: number; y: number; width: number; height: number; n: number } | null
+    flash: null as { x: number; y: number; width: number; height: number; n: number } | null,
+    /** 正在下载的字体（字体按钮上显示「正在下载字体…」） */
+    fontLoading: null as InkFontId | null,
+    /** 正在拖滑块（菜单先不跟着框挪，免得滑块从手指下面跑掉） */
+    live: false
   })
 
   /** 换一页就加一：背景图加载回来时看看还是不是那一页 */
@@ -171,20 +196,27 @@ export class EditorController {
     this.measure()
     this.fit()
     this.ensureImages()
+    this.prepareFonts(fontsUsedBy(this.doc))
   }
 
   /**
    * 深色的纸上墨黑看不见、浅色的纸上月白看不见：打开、换页、换纸时，
-   * 笔、形状、文字现在用的要是这两个颜色，换成看得见的那个（别的颜色不动）
+   * 笔、形状、文字现在用的要是鲜艳那排的颜色，换成这种纸上的版本（墨黑 ↔ 月白，深粉 ↔ 亮粉……）。
+   * 只换工具上记着的颜色，已经写好的字不动；柔和色、自己调的颜色也不动
    */
   adaptInkToPaper(paper: Paper) {
     const dark = isDarkColor(paperFill(paper))
-    const from = dark ? INK_BLACK : INK_WHITE
-    const to = dark ? INK_WHITE : INK_BLACK
     for (const key of ['fountain', 'ball', 'brush', 'shape', 'text'] as const) {
       const m = this.settings.memory[key]
-      if (m.color === from) m.color = to
+      const next = adaptToPaper(m.color, dark)
+      if (next !== m.color) m.color = next
     }
+    if (this.ui.text) this.ui.text.color = adaptToPaper(this.ui.text.color, dark)
+  }
+
+  /** 纸是不是深色的（顶栏显示哪一版颜色） */
+  get darkPaper(): boolean {
+    return isDarkColor(paperFill(this.ui.paper))
   }
 
   destroy() {
@@ -437,6 +469,7 @@ export class EditorController {
       }
       const box = moving ? transformBox(op.box0, op.m, op.s, op.rot) : this.sel.box
       L.screenSpace()
+      if (moving && op.guides) this.drawGuides(ctx, op.guides)
       this.drawBox(ctx, box, this.sel.rotatable && !(moving && op.handle !== 'rotate'))
       // 框外面还有把手；拖动时东西本身可能比框大一点（笔迹的粗细），多留一些
       L.mark(expand(screenBounds(box, v), 16 + (moving ? 8 * v.zoom : 0)))
@@ -491,6 +524,35 @@ export class EditorController {
       L.pageSpace(v)
       paintItem(ctx, op.item, 1, this.scene)
       L.mark(this.toScreenRect(boundsFor(op.item)))
+    }
+  }
+
+  /** 吸上了的页边、中线：细细的一条线，从页面这头画到那头 */
+  drawGuides(ctx: CanvasRenderingContext2D, g: Guides) {
+    const v = this.view
+    const L = this.live!
+    const top = v.y
+    const bottom = this.doc.height * v.zoom + v.y
+    const left = v.x
+    const right = this.doc.width * v.zoom + v.x
+    ctx.lineWidth = 1
+    ctx.strokeStyle = GUIDE
+    ctx.setLineDash([])
+    for (const x of g.x) {
+      const sx = Math.round(x * v.zoom + v.x) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(sx, top)
+      ctx.lineTo(sx, bottom)
+      ctx.stroke()
+      L.mark({ x: sx - 2, y: top, width: 4, height: bottom - top })
+    }
+    for (const y of g.y) {
+      const sy = Math.round(y * v.zoom + v.y) + 0.5
+      ctx.beginPath()
+      ctx.moveTo(left, sy)
+      ctx.lineTo(right, sy)
+      ctx.stroke()
+      L.mark({ x: left, y: sy - 2, width: right - left, height: 4 })
     }
   }
 
@@ -586,6 +648,7 @@ export class EditorController {
     if (this.isCurrent(input)) return
     if (this.op?.kind === 'erase') this.cancelOp()
     this.apply(rawDoc(input))
+    this.prepareFonts(fontsUsedBy(this.doc))
   }
 
   /** 换到另一页 */
@@ -605,6 +668,7 @@ export class EditorController {
     this.ui.sel = null
     this.ui.paste = null
     this.history.reset()
+    this.liveBase = null
     this.pageSeq++
     this.bgNoticed = false
     this.ui.flash = null
@@ -625,6 +689,7 @@ export class EditorController {
     if (prev.width !== doc.width || prev.height !== doc.height) this.measure()
     this.fit()
     this.ensureImages()
+    this.prepareFonts(fontsUsedBy(doc))
   }
 
   undo(fromGesture = false) {
@@ -840,11 +905,20 @@ export class EditorController {
       else if (colorable.every((it) => it.type === 'stroke' && it.pen === 'highlighter')) palette = 'highlighter'
       else palette = 'ink'
     }
+    let single: SelectionUi['single'] = null
+    if (items.length === 1 && items[0].type === 'image') {
+      const it = items[0]
+      single = { type: 'image', pct: imageWidthPct(it, this.doc), rotation: it.rotation ?? 0, stretched: isStretched(it, this.naturalAspect(it.src)) }
+    } else if (items.length && items.every((it) => it.type === 'text')) {
+      const it = items[0] as TextItem
+      single = { type: 'text', fontSize: it.fontSize, font: it.font ?? 'sans' }
+    }
     this.ui.sel = {
       count: items.length,
       rect: screenBounds(sel.box, this.view),
       palette,
-      dragging: this.op?.kind === 'transform' && this.op.moved
+      dragging: this.op?.kind === 'transform' && this.op.moved,
+      single
     }
   }
 
@@ -914,12 +988,197 @@ export class EditorController {
     this.select(items.map((it) => it.id))
   }
 
+  /* ---------- 调大小、换字体（选中菜单里的按钮） ---------- */
+
+  /** 滑块拖动期间：开始拖时的那一页（拖完只记一步撤销） */
+  liveBase: InkDoc | null = null
+
+  /** 开始拖滑块 */
+  beginLive() {
+    if (!this.liveBase) this.liveBase = this.doc
+    this.ui.live = true
+  }
+
+  /** 滑块松手：拖动期间的改动合成一步撤销，再通知宿主 */
+  endLive() {
+    const base = this.liveBase
+    this.liveBase = null
+    this.ui.live = false
+    if (base && base !== this.doc) {
+      this.history.push(base)
+      this.hooks.emit(this.doc)
+    }
+  }
+
+  /** 改选中的东西（fn 返回 null 表示不改这一样）。live：拖滑块的中途，先不进撤销记录 */
+  updateSelected(fn: (it: InkItem) => InkItem | null, live = false) {
+    const sel = this.sel
+    if (!sel) return
+    const before = this.selectionDirty()
+    let changed = false
+    const items = this.doc.items.map((it) => {
+      if (!sel.ids.has(it.id)) return it
+      const n = fn(it)
+      if (!n || n === it) return it
+      changed = true
+      return n
+    })
+    if (!changed) return
+    const next = { ...this.doc, items }
+    let after: Rect | null = null
+    for (const it of items) if (sel.ids.has(it.id)) after = union(after, boundsFor(it))
+    const dirty = union(before, after) ?? undefined
+    if (live && this.liveBase) this.apply(next, dirty)
+    else this.commit(next, dirty)
+    // 框按改过的样子重新算
+    this.select([...sel.ids])
+  }
+
+  /** 选中的那张图片 */
+  selectedImage(): ImageItem | null {
+    const items = this.selectedItems()
+    return items.length === 1 && items[0].type === 'image' ? items[0] : null
+  }
+
+  /** 原图的宽高比（宽 / 高）；图片还没加载好返回 null */
+  naturalAspect(src: string): number | null {
+    const img = this.images.get(src) as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number } | undefined
+    if (!img) return null
+    const w = img.naturalWidth || Number(img.width) || 0
+    const h = img.naturalHeight || Number(img.height) || 0
+    return w > 0 && h > 0 ? w / h : null
+  }
+
+  private updateImage(fn: (it: ImageItem) => ImageItem, live = false) {
+    if (!this.selectedImage()) return
+    this.updateSelected((it) => (it.type === 'image' ? fn(it) : null), live)
+  }
+
+  /** 图片按一档大小：小、中、大、铺满宽度 */
+  imagePreset(id: ImagePresetId) {
+    this.updateImage((it) => applyImagePreset(it, id, this.doc))
+  }
+
+  /** 图片的宽换成页面宽度的 pct%（滑块、加减按钮） */
+  imageWidth(pct: number, live = false) {
+    this.updateImage((it) => resizeImageToPct(it, pct, this.doc), live)
+  }
+
+  rotateImage() {
+    this.updateImage((it) => rotateImage90(it))
+  }
+
+  straightenImage() {
+    this.updateImage((it) => straighten(it))
+  }
+
+  /** 恢复原图的宽高比（被拉变形了的图片） */
+  restoreImageAspect() {
+    const img = this.selectedImage()
+    const k = img && this.naturalAspect(img.src)
+    if (!k) return
+    this.updateImage((it) => restoreAspect(it, k, this.doc))
+  }
+
+  /** 文字的字号：正在写的文字框、或者选中的文字框 */
+  setTextSize(size: number, live = false) {
+    const fs = Math.round(clamp(size, TEXT_SIZE_MIN, TEXT_SIZE_MAX))
+    if (this.ui.text) {
+      this.ui.text.fontSize = fs
+      return
+    }
+    this.updateSelected((it) => {
+      if (it.type !== 'text' || it.fontSize === fs) return null
+      // 文字框至少有一个字宽，太窄的跟着变宽一点（不超出页面）
+      const width = r1(Math.min(Math.max(it.width, fs * 1.2), Math.max(it.width, this.doc.width - it.x)))
+      return { ...it, fontSize: fs, width }
+    }, live)
+  }
+
+  /**
+   * 换字体：记成文字工具下次用的字体；正在写的文字框、选中的文字框也换成它（一步撤销）。
+   * 网页字体用到才下载：下载期间字体按钮上显示「正在下载字体…」，下载好了重画
+   */
+  setFont(font: InkFontId) {
+    this.settings.font = font
+    let sample = ''
+    if (this.ui.text) {
+      const t = this.ui.text
+      if (font === 'sans') delete t.font
+      else t.font = font
+      sample = t.text
+    } else if (this.sel) {
+      this.updateSelected((it) => {
+        if (it.type !== 'text' || (it.font ?? 'sans') === font) return null
+        sample += it.text
+        const { font: _drop, ...rest } = it
+        return font !== 'sans' ? { ...rest, font } : rest
+      })
+    }
+    if (font === 'sans') return
+    this.ui.fontLoading = font
+    void this.prepareFonts(new Map([[font, sample]]), true).then(() => {
+      if (this.ui.fontLoading === font) this.ui.fontLoading = null
+    })
+  }
+
+  /** 已经让浏览器去下载的字（字体 + 字），同样的字不再等第二次 */
+  fontAsked = new Set<string>()
+  /** 说过「字体没下载下来」了（只说一次） */
+  fontFailNoticed = false
+
+  /**
+   * 让 list 里的字体（字体 → 用到的字）能用：下载好以后忘掉排好的版、整页重画（canvas 不会自己等字体）。
+   * force：就算没有新的字也走一遍（第一次选这个字体时写进它的 CSS）
+   */
+  prepareFonts(list: Map<InkFontId, string>, force = false): Promise<void> {
+    const todo: [InkFontId, string][] = []
+    for (const [id, text] of list) {
+      if (!id || id === 'sans') continue
+      const chars = [...new Set([...text.replace(/\s+/g, '')])].filter((ch) => !this.fontAsked.has(`${id}\u0000${ch}`))
+      if (!chars.length && !force) continue
+      for (const ch of chars) this.fontAsked.add(`${id}\u0000${ch}`)
+      todo.push([id, chars.join('')])
+    }
+    if (!todo.length) return Promise.resolve()
+    return Promise.all(
+      todo.map(([id, text]) =>
+        ensureFont(id, text).then((ok) => {
+          if (ok) return
+          // 没下载下来：下次再试；先用备用字体
+          for (const ch of text) this.fontAsked.delete(`${id}\u0000${ch}`)
+          if (!this.fontFailNoticed && !this.destroyed) {
+            this.fontFailNoticed = true
+            this.toast('字体没下载下来，先用备用字体，联网后再试', 3600)
+          }
+        })
+      )
+    ).then(() => {
+      if (this.destroyed) return
+      resetBoundsCache()
+      this.needFull = true
+      if (this.sel && !this.op) this.select([...this.sel.ids])
+      this.needLive = true
+      this.schedule()
+    })
+  }
+
   /* ---------- 文字框 ---------- */
 
   startTextEdit(item: TextItem | null, px = 0, py = 0) {
     const s = this.settings
     if (item) {
-      this.ui.text = { id: item.id, isNew: false, x: item.x, y: item.y, width: item.width, fontSize: item.fontSize, color: item.color, text: item.text }
+      this.ui.text = {
+        id: item.id,
+        isNew: false,
+        x: item.x,
+        y: item.y,
+        width: item.width,
+        fontSize: item.fontSize,
+        color: item.color,
+        text: item.text,
+        ...(item.font ? { font: item.font } : {})
+      }
       this.scene.skip.add(item.id)
       this.addDirty(boundsFor(item))
     } else {
@@ -934,10 +1193,13 @@ export class EditorController {
         width,
         fontSize,
         color: currentColor(s, 'text'),
-        text: ''
+        text: '',
+        ...(s.font !== 'sans' ? { font: s.font } : {})
       }
     }
     this.hooks.focusText()
+    // 网页字体先写进页面（文字框里打的字浏览器会自己去下载）
+    if (this.ui.text?.font) void ensureFont(this.ui.text.font)
   }
 
   /** 写完了（点了别处、按了 Esc、失去焦点）：存进这一页 */
@@ -952,8 +1214,20 @@ export class EditorController {
       if (old) this.commit({ ...this.doc, items: this.doc.items.filter((it) => it !== old) }, boundsFor(old))
       return
     }
-    const item: TextItem = { type: 'text', id: t.id, x: r1(t.x), y: r1(t.y), width: r1(t.width), text, color: t.color, fontSize: t.fontSize }
-    if (old && old.x === item.x && old.y === item.y && old.width === item.width && old.text === item.text && old.color === item.color && old.fontSize === item.fontSize) {
+    const font = t.font && t.font !== 'sans' ? t.font : undefined
+    const item: TextItem = { type: 'text', id: t.id, x: r1(t.x), y: r1(t.y), width: r1(t.width), text, color: t.color, fontSize: t.fontSize, ...(font ? { font } : {}) }
+    // 用到的字要下载好，画到画布上才是这个字体（下载好以后再重画一遍）
+    if (font) this.prepareFonts(new Map([[font, text]]))
+    if (
+      old &&
+      old.x === item.x &&
+      old.y === item.y &&
+      old.width === item.width &&
+      old.text === item.text &&
+      old.color === item.color &&
+      old.fontSize === item.fontSize &&
+      (old.font ?? undefined) === font
+    ) {
       this.addDirty(boundsFor(old))
       return
     }

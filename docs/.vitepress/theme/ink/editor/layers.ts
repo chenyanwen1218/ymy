@@ -40,7 +40,12 @@ export function strokePath(it: StrokeItem): Path2D {
   return p
 }
 
-const boundsCache = new WeakMap<InkItem, Rect>()
+let boundsCache = new WeakMap<InkItem, Rect>()
+
+/** 字体下载好以后文字的排版变了：忘掉算过的范围，下次重新算 */
+export function resetBoundsCache() {
+  boundsCache = new WeakMap()
+}
 
 /**
  * 一样东西在页面上占的范围，四周多留一点（抗锯齿的边、文字的笔画可能伸出行框一点），重画时不会留下边角。

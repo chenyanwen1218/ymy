@@ -4,8 +4,11 @@
  */
 
 .ink-editor {
-  --ink-accent: var(--blog-accent, #a43163);
-  --ink-accent-soft: var(--blog-accent-soft, rgba(164, 49, 99, 0.12));
+  /* 比网站的强调色亮一点的樱花玫红（在白底、选中的粉底上文字对比度都在 4.5:1 以上） */
+  --ink-accent: #b8286a;
+  --ink-accent-soft: color-mix(in srgb, #ee90b1 22%, transparent);
+  /* 只做装饰（边框、发光）的亮粉 */
+  --ink-accent-bright: #ee90b1;
   --ink-on-accent: var(--blog-on-accent, #fffafc);
   --ink-text: var(--blog-text, #402334);
   --ink-muted: var(--blog-text-3, #7f6272);
@@ -39,6 +42,8 @@
   -webkit-text-size-adjust: 100%;
 }
 .dark .ink-editor {
+  --ink-accent: var(--blog-accent, #ee90b1);
+  --ink-accent-soft: color-mix(in srgb, #ee90b1 20%, transparent);
   --ink-stage: #170a12;
   --ink-bar-2: color-mix(in srgb, var(--blog-card, #2b1622) 92%, #000 8%);
   --ink-pop-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--ink-border);
@@ -501,6 +506,9 @@
   grid-template-columns: repeat(4, 64px);
   gap: 4px;
 }
+.ink-pop__grid.is-5 {
+  grid-template-columns: repeat(5, 60px);
+}
 .ink-opt {
   display: flex;
   flex-direction: column;
@@ -635,6 +643,262 @@
 }
 .ink-switch.is-on::after {
   transform: translateX(12px);
+}
+
+/* ---------- 更多颜色、自己调颜色 ---------- */
+
+/* 「+」：彩虹色的小圆，现在的颜色不在那一排里时显示那个颜色 */
+.ink-swatch__dot.is-rainbow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(#ff5a8a, #ffa53d, #ffe14d, #6fe28a, #62c6ff, #bf98ff, #ff5a8a);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(43, 33, 64, 0.45);
+}
+.ink-swatch__dot.is-custom {
+  position: relative;
+}
+.ink-swatch__dot.is-custom::after {
+  /* 右下角一个小彩虹点：表示点开还有更多颜色 */
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-bar-2);
+  background: conic-gradient(#ff5a8a, #ffe14d, #6fe28a, #62c6ff, #bf98ff, #ff5a8a);
+}
+.ink-swatch.is-open .ink-swatch__dot,
+.ink-swatch--add[aria-expanded='true'] .ink-swatch__dot {
+  box-shadow: 0 0 0 3px var(--ink-bar-2), 0 0 0 5px var(--ink-accent-bright);
+}
+
+.ink-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ink-colors__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  max-width: 352px;
+}
+.ink-colors__hint {
+  padding: 0 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.ink-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(320px, calc(100vw - 48px));
+  padding: 8px 6px 4px;
+}
+.ink-picker__sl {
+  position: relative;
+  height: 150px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(43, 33, 64, 0.15);
+  touch-action: none;
+  cursor: crosshair;
+}
+.ink-picker__hue {
+  position: relative;
+  height: 28px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00, #ff0 16.7%, #0f0 33.3%, #0ff 50%, #00f 66.7%, #f0f 83.3%, #f00);
+  touch-action: none;
+  cursor: pointer;
+}
+/* 手指好抓：上下多出来一块也算 */
+.ink-picker__hue::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+.ink-picker__knob {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(43, 33, 64, 0.35), 0 2px 6px rgba(43, 33, 64, 0.3);
+  pointer-events: none;
+}
+.ink-picker__knob.is-hue {
+  top: 50%;
+}
+.ink-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ink-picker__preview {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(43, 33, 64, 0.18);
+}
+.ink-picker__hex {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ink-border);
+  border-radius: 10px;
+  background: var(--ink-bar);
+  color: var(--ink-text);
+  /* 16 像素：iPad 上点进去不会自动放大 */
+  font: 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.ink-picker__hex.is-bad {
+  border-color: #d6334f;
+}
+.ink-picker__use {
+  background: var(--ink-accent);
+  color: var(--ink-on-accent);
+  font-weight: 600;
+}
+.ink-picker__use:hover {
+  background: var(--ink-accent);
+  filter: brightness(1.08);
+}
+
+/* ---------- 滑块 ---------- */
+
+.ink-slider {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 260px;
+}
+.ink-slider__track {
+  position: relative;
+  flex: 1;
+  min-width: 120px;
+  height: 44px;
+  touch-action: none;
+  cursor: pointer;
+}
+.ink-slider__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: var(--ink-hover);
+  overflow: hidden;
+}
+.ink-slider__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(to right, var(--ink-accent-bright), var(--ink-accent));
+}
+.ink-slider__thumb {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ink-accent), 0 2px 6px rgba(90, 30, 60, 0.25);
+  pointer-events: none;
+}
+.ink-slider__value {
+  flex: none;
+  min-width: 48px;
+  padding: 0 4px;
+  color: var(--ink-accent);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ink-preset {
+  min-width: 56px;
+}
+
+/* ---------- 字体 ---------- */
+
+.ink-fonts {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.ink-fonts::-webkit-scrollbar {
+  display: none;
+}
+.ink-font {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  height: 60px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ink-font:hover {
+  background: var(--ink-hover);
+}
+.ink-font[aria-checked='true'] {
+  background: var(--ink-accent-soft);
+  color: var(--ink-accent);
+  box-shadow: inset 0 0 0 1.5px var(--ink-accent-bright);
+}
+.ink-font__sample {
+  font-size: 26px;
+  line-height: 1;
+}
+.ink-font__name {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ink-font[aria-busy='true'] .ink-font__name {
+  color: var(--ink-muted);
+}
+.ink-fontbtn {
+  gap: 6px;
+  padding: 0 10px;
+}
+.ink-fontbtn__sample {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* 正在写的文字框上面的字体、字号 */
+.ink-text-panel {
+  width: max-content;
 }
 
 /* ---------- 提示 ---------- */

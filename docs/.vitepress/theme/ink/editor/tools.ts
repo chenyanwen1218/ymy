@@ -1,9 +1,12 @@
 /*
  * 工具、颜色、粗细。每个工具记住自己上次用的颜色和粗细，存在这台设备的浏览器里，下次打开还是那样。
- * 颜色挑的是樱花粉主题里的颜色，白纸、米黄纸、粉色纸、深色纸上都看得清（深色纸上用最后一个「月白」）。
+ * 颜色在 palette.ts：笔有鲜艳、柔和两排，浅色纸、深色纸上各用各的版本；还能自己调颜色（最近调的记 8 个）。
+ * 文字工具还记着上次用的字体。
  */
 import { effectScope, reactive, watch } from 'vue'
-import type { PaperKind, TapeItem } from '../types'
+import type { InkFontId, PaperKind, TapeItem } from '../types'
+import { isInkFontId } from '../core/font-table'
+import { HIGHLIGHT_COLORS, TAPE_COLORS, cleanRecent, isHexColor, penRows, type Swatch } from './palette'
 
 export type ToolId = 'pen' | 'highlighter' | 'eraser' | 'lasso' | 'shape' | 'tape' | 'text'
 /** 三支有压感的笔 */
@@ -14,43 +17,11 @@ export type TapePattern = NonNullable<TapeItem['pattern']>
 /** 记颜色和粗细用的键：三支笔各记各的 */
 export type ToolKey = DrawPen | 'highlighter' | 'shape' | 'tape' | 'eraser' | 'text'
 
-export interface Swatch {
-  color: string
-  name: string
-}
+export type { Swatch } from './palette'
+export { HIGHLIGHT_COLORS, TAPE_COLORS, PAPER_COLORS } from './palette'
 
-/** 笔、形状、文字的颜色 */
-export const INK_COLORS: Swatch[] = [
-  { color: '#2b2140', name: '墨黑' },
-  { color: '#e0508a', name: '樱粉' },
-  { color: '#e0603c', name: '珊瑚橙' },
-  { color: '#2e9873', name: '竹青' },
-  { color: '#3377d0', name: '天蓝' },
-  { color: '#8a5ad3', name: '紫藤' },
-  { color: '#fbf6f1', name: '月白' }
-]
-
-/** 荧光笔的颜色（画的时候半透明） */
-export const HIGHLIGHT_COLORS: Swatch[] = [
-  { color: '#ffe04a', name: '柠檬黄' },
-  { color: '#ff8fbc', name: '樱花粉' },
-  { color: '#ffb066', name: '蜜桃橙' },
-  { color: '#7fe0a6', name: '薄荷绿' },
-  { color: '#7cc6ff', name: '天空蓝' },
-  { color: '#c4a4ff', name: '薰衣草' },
-  { color: '#ff8a80', name: '珊瑚红' }
-]
-
-/** 胶带的颜色 */
-export const TAPE_COLORS: Swatch[] = [
-  { color: '#f4a7c3', name: '樱粉' },
-  { color: '#f3dca6', name: '奶油黄' },
-  { color: '#a9dcc4', name: '薄荷绿' },
-  { color: '#a9c7ec', name: '雾蓝' },
-  { color: '#cdb9ee', name: '薰衣草' },
-  { color: '#f6c2a1', name: '蜜桃' },
-  { color: '#8f8189', name: '烟灰' }
-]
+/** 笔、形状、文字在浅色纸上的鲜艳那排（深色纸上换成亮的版本，见 palette.ts 的 penRows） */
+export const INK_COLORS: Swatch[] = penRows(false)[0]
 
 /**
  * 每个工具的三档粗细。
@@ -103,17 +74,16 @@ export const PAPER_KINDS: { id: PaperKind; name: string }[] = [
   { id: 'cornell', name: '康奈尔' }
 ]
 
-export const PAPER_COLORS: Swatch[] = [
-  { color: '#ffffff', name: '白色' },
-  { color: '#fbf5e6', name: '米黄' },
-  { color: '#fdf0f4', name: '樱粉' },
-  { color: '#2a2330', name: '深色' }
-]
+/** 这个工具在顶栏上显示的颜色（一排或两排）。dark：纸是深色的 */
+export function paletteOf(key: ToolKey, dark = false): Swatch[][] {
+  if (key === 'highlighter') return [HIGHLIGHT_COLORS]
+  if (key === 'tape') return [TAPE_COLORS]
+  return penRows(dark)
+}
 
-export function paletteOf(key: ToolKey): Swatch[] {
-  if (key === 'highlighter') return HIGHLIGHT_COLORS
-  if (key === 'tape') return TAPE_COLORS
-  return INK_COLORS
+/** 选中的东西换颜色时用哪一组 */
+export function selectionPalette(kind: 'ink' | 'highlighter' | 'tape', dark: boolean): Swatch[][] {
+  return paletteOf(kind === 'ink' ? 'fountain' : kind, dark)
 }
 
 interface ToolMemory {
@@ -126,13 +96,17 @@ const STORAGE_KEY = 'ink-editor:settings'
 
 function defaults() {
   const memory = {} as Record<ToolKey, ToolMemory>
-  for (const key of Object.keys(SIZES) as ToolKey[]) memory[key] = { color: paletteOf(key)[0].color, size: 1 }
+  for (const key of Object.keys(SIZES) as ToolKey[]) memory[key] = { color: paletteOf(key)[0][0].color, size: 1 }
   memory.highlighter.size = 1
   return {
     tool: 'pen' as ToolId,
     pen: 'fountain' as DrawPen,
     eraserMode: 'partial' as EraserMode,
     tapePattern: 'stripes' as TapePattern,
+    /** 新的文字框用哪个字体（上次选的） */
+    font: 'sans' as InkFontId,
+    /** 最近自己调的颜色（新的在前，最多 8 个） */
+    recentColors: [] as string[],
     memory,
     /** 用手指画：没有笔的设备上默认开着；见过 Apple Pencil 以后自动关掉 */
     fingerDraw: true,
@@ -153,12 +127,15 @@ function load(): InkSettings {
     if (raw.pen in PEN_NAMES) d.pen = raw.pen
     if (raw.eraserMode === 'stroke' || raw.eraserMode === 'partial') d.eraserMode = raw.eraserMode
     if (TAPE_PATTERNS.some((p) => p.id === raw.tapePattern)) d.tapePattern = raw.tapePattern
+    if (isInkFontId(raw.font)) d.font = raw.font
+    d.recentColors = cleanRecent(raw.recentColors)
     if (typeof raw.fingerDraw === 'boolean') d.fingerDraw = raw.fingerDraw
     if (typeof raw.penSeen === 'boolean') d.penSeen = raw.penSeen
     for (const key of Object.keys(d.memory) as ToolKey[]) {
       const m = raw.memory?.[key]
       if (!m) continue
-      if (paletteOf(key).some((s) => s.color === m.color)) d.memory[key].color = m.color
+      // 以前存的颜色不在现在的颜色表里也照样用（顶栏上显示成「自己调的颜色」）
+      if (isHexColor(m.color)) d.memory[key].color = m.color.toLowerCase()
       if ([0, 1, 2].includes(m.size)) d.memory[key].size = m.size
     }
   } catch {

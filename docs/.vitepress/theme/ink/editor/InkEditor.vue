@@ -31,17 +31,23 @@
  */
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { InkDoc, InkImageResolver, InkImageStore } from '../types'
-import { INK_FONT, TEXT_LINE_HEIGHT } from '../core/render'
+import { TEXT_LINE_HEIGHT } from '../core/render'
+import { fontStackOf } from '../core/font-table'
 import { inkEditing } from '../../composables/useUi'
 import { EditorController } from './controller'
 import { attachInput, onKeyDown } from './input'
 import { icons } from './icons'
 import { installInkEditorStyles } from './styles'
-import { PAPER_COLORS, PAPER_KINDS, PEN_NAMES, TAPE_PATTERNS, type DrawPen } from './tools'
+import { PAPER_COLORS, PAPER_KINDS, PEN_NAMES, TAPE_PATTERNS, paletteOf, toolKey, type DrawPen } from './tools'
+import { pushRecent } from './palette'
 import { clamp } from './util'
 import InkToolbar from './InkToolbar.vue'
 import InkPopover from './InkPopover.vue'
 import InkSelectionMenu from './InkSelectionMenu.vue'
+import InkColorPanel from './InkColorPanel.vue'
+import InkFontStrip from './InkFontStrip.vue'
+import InkSizeControls from './InkSizeControls.vue'
+import type { InkFontId } from '../types'
 
 const props = defineProps<{
   modelValue: InkDoc
@@ -108,7 +114,7 @@ const textBox = computed(() => {
   return { left: t.x * v.zoom + v.x, top: t.y * v.zoom + v.y, width: t.width * v.zoom, fontSize: t.fontSize * v.zoom }
 })
 
-function textStyleOf(b: { left: number; top: number; width: number; fontSize: number } | null, color: string, height: number) {
+function textStyleOf(b: { left: number; top: number; width: number; fontSize: number } | null, color: string, height: number, font?: string) {
   if (!b) return {}
   return {
     left: `${b.left}px`,
@@ -117,12 +123,12 @@ function textStyleOf(b: { left: number; top: number; width: number; fontSize: nu
     height: `${Math.max(height, b.fontSize * TEXT_LINE_HEIGHT)}px`,
     fontSize: `${b.fontSize}px`,
     lineHeight: String(TEXT_LINE_HEIGHT),
-    fontFamily: INK_FONT,
+    fontFamily: fontStackOf(font),
     color
   }
 }
 
-const textStyle = computed(() => textStyleOf(textBox.value, ui.text?.color ?? '#000', textHeight.value))
+const textStyle = computed(() => textStyleOf(textBox.value, ui.text?.color ?? '#000', textHeight.value, ui.text?.font))
 const frameStyle = computed(() => {
   const b = textBox.value
   if (!b) return {}
@@ -140,8 +146,39 @@ function fitTextHeight() {
 }
 
 watch(
-  () => [textBox.value?.width, textBox.value?.fontSize, ui.text?.text],
+  () => [textBox.value?.width, textBox.value?.fontSize, ui.text?.text, ui.text?.font],
   () => nextTick(fitTextHeight)
+)
+// 换了字体：字体下载好以后行宽变了，再量一次高度
+watch(
+  () => ui.fontLoading,
+  (v, old) => {
+    if (old && !v) nextTick(fitTextHeight)
+  }
+)
+
+/** 正在写的文字框上面浮着的字体、字号（上面放不下就放在下面） */
+const textPanelEl = ref<HTMLElement | null>(null)
+const textPanelH = ref(150)
+const textPanelStyle = computed(() => {
+  const b = textBox.value
+  if (!b) return {}
+  const h = Math.max(textHeight.value, b.fontSize * TEXT_LINE_HEIGHT)
+  const ph = textPanelH.value
+  const w = Math.min(ctl.stageW - 16, 380)
+  let top = b.top - ph - 54
+  if (top < 8) top = b.top + h + 18
+  top = clamp(top, 8, Math.max(8, ctl.stageH - ctl.bottomInset - ph - 8))
+  const left = clamp(b.left, 8, Math.max(8, ctl.stageW - w - 8))
+  return { left: `${left}px`, top: `${top}px`, maxWidth: `${w}px` }
+})
+watch(
+  () => !!ui.text,
+  async (on) => {
+    if (!on) return
+    await nextTick()
+    if (textPanelEl.value) textPanelH.value = textPanelEl.value.offsetHeight
+  }
 )
 
 /**
@@ -154,7 +191,7 @@ function focusText() {
   if (!el || !t) return
   const v = ctl.view
   const b = { left: t.x * v.zoom + v.x, top: t.y * v.zoom + v.y, width: t.width * v.zoom, fontSize: t.fontSize * v.zoom }
-  Object.assign(el.style, textStyleOf(b, t.color, 0))
+  Object.assign(el.style, textStyleOf(b, t.color, 0, t.font))
   el.classList.remove('is-idle')
   el.value = t.text
   el.focus({ preventScroll: true })
@@ -244,6 +281,29 @@ function closePop(restoreFocus = true) {
   const p = pop.value
   pop.value = null
   if (restoreFocus && p && root.value?.contains(document.activeElement)) p.anchor.focus({ preventScroll: true })
+}
+
+/* ---------- 颜色、字体的小菜单 ---------- */
+
+const colorKey = computed(() => toolKey(settings))
+const colorRows = computed(() => {
+  void ui.paper.color
+  const k = colorKey.value
+  return k && k !== 'eraser' ? paletteOf(k, ctl.darkPaper) : []
+})
+
+function pickColor(color: string, custom: boolean) {
+  const k = colorKey.value
+  if (!k) return
+  settings.memory[k].color = color
+  if (custom) settings.recentColors = pushRecent(settings.recentColors, color)
+  if (k === 'text' && ui.text) ui.text.color = color
+  closePop()
+}
+
+function pickFont(font: InkFontId) {
+  ctl.setFont(font)
+  closePop(false)
 }
 
 function pickPen(pen: DrawPen) {
@@ -525,6 +585,11 @@ onBeforeUnmount(() => {
 
         <InkSelectionMenu v-if="ui.sel && !ui.sel.dragging" :ctl="ctl" />
 
+        <!-- 正在写的文字框：字体、字号 -->
+        <div v-if="ui.text" ref="textPanelEl" class="ink-menu ink-text-panel ink-text-ui" role="group" aria-label="文字的字体和字号" data-ink-keep-text :style="textPanelStyle">
+          <InkSizeControls :ctl="ctl" kind="text" />
+        </div>
+
         <div v-if="ui.paste" class="ink-menu" :style="pasteStyle">
           <button type="button" class="ink-btn ink-btn--menu" title="粘贴到这里" @click="ctl.paste(ui.paste)">
             <component :is="icons.paste" :size="18" aria-hidden="true" />
@@ -572,6 +637,16 @@ onBeforeUnmount(() => {
       </div>
     </InkPopover>
 
+    <InkPopover v-else-if="pop?.name === 'color'" :anchor="pop.rect" label="更多颜色" keep-focus>
+      <div class="ink-pop__title">颜色</div>
+      <InkColorPanel :rows="colorRows" :current="colorKey ? settings.memory[colorKey].color : ''" :recent="settings.recentColors" @pick="pickColor" />
+    </InkPopover>
+
+    <InkPopover v-else-if="pop?.name === 'font'" :anchor="pop.rect" label="字体" keep-focus>
+      <div class="ink-pop__title">字体（新的文字框用它；正在写的文字框也换成它）</div>
+      <InkFontStrip :current="ui.text?.font ?? settings.font" :loading="ui.fontLoading" @pick="pickFont" />
+    </InkPopover>
+
     <InkPopover v-else-if="pop?.name === 'paper'" :anchor="pop.rect" label="纸的样式和颜色">
       <div class="ink-pop__title">纸的样式</div>
       <div class="ink-pop__grid" role="radiogroup" aria-label="纸的样式">
@@ -585,12 +660,12 @@ onBeforeUnmount(() => {
           :title="`${k.name}的纸`"
           @click="ctl.setPaper({ kind: k.id })"
         >
-          <span class="ink-paper-thumb" :class="[`is-${k.id}`, { 'is-dark': ui.paper.color === '#2a2330' }]" :style="{ backgroundColor: ui.paper.color }" />
+          <span class="ink-paper-thumb" :class="[`is-${k.id}`, { 'is-dark': ctl.darkPaper }]" :style="{ backgroundColor: ui.paper.color }" />
           <span>{{ k.name }}</span>
         </button>
       </div>
       <div class="ink-pop__title">纸的颜色</div>
-      <div class="ink-pop__grid" role="radiogroup" aria-label="纸的颜色">
+      <div class="ink-pop__grid is-5" role="radiogroup" aria-label="纸的颜色">
         <button
           v-for="c in PAPER_COLORS"
           :key="c.color"

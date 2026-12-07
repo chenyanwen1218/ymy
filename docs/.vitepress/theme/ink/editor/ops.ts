@@ -12,6 +12,10 @@ import { boundsFor } from './layers'
 import { TAP_SLOP } from './links'
 import { clipboardCount, cornerPoint, hitHandle, oppositeCorner, transformBox, type Box, type Handle } from './selection'
 import { currentColor, currentSize, type ToolKey } from './tools'
+import { boxAabb, scaleLimits, snapMove, snapScale, type Guides } from './sizing'
+
+/** 拖动、拉角时离页边、中线多近（屏幕像素）就吸上去 */
+const SNAP_PX = 8
 import { circleHitsRect, clamp, now, r1, r2, union, type Rect } from './util'
 import type { View } from './view'
 
@@ -96,6 +100,12 @@ export interface TransformOp extends OpBase {
   s: number
   rot: number
   moved: boolean
+  /** 选中的有图片或者文字框：拖动、拉角时贴到页边距和中线上 */
+  snap: boolean
+  /** 只选中了一张图片：放大缩小的范围（最小 40，最大页面的 3 倍） */
+  limits: { min: number; max: number } | null
+  /** 吸上了的线（拖的时候画出来） */
+  guides: Guides | null
 }
 
 export interface TapOp extends OpBase {
@@ -186,6 +196,8 @@ export function beginToolOp(c: EditorController, e: PointerEvent, source: Source
   if (c.sel) {
     const h = hitHandle(c.sel.box, c.view, sx, sy, c.sel.rotatable)
     if (h) {
+      const originals = c.selectedItems()
+      const one = originals.length === 1 && originals[0].type === 'image' ? originals[0] : null
       c.op = {
         ...base,
         kind: 'transform',
@@ -195,11 +207,14 @@ export function beginToolOp(c: EditorController, e: PointerEvent, source: Source
         sx0: sx,
         sy0: sy,
         box0: { ...c.sel.box },
-        originals: c.selectedItems(),
+        originals,
         m: IDENTITY,
         s: 1,
         rot: 0,
-        moved: false
+        moved: false,
+        snap: originals.some((it) => it.type === 'image' || it.type === 'text'),
+        limits: one ? scaleLimits(one.width, one.height, c.doc) : null,
+        guides: null
       }
       return
     }
@@ -510,8 +525,18 @@ function moveTransform(c: EditorController, op: TransformOp, e: PointerEvent) {
     c.syncSelUi()
   }
   const b = op.box0
+  const tol = SNAP_PX / c.view.zoom
+  op.guides = null
   if (op.handle === 'move') {
-    op.m = translate(px - op.px0, py - op.py0)
+    let dx = px - op.px0
+    let dy = py - op.py0
+    if (op.snap) {
+      const sn = snapMove(boxAabb({ ...b, cx: b.cx + dx, cy: b.cy + dy }), c.doc, tol)
+      dx += sn.dx
+      dy += sn.dy
+      op.guides = sn.guides
+    }
+    op.m = translate(dx, dy)
     op.s = 1
     op.rot = 0
   } else if (op.handle === 'rotate') {
@@ -535,7 +560,17 @@ function moveTransform(c: EditorController, op: TransformOp, e: PointerEvent) {
     const dy0 = ky - ay
     const len2 = dx0 * dx0 + dy0 * dy0 || 1
     const minS = Math.min(1, 12 / Math.max(1, Math.min(b.w, b.h)))
-    const s = clamp((vx * dx0 + vy * dy0) / len2, minS, 30)
+    let s = clamp((vx * dx0 + vy * dy0) / len2, minS, 30)
+    // 没转过的框：拉着的角、中心贴到页边距和中线上
+    if (op.snap && Math.abs(b.angle % 360) < 0.01) {
+      const sn = snapScale(s, [ax, ay], [kx, ky], [b.cx, b.cy], c.doc, tol)
+      if (sn.s >= minS && (!op.limits || (sn.s >= op.limits.min && sn.s <= op.limits.max))) {
+        s = sn.s
+        op.guides = sn.guides
+      }
+    }
+    // 图片不小于 40、不大于页面的 3 倍
+    if (op.limits) s = clamp(s, op.limits.min, op.limits.max)
     op.m = scaleAround(s, ax, ay)
     op.s = s
     op.rot = 0
