@@ -9,6 +9,11 @@ export const menuOpen = ref(false)
 export const tocOpen = ref(false)
 /** 阅读模式：隐藏侧栏和页脚 */
 export const readMode = ref(false)
+/**
+ * 手写编辑器开着（铺满屏幕）。开着的时候网站暂停背景视频、花瓣和看板娘，
+ * 把手机、平板的算力留给写字，笔跟手一些。手写编辑器打开时设为 true，关掉时设回 false
+ */
+export const inkEditing = ref(false)
 
 export function openSearch() {
   searchOpen.value = true

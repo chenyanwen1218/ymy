@@ -2,14 +2,14 @@
 /**
  * 整体布局：导航 → 页头（横幅）→ 主栏 + 右侧栏 → 页脚，外加悬浮按钮、搜索、音乐和特效。
  * 页面类型由 front matter 的 layout 决定：home / archives / tags / categories / moments（即刻）/ album（相册首页）/
- * album-detail（单个相册）/ wishes（心愿清单）/ handbook，
+ * album-detail（单个相册）/ wishes（心愿清单）/ notebooks（手写笔记本首页）/ notebook（单本笔记本）/ handbook，
  * posts/ 目录下的是自己的文章，handbook/ 目录下的是「AI 手册」的转载文章，其余是普通页面（例如关于页）。
  * layout: writer 是网页写作台（docs/write.md），整页只显示写作台，不要导航、背景、音乐这些。
  */
 import { computed, defineAsyncComponent, watch } from 'vue'
 import { Content, useData, useRoute } from 'vitepress'
 import type { PageKind, ThemeConfig } from '../types'
-import { menuOpen, readMode, tocOpen } from '../composables/useUi'
+import { inkEditing, menuOpen, readMode, tocOpen } from '../composables/useUi'
 import { setupBusuanzi } from '../composables/useBusuanzi'
 
 import NavBar from './NavBar.vue'
@@ -35,6 +35,8 @@ import MomentsView from './moments/MomentsView.vue'
 import AlbumIndexView from './album/AlbumIndexView.vue'
 import AlbumDetailView from './album/AlbumDetailView.vue'
 import WishesView from './wishes/WishesView.vue'
+import NotebooksIndexView from './notebooks/NotebooksIndexView.vue'
+import NotebookView from './notebooks/NotebookView.vue'
 
 import HandbookIndex from './handbook/HandbookIndex.vue'
 import HandbookHeader from './handbook/HandbookHeader.vue'
@@ -61,7 +63,7 @@ const WriterApp = defineAsyncComponent(() => import('../writer/WriterApp.vue'))
 const { page, frontmatter, theme } = useData<ThemeConfig>()
 const route = useRoute()
 
-const SPECIAL = ['archives', 'tags', 'categories', 'moments', 'album', 'album-detail', 'wishes', 'handbook'] as const
+const SPECIAL = ['archives', 'tags', 'categories', 'moments', 'album', 'album-detail', 'wishes', 'notebooks', 'notebook', 'handbook'] as const
 
 const kind = computed<PageKind>(() => {
   if (page.value.isNotFound) return 'notfound'
@@ -107,9 +109,10 @@ watch(
     <SiteBackground v-if="theme.siteBackground" />
     <a class="blog-skip" href="#main">跳到正文</a>
 
+    <!-- 手写编辑器开着时不画背景动画（编辑器盖满了屏幕，看不见），写字更跟手 -->
     <ClientOnly>
-      <SakuraPetals v-if="background === 'petals'" mode="ambient" />
-      <CanvasNest v-else-if="background === 'lines'" />
+      <SakuraPetals v-if="background === 'petals' && !inkEditing" mode="ambient" />
+      <CanvasNest v-else-if="background === 'lines' && !inkEditing" />
     </ClientOnly>
 
     <NavBar
@@ -133,6 +136,8 @@ watch(
         <AlbumIndexView v-else-if="kind === 'album'" />
         <AlbumDetailView v-else-if="kind === 'album-detail'" />
         <WishesView v-else-if="kind === 'wishes'" />
+        <NotebooksIndexView v-else-if="kind === 'notebooks'" />
+        <NotebookView v-else-if="kind === 'notebook'" />
         <HandbookIndex v-else-if="kind === 'handbook'" />
         <HandbookArticle v-else-if="kind === 'handbook-article'" />
         <NotFoundView v-else-if="kind === 'notfound'" />

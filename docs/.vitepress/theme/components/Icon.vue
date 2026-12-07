@@ -30,6 +30,7 @@ import ListChecks from 'lucide-vue-next/dist/esm/icons/list-checks.js'
 import LoaderCircle from 'lucide-vue-next/dist/esm/icons/loader-circle.js'
 import MapPin from 'lucide-vue-next/dist/esm/icons/map-pin.js'
 import MessageSquareHeart from 'lucide-vue-next/dist/esm/icons/message-square-heart.js'
+import NotebookPen from 'lucide-vue-next/dist/esm/icons/notebook-pen.js'
 import PartyPopper from 'lucide-vue-next/dist/esm/icons/party-popper.js'
 import Pencil from 'lucide-vue-next/dist/esm/icons/pencil.js'
 import Plane from 'lucide-vue-next/dist/esm/icons/plane.js'
@@ -107,6 +108,7 @@ const icons: Record<string, Component> = {
   loading: LoaderCircle,
   'map-pin': MapPin,
   moments: MessageSquareHeart,
+  'notebook-pen': NotebookPen,
   party: PartyPopper,
   pencil: Pencil,
   plane: Plane,

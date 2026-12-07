@@ -9,7 +9,8 @@
     "build": "vitepress build docs",
     "preview": "vitepress preview docs",
     "new": "node scripts/new-post.mjs",
-    "test:writer": "node --test \"scripts/writer-tests/*.test.ts\" && node scripts/writer-tests/editor/roundtrip.test.ts"
+    "test:writer": "node --test \"scripts/writer-tests/*.test.ts\" && node scripts/writer-tests/editor/roundtrip.test.ts",
+    "test:ink": "node --test \"scripts/ink-tests/*.test.ts\""
   },
   "devDependencies": {
     "@floating-ui/dom": "1.8.0",
