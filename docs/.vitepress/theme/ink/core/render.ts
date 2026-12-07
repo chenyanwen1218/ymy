@@ -470,6 +470,97 @@ function paperDots(doc: InkDoc): number[] {
   return out
 }
 
+/* ---------- 康奈尔笔记的版式 ---------- */
+
+/** 康奈尔版式里的一行字：(x, y) 是文字的垂直中点，anchor 是靠哪边对齐 */
+interface CornellLabel {
+  x: number
+  y: number
+  text: string
+  size: number
+  anchor: 'start' | 'end'
+}
+
+/**
+ * 康奈尔版式的位置（页面单位），竖版、横版、宽屏都按页面大小算：
+ * 上面一条主题栏和一个日期栏；中间一个大框，顶上一行表头（关键词、笔记、复习记录的 5 个小格），
+ * 左边窄的「关键词」栏（约四分之一宽）和右边大的「笔记」栏都铺点阵；最下面一个「总结」框。
+ */
+interface CornellGeom {
+  /** 外框、表头下面的线、「总结」框上面的线 */
+  frame: string
+  /** 关键词栏和笔记栏中间那条竖线（画得重一点） */
+  divider: string
+  /** 主题栏、日期栏、复习记录的小格（圆角方框，淡淡填色） */
+  slots: string
+  /** 点阵：圆心 [x, y, ...] */
+  dots: number[]
+  labels: CornellLabel[]
+}
+
+const CORNELL_MARGIN = 48
+const CORNELL_HEAD = 44
+
+function roundRectPath(x: number, y: number, w: number, h: number, r: number): string {
+  return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`
+}
+
+const cornellCache = new Map<string, CornellGeom>()
+function cornellGeom(w: number, h: number): CornellGeom {
+  const key = `${w}|${h}`
+  const hit = cornellCache.get(key)
+  if (hit) return hit
+  const m = CORNELL_MARGIN
+  const right = w - m
+  const top = 140
+  const sumH = Math.round((h * 0.16) / 10) * 10
+  const bottom = h - m
+  const split = bottom - sumH
+  const cueW = Math.round((w * 0.25) / 10) * 10
+  const g = PAPER_GAP
+
+  const frame = `M${m} ${top}H${right}V${bottom}H${m}ZM${m} ${top + CORNELL_HEAD}H${right}M${m} ${split}H${right}`
+  const divider = `M${m + cueW} ${top}V${split}`
+
+  // 日期栏在右上，主题栏占左边剩下的宽度
+  const dateW = 190
+  const dateX = right - dateW
+  const slots = [roundRectPath(m, 50, dateX - 170 - m, 64, 14), roundRectPath(dateX, 50, dateW, 64, 14)]
+  // 5 个复习记录的小格靠在表头右边
+  const cellW = 54
+  const cellGap = 8
+  const cellsX = right - 14 - (5 * cellW + 4 * cellGap)
+  for (let i = 0; i < 5; i++) slots.push(roundRectPath(cellsX + i * (cellW + cellGap), top + (CORNELL_HEAD - 26) / 2, cellW, 26, 8))
+
+  const dots: number[] = []
+  const areas: [number, number][] = [
+    [m, m + cueW],
+    [m + cueW, right]
+  ]
+  for (const [l, r] of areas) {
+    for (let y = top + CORNELL_HEAD + g; y < split - g / 2; y += g) for (let x = l + g; x < r - g / 2; x += g) dots.push(x, y)
+  }
+
+  const headY = top + CORNELL_HEAD / 2
+  const labels: CornellLabel[] = [
+    { x: dateX - 16, y: 82, text: '日期 Date', size: 24, anchor: 'end' },
+    { x: m + 16, y: headY, text: '关键词 Keywords', size: 21, anchor: 'start' },
+    { x: m + cueW + 16, y: headY, text: '笔记 Notes', size: 21, anchor: 'start' },
+    { x: cellsX - 12, y: headY, text: '复习记录', size: 20, anchor: 'end' },
+    { x: m + 16, y: split + 30, text: '总结 Summary', size: 21, anchor: 'start' }
+  ]
+  const geom = { frame, divider, slots: slots.join(''), dots, labels }
+  cornellCache.set(key, geom)
+  return geom
+}
+
+/** 康奈尔版式的颜色：深色纸上是金色，浅色纸上是樱花粉的深色 */
+function cornellInk(paper: Paper): { line: string; text: string; dot: string; slot: string } {
+  return isDarkColor(paper.color)
+    ? { line: 'rgba(222, 186, 105, 0.8)', text: '#deba69', dot: 'rgba(222, 186, 105, 0.38)', slot: 'rgba(222, 186, 105, 0.08)' }
+    : { line: 'rgba(190, 82, 120, 0.7)', text: '#a8446a', dot: 'rgba(190, 82, 120, 0.34)', slot: 'rgba(190, 82, 120, 0.07)' }
+}
+
 /** 一串圆点写成 SVG：每个点是一段长度为 0 的线，用圆头画出来（字节最少） */
 function dotsPathData(dots: number[]): string {
   const w = new PathWriter()
@@ -513,12 +604,47 @@ function circlesPath(dots: number[], r: number): Path2D {
   return p
 }
 
+const cornellPaths = new Map<string, { frame: Path2D; divider: Path2D; slots: Path2D; dots: Path2D }>()
+
+/** 康奈尔版式（纸的底色已经铺好，ctx 已经换成页面单位） */
+function paintCornell(ctx: Ctx2D, doc: InkDoc) {
+  const { width: w, height: h, paper } = doc
+  const geom = cornellGeom(w, h)
+  const key = `${w}|${h}`
+  let p = cornellPaths.get(key)
+  if (!p) {
+    p = { frame: new Path2D(geom.frame), divider: new Path2D(geom.divider), slots: new Path2D(geom.slots), dots: circlesPath(geom.dots, 1.7) }
+    cornellPaths.set(key, p)
+  }
+  const ink = cornellInk(paper)
+  ctx.fillStyle = ink.slot
+  ctx.fill(p.slots)
+  ctx.fillStyle = ink.dot
+  ctx.fill(p.dots)
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = ink.line
+  ctx.lineWidth = 1.4
+  ctx.stroke(p.frame)
+  ctx.stroke(p.slots)
+  ctx.lineWidth = 2.4
+  ctx.stroke(p.divider)
+  ctx.fillStyle = ink.text
+  ctx.textBaseline = 'middle'
+  for (const l of geom.labels) {
+    ctx.font = `${l.size}px ${INK_FONT}`
+    ctx.textAlign = l.anchor === 'end' ? 'right' : 'left'
+    ctx.fillText(l.text, l.x, l.y)
+  }
+  ctx.textAlign = 'left'
+}
+
 /** 纸（ctx 已经换成页面单位） */
 function paintPaper(ctx: Ctx2D, doc: InkDoc) {
   const { width: w, height: h, paper } = doc
   ctx.fillStyle = paperFill(paper)
   ctx.fillRect(0, 0, w, h)
   if (paper.kind === 'blank') return
+  if (paper.kind === 'cornell') return paintCornell(ctx, doc)
   const key = `${paper.kind}|${w}|${h}`
   let path = paperCache.get(key)
   if (!path) {
@@ -659,6 +785,16 @@ function svgPaper(doc: InkDoc): string {
     out += `<path d="${paperLinesData(doc)}" stroke="${paperLineColor(paper)}" stroke-width="1.2" fill="none"/>`
   } else if (paper.kind === 'dotted') {
     out += `<path d="${dotsPathData(paperDots(doc))}" stroke="${paperDotColor(paper)}" stroke-width="4" stroke-linecap="round" fill="none"/>`
+  } else if (paper.kind === 'cornell') {
+    const geom = cornellGeom(w, h)
+    const ink = cornellInk(paper)
+    out += `<path d="${geom.slots}" fill="${ink.slot}" stroke="${ink.line}" stroke-width="1.4"/>`
+    out += `<path d="${dotsPathData(geom.dots)}" stroke="${ink.dot}" stroke-width="3.4" stroke-linecap="round" fill="none"/>`
+    out += `<path d="${geom.frame}" stroke="${ink.line}" stroke-width="1.4" stroke-linejoin="round" fill="none"/>`
+    out += `<path d="${geom.divider}" stroke="${ink.line}" stroke-width="2.4" fill="none"/>`
+    for (const l of geom.labels) {
+      out += `<text x="${n1(l.x)}" y="${n1(l.y)}" font-size="${l.size}" fill="${ink.text}" dominant-baseline="central"${l.anchor === 'end' ? ' text-anchor="end"' : ''}>${esc(l.text)}</text>`
+    }
   }
   return out
 }

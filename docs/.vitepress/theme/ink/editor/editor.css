@@ -551,6 +551,13 @@
   background-image: radial-gradient(var(--line) 1px, transparent 1.4px);
   background-size: 7px 7px;
 }
+/* 康奈尔：上面一条表头，左边窄栏，下面「总结」框 */
+.ink-paper-thumb.is-cornell {
+  background-image: linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line));
+  background-size: 100% 1px, 1px 28px, 100% 1px;
+  background-position: 0 8px, 11px 8px, 0 36px;
+  background-repeat: no-repeat;
+}
 
 /* 胶带花纹的小样 */
 .ink-tape-thumb {

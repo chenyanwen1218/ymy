@@ -158,3 +158,27 @@ test('canvas 上的图层顺序和 SVG 一样（sortByLayer）', () => {
   const order = render.sortByLayer(doc.items).map((it) => render.layerOf(it))
   for (let i = 1; i < order.length; i++) assert.ok(order[i] >= order[i - 1])
 })
+
+test('康奈尔纸：SVG 里有标签和版式，深色纸用金色，浅色纸用粉色；竖版、横版、宽屏都不超出页面', () => {
+  for (const [w, h] of [[1000, 1414], [1414, 1000], [1600, 900]]) {
+    const dark = render.renderSvg({ version: 1, width: w, height: h, paper: { kind: 'cornell', color: '#22252b' }, items: [] })
+    const light = render.renderSvg({ version: 1, width: w, height: h, paper: { kind: 'cornell', color: '#ffffff' }, items: [] })
+    for (const svg of [dark, light]) {
+      for (const label of ['关键词 Keywords', '笔记 Notes', '复习记录', '总结 Summary', '日期 Date']) assert.ok(svg.includes(`>${label}</text>`), `${w}×${h} 缺 ${label}`)
+      assert.ok(!/url\(|<style|<script/i.test(svg))
+      // 所有数字坐标都在页面里（文字右对齐的 x 也是页面里的点）
+      for (const m of svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"/g)) {
+        assert.ok(+m[1] > 0 && +m[1] < w && +m[2] > 0 && +m[2] < h, `${w}×${h} 文字出了页面：${m[0]}`)
+      }
+    }
+    assert.ok(dark.includes('#deba69'), '深色纸用金色')
+    assert.ok(light.includes('#a8446a'), '浅色纸用粉色')
+    assert.ok(Buffer.byteLength(dark) < 40_000, `空白康奈尔纸的 SVG 太大：${Buffer.byteLength(dark)}`)
+  }
+})
+
+test('康奈尔纸：存成文件再读出来还是康奈尔', async () => {
+  const doc: typeof import('../../docs/.vitepress/theme/ink/core/doc.ts') = await import(new URL('../../docs/.vitepress/theme/ink/core/doc.ts', import.meta.url).href)
+  const d = doc.createDoc('a4-portrait', { kind: 'cornell', color: '#fdf0f4' })
+  assert.equal(doc.normalizeDoc(JSON.parse(JSON.stringify(d))).paper.kind, 'cornell')
+})

@@ -99,7 +99,8 @@ export const PAPER_KINDS: { id: PaperKind; name: string }[] = [
   { id: 'blank', name: '空白' },
   { id: 'lined', name: '横线' },
   { id: 'grid', name: '方格' },
-  { id: 'dotted', name: '点阵' }
+  { id: 'dotted', name: '点阵' },
+  { id: 'cornell', name: '康奈尔' }
 ]
 
 export const PAPER_COLORS: Swatch[] = [

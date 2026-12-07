@@ -68,7 +68,7 @@ export const INK_LIMITS = {
   pageMax: 10000
 }
 
-const PAPER_KINDS: PaperKind[] = ['blank', 'lined', 'grid', 'dotted']
+const PAPER_KINDS: PaperKind[] = ['blank', 'lined', 'grid', 'dotted', 'cornell']
 const PENS: PenKind[] = ['fountain', 'ball', 'brush', 'highlighter']
 const SHAPES: ShapeItem['shape'][] = ['line', 'arrow', 'rect', 'ellipse', 'triangle', 'polygon']
 const TAPE_PATTERNS: NonNullable<TapeItem['pattern']>[] = ['solid', 'stripes', 'grid', 'dots']

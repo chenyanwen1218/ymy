@@ -23,7 +23,11 @@ export const PAGE_SIZES = {
 export type PageSizeKind = keyof typeof PAGE_SIZES
 
 /** 纸：空白、横线、方格、点阵 */
-export type PaperKind = 'blank' | 'lined' | 'grid' | 'dotted'
+/**
+ * 纸的样子：空白、横线、方格、点阵，还有「康奈尔」笔记版式
+ * （上面主题和日期，左边窄的「关键词」栏，右边大的「笔记」栏带复习记录，下面「总结」框）
+ */
+export type PaperKind = 'blank' | 'lined' | 'grid' | 'dotted' | 'cornell'
 
 export interface Paper {
   kind: PaperKind

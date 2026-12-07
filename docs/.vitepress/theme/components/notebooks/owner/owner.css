@@ -218,6 +218,16 @@
   background-image: radial-gradient(circle, rgba(70, 90, 120, 0.45) 0 0.9px, transparent 1.2px);
   background-size: 5px 5px;
 }
+/* 康奈尔：上面一条表头，左边窄栏，下面「总结」框 */
+.nb-paper-mini.is-cornell {
+  background-image:
+    linear-gradient(rgba(190, 82, 120, 0.6), rgba(190, 82, 120, 0.6)),
+    linear-gradient(rgba(190, 82, 120, 0.6), rgba(190, 82, 120, 0.6)),
+    linear-gradient(rgba(190, 82, 120, 0.6), rgba(190, 82, 120, 0.6));
+  background-size: 100% 1px, 1px 17px, 100% 1px;
+  background-position: 0 6px, 7px 6px, 0 23px;
+  background-repeat: no-repeat;
+}
 
 /* 页面大小的小样 */
 .nb-size-mini {

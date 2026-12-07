@@ -103,7 +103,8 @@ export const PAPER_KINDS: { value: PaperKind; label: string }[] = [
   { value: 'blank', label: '空白' },
   { value: 'lined', label: '横线' },
   { value: 'grid', label: '方格' },
-  { value: 'dotted', label: '点阵' }
+  { value: 'dotted', label: '点阵' },
+  { value: 'cornell', label: '康奈尔笔记' }
 ]
 
 export const PAPER_COLORS: { value: string; label: string }[] = [
